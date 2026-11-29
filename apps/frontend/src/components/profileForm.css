@@ -4,9 +4,6 @@
 
 
 .pf { display: flex; flex-direction: column; gap: 18px; }
-.pf-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
-.pf-aside { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.pf-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
 
 /* Identidad */
 .pf-hero { padding: 0; gap: 0; overflow: hidden; }
@@ -32,8 +29,6 @@
 .pf-swatch:hover { transform: scale(1.06); }
 .pf-swatch[aria-checked=true] { box-shadow: 0 0 0 3px light-dark(#fbfaff, rgba(251,250,255,0.1)), 0 0 0 5.5px var(--sw); }
 .pf-swatch:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 5px; }
-.pf-color-hint { font-size: 12px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
-.pf-actions { display: flex; justify-content: flex-end; padding-top: 4px; border-top: 1px solid light-dark(rgba(19, 19, 22, .07), rgba(255,255,255,0.07)); padding-top: 16px; }
 
 /* Estado */
 .pf-status-list { display: flex; flex-direction: column; gap: 4px; }
@@ -43,7 +38,6 @@
 .pf-st:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
 .pf-st-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pf-st-text b { font-size: 14px; font-weight: 650; }
-.pf-st-text small { font-size: 12px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
 .pf-dot { box-shadow: none !important; position: relative; width: 14px; height: 14px; border-radius: 50%; flex: none; box-sizing: border-box; }
 .pf-dot.pres-EN_LINEA { background: #1FAE5B; }
 .pf-dot.pres-AUSENTE { background: transparent; border: 3px solid #F2B01E; }
@@ -90,13 +84,10 @@
 .pf-blocked-text b { font-weight: 600; font-size: 14px; }
 .pf-blocked-text span { font-size: 13px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
 
-@media (max-width: 1023px) {
-  .pf-grid, .pf-more { grid-template-columns: 1fr; }
-}
 @media (max-width: 600px) {
   .page-body-profile { padding-top: 14px; gap: 14px; }
   .set-card { padding: 18px; border-radius: 22px; }
-  .pf, .pf-aside { gap: 14px; }
+  .pf { gap: 14px; }
   .pf-cover { height: 112px; }
   .pf-identity { padding: 0 18px 18px; margin-top: -40px; gap: 12px; }
   .pf-av { --av: 88px !important; }

@@ -49,13 +49,17 @@ test('mencionar conserva el texto y permite elegir un integrante',()=>{
   const change=vi.fn();render(<MentionPicker value="Hola @an" onChange={change} members={[{usuario:{id:1,nombreUsuario:'ana',nombreVisible:'Ana'}}]}/>);
   fireEvent.click(screen.getByRole('button'));expect(change).toHaveBeenCalledWith('Hola @ana ');
 });
-test('transferir requiere confirmación y cancelar no llama al servidor',()=>{
-  render(<OwnershipTransfer comunidad={{id:1,miRol:'PROPIETARIO'}} members={[{rol:'INTEGRANTE',usuario:{id:2,nombreVisible:'Ana',nombreUsuario:'ana'}}]} onDone={vi.fn()}/>);
-  fireEvent.change(screen.getByLabelText('Nuevo propietario'),{target:{value:'2'}});fireEvent.click(screen.getByRole('button',{name:'Transferir propiedad'}));
-  expect(screen.getByRole('dialog')).toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:'Cancelar'}));expect(mocks.post).not.toHaveBeenCalled();
+test('transferir requiere confirmación y cancelar no llama al servidor',async()=>{
+  mocks.get.mockResolvedValue({items:[{rol:'INTEGRANTE',usuario:{id:2,nombreVisible:'Ana',nombreUsuario:'ana'}}]});
+  render(<OwnershipTransfer comunidad={{id:1,miRol:'PROPIETARIO'}} onDone={vi.fn()}/>);
+  fireEvent.click(screen.getByRole('button',{name:'Transferir propiedad'}));
+  expect(screen.getByRole('dialog',{hidden:true})).toBeInTheDocument();
+  await screen.findByRole('option',{name:'Ana (@ana)',hidden:true});
+  fireEvent.change(screen.getByLabelText('Nuevo propietario',{selector:'select'}),{target:{value:'2'}});
+  fireEvent.click(screen.getByRole('button',{name:'Cancelar',hidden:true}));expect(mocks.post).not.toHaveBeenCalled();
 });
 test('un administrador no puede transferir desde el formulario',()=>{
-  render(<OwnershipTransfer comunidad={{id:1,miRol:'ADMIN'}} members={[]} onDone={vi.fn()}/>);expect(screen.queryByText('Transferir propiedad')).not.toBeInTheDocument();
+  render(<OwnershipTransfer comunidad={{id:1,miRol:'ADMIN'}} onDone={vi.fn()}/>);expect(screen.queryByText('Transferir propiedad')).not.toBeInTheDocument();
 });
 test('revocar acceso invalida la paginación de notificaciones que estaba pendiente',async()=>{
   const more=deferred(), initial={items:[{id:1,tipo:'canal',referencia:1,fechaCreacion:new Date().toISOString()}],noLeidas:1,nextCursor:1};

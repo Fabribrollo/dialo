@@ -60,13 +60,4 @@ export function CommunityHeader({ comunidad, collapsible = false }) {
   );
 }
 
-export function CommunityShell({ comunidad, collapsible = false, children }) {
-  return (
-    <div className="page">
-      {comunidad && <CommunityHeader key={String(collapsible)} comunidad={comunidad} collapsible={collapsible} />}
-      <div className="page-body cn-body">{children}</div>
-    </div>
-  );
-}
-
 export default CommunityHeader;

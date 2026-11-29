@@ -660,7 +660,7 @@ Los envíos de texto y archivos admiten `idRespuesta` del mismo destino. El DTO 
 
 ## Comunidades con estructura inicial (T-44 y T-45)
 
-`POST /api/communities/suggestion` genera un borrador autenticado sin guardar datos. `POST /api/communities/from-draft` confirma la estructura revisada con UUID por envío, validación estricta y creación atómica e idempotente. Contrato, errores, límites, configuración y migración en [Comunidades con IA](comunidades-ia.md).
+`POST /api/communities/suggestion` genera tres borradores a partir de cuatro preguntas y `POST /api/communities/suggestion/refine` ajusta un borrador con un pedido, sin guardar datos. `POST /api/communities/from-draft` confirma la estructura revisada con UUID por envío, validación estricta y creación atómica e idempotente. Contrato, errores, límites, configuración y migración en [Comunidades con IA](comunidades-ia.md).
 
 ## Planes de canales y revisión humana
 

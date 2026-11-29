@@ -5,6 +5,7 @@ import DeviceSettings from '../components/DeviceSettings.jsx';
 import { useState } from 'react';
 import ProfileForm from '../components/ProfileForm.jsx';
 import Button from '../components/ui/Button.jsx';
+import { BentoGrid } from '../components/ui/Bento.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import Notice from '../components/ui/Notice.jsx';
 import { useAuth } from '../hooks/useAuth.js';
@@ -38,7 +39,7 @@ export default function ProfilePage() {
       <div className="page-body page-body-profile">
         {error && <Notice tone="error" title="No se pudo cerrar la sesión" actionLabel="Reintentar" onAction={salir}>Revisá tu conexión y probá de nuevo.</Notice>}
         <ProfileForm aside={<AppearanceSettings/>} />
-        <div className="pf-more"><DeviceSettings /><BlockedUsers/></div>
+        <BentoGrid className="pf-more"><DeviceSettings /><BlockedUsers/></BentoGrid>
       </div>
     </div>
   );

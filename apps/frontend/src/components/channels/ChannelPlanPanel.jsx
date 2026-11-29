@@ -21,7 +21,7 @@ export default function ChannelPlanPanel({id,onDone,onCancel}){
  function cancel(){run(async()=>{await cancelCurrent();if(alive.current){markSaved();onCancel();}});}
  function confirm(){run(async()=>{await api.post(`/communities/${id}/channel-plans/${plan.id}/confirm`,{});if(alive.current){markSaved();onDone();}});}
  return <section className="set-card channel-plan" aria-label="Organizar canales con IA">
-  <header className="set-head"><h2>Organizar canales con IA</h2><p>Describí qué querés cambiar. Primero revisás el plan y después decidís si lo aplicás.</p></header>
+  <header className="set-head"><h2>Organizar canales con IA</h2></header>
   <Field as="textarea" label="Cambios que querés hacer" value={text} onChange={e=>setText(e.target.value)} maxLength={1600} disabled={busy} placeholder="Ej. Creá un canal de recursos, renombrá general a consultas y mové la sala de estudio al final."/>
   <div className="plan-actions"><Button disabled={busy||text.trim().length<10} loading={busy} onClick={generate}>{plan?'Generar otro plan':'Preparar propuesta'}</Button><Button variant="secundario" disabled={busy} onClick={cancel}>Cancelar</Button></div>
   {busy&&<p role="status">Procesando el plan…</p>}{error&&<Notice tone="error" title={error}/>}{question&&<Notice title="Necesito una aclaración">{question}</Notice>}

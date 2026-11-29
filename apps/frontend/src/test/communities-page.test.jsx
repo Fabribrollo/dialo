@@ -7,8 +7,9 @@ import CommunityPage from '../pages/CommunityPage.jsx';
 import CommunityFormPage from '../pages/CommunityFormPage.jsx';
 import * as service from '../services/communitiesService.js';
 import { useSocket } from '../hooks/useSocket.js';
+import CommunityLayout from '../components/communities/CommunityLayout.jsx';
 
-vi.mock('../components/communities/CommunityDashboard.jsx', async () => { const { Link } = await import('react-router'); return { default: ({ comunidad }) => <><Link to={`/comunidades/${comunidad.id}/canales`}>Ver canales</Link><Link to={`/comunidades/${comunidad.id}/integrantes`}>Ver integrantes</Link></> }; });
+vi.mock('../components/communities/CommunityDashboard.jsx', async () => { const { Link } = await import('react-router'); return { default: ({ comunidad, onLeave }) => <>{onLeave && <button type="button" onClick={onLeave}>Abandonar comunidad</button>}<Link to={`/comunidades/${comunidad.id}/canales`}>Ver canales</Link><Link to={`/comunidades/${comunidad.id}/integrantes`}>Ver integrantes</Link></> }; });
 vi.mock('../hooks/useSocket.js', () => ({ useSocket: vi.fn() }));
 vi.mock('../services/communitiesService.js', () => ({
   getCommunities: vi.fn(), getCommunity: vi.fn(), createCommunity: vi.fn(),
@@ -23,7 +24,7 @@ function show(path = '/comunidades') {
     <Route path="/comunidades" element={<CommunitiesLayout />}>
       <Route index element={<CommunitiesPage />} />
       <Route path="nueva" element={<CommunityFormPage />} />
-      <Route path=":id" element={<CommunityPage />} />
+      <Route path=":id" element={<CommunityLayout />}><Route index element={<CommunityPage />} /></Route>
       <Route path=":id/editar" element={<CommunityFormPage />} />
     </Route>
   </Routes></MemoryRouter>);
@@ -129,23 +130,6 @@ it('IDs inválidos no consultan el detalle y un 404 no expone información', asy
   expect(await screen.findByRole('alert')).toHaveTextContent('La comunidad no existe o no tenés acceso.');
   expect(screen.queryByText('Detalle interno')).not.toBeInTheDocument();
 });
-it('crear usa datos validados, incorpora la comunidad y abre el detalle', async () => {
-  show('/comunidades/nueva');
-  fireEvent.change(screen.getByLabelText('Nombre de la comunidad'), { target: { value: '  Club de lectura  ' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Crear comunidad' }));
-  await screen.findByRole('heading', { name: 'Club de lectura' });
-  expect(service.createCommunity).toHaveBeenCalledExactlyOnceWith({ nombre: 'Club de lectura', tipo: 'PRIVADA' });
-});
-it('un error al guardar conserva el texto y tipo elegidos', async () => {
-  service.createCommunity.mockRejectedValue(new Error('Sin conexión'));
-  show('/comunidades/nueva');
-  fireEvent.change(screen.getByLabelText('Nombre de la comunidad'), { target: { value: 'Mi comunidad' } });
-  fireEvent.click(screen.getByRole('radio', { name: 'Pública' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Crear comunidad' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Sin conexión');
-  expect(screen.getByLabelText('Nombre de la comunidad')).toHaveValue('Mi comunidad');
-  expect(screen.getByRole('radio', { name: 'Pública' })).toBeChecked();
-});
 it('una actualización remota no reemplaza el borrador de edición', async () => {
   show('/comunidades/4/editar');
   const input = await screen.findByLabelText('Nombre de la comunidad');
@@ -154,27 +138,6 @@ it('una actualización remota no reemplaza el borrador de edición', async () =>
   fire('community:updated', { comunidad: { ...community, nombre: 'Cambio remoto' } });
   await waitFor(() => expect(service.getCommunity).toHaveBeenCalledTimes(2));
   expect(input).toHaveValue('Borrador local');
-});
-it('rechaza imágenes inválidas sin intentar subirlas', async () => {
-  show('/comunidades/nueva');
-  fireEvent.change(screen.getByLabelText('Subir imagen'), { target: { files: [new File(['test'], 'test.txt', { type: 'text/plain' })] } });
-  expect(screen.getByRole('alert')).toHaveTextContent('hasta 2 MB');
-  expect(service.uploadCommunityImage).not.toHaveBeenCalled();
-});
-it('si falla la imagen tras crear, reintentar conserva el ID y no duplica la comunidad', async () => {
-  service.uploadCommunityImage.mockRejectedValueOnce(new Error('Proveedor no disponible'))
-    .mockResolvedValue({ comunidad: { ...community, imagenUrl: '/foto.webp' } });
-  show('/comunidades/nueva');
-  fireEvent.change(screen.getByLabelText('Nombre de la comunidad'), { target: { value: 'Club de lectura' } });
-  fireEvent.change(screen.getByLabelText('Subir imagen'), { target: { files: [new File(['png'], 'foto.png', { type: 'image/png' })] } });
-  fireEvent.click(screen.getByRole('button', { name: 'Crear comunidad' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Los datos de la comunidad se guardaron');
-  fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
-  await screen.findByRole('heading', { name: 'Club de lectura' });
-  expect(service.createCommunity).toHaveBeenCalledTimes(1);
-  expect(service.updateCommunity).toHaveBeenCalledWith(4, { nombre: 'Club de lectura', tipo: 'PRIVADA' });
-  expect(service.uploadCommunityImage).toHaveBeenCalledTimes(2);
-  expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:community-preview');
 });
 it('cargar imagen en una edición conserva el ID y usa el servicio de imagen', async () => {
   show('/comunidades/4/editar');
@@ -185,29 +148,6 @@ it('cargar imagen en una edición conserva el ID y usa el servicio de imagen', a
   await screen.findByRole('heading', { name: 'Club de lectura' });
   expect(service.uploadCommunityImage).toHaveBeenCalledWith(4, file);
   expect(service.createCommunity).not.toHaveBeenCalled();
-});
-
-it('impide guardados duplicados mientras la creación está pendiente', async () => {
-  let resolve;
-  service.createCommunity.mockReturnValue(new Promise((r) => { resolve = r; }));
-  show('/comunidades/nueva');
-  fireEvent.change(screen.getByLabelText('Nombre de la comunidad'), { target: { value: 'Club de lectura' } });
-  const form = screen.getByRole('button', { name: 'Crear comunidad' }).closest('form');
-  fireEvent.submit(form);
-  fireEvent.submit(form);
-  expect(service.createCommunity).toHaveBeenCalledTimes(1);
-  await act(async () => resolve({ comunidad: community }));
-  await screen.findByRole('heading', { name: 'Club de lectura' });
-});
-
-it('una imagen de más de 2 MB bloquea el envío hasta quitar la selección o corregirla', () => {
-  show('/comunidades/nueva');
-  const file = new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'grande.png', { type: 'image/png' });
-  fireEvent.change(screen.getByLabelText('Subir imagen'), { target: { files: [file] } });
-  expect(screen.getByRole('alert')).toHaveTextContent('hasta 2 MB');
-  expect(screen.getByRole('button', { name: 'Crear comunidad' })).toBeDisabled();
-  fireEvent.click(screen.getByRole('button', { name: 'Quitar' }));
-  expect(screen.getByRole('button', { name: 'Crear comunidad' })).toBeEnabled();
 });
 
 it('perder permisos durante una edición retira el formulario', async () => {

@@ -8,3 +8,5 @@
 .cl-link:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 4px; border-radius: 14px; }
 .cl-role { padding: 4px 10px; border-radius: 12px; background: light-dark(rgba(19, 19, 22, .06), rgba(242,241,245,0.069)); font-size: 12px; font-weight: 600; color: light-dark(rgba(19, 19, 22, .62), rgba(239,237,246,0.62)); }
 .cl-role { white-space: nowrap; flex: none; }
+.cl-quick { flex: none; text-decoration: none; }
+.cl-quick:hover { text-decoration: none; }

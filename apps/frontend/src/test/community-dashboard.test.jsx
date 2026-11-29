@@ -20,7 +20,7 @@ beforeEach(() => {
 });
 it('abre los canales reales por ID y resume los integrantes', () => {
   view();
-  expect(screen.queryByRole('link', { name: /canal-2/ })).not.toBeInTheDocument();expect(screen.getByText('canales · 2 de texto y 0 de voz')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /canal-2/ })).toHaveAttribute('href', '/comunidades/4/canales/2');expect(screen.getByText('canales · 2 de texto y 0 de voz')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Ver canales' })).toHaveAttribute('href', '/comunidades/4/canales');
   expect(screen.getByRole('link', { name: 'Ver integrantes' })).toHaveAttribute('href', '/comunidades/4/integrantes');
   expect(screen.getByText('integrantes, 1 en línea')).toBeInTheDocument();
@@ -42,7 +42,8 @@ it('acota la vista previa de canales y apila los integrantes de más', () => {
   channels.items = Array.from({ length: 10 }, (_, i) => channel(i + 1));
   members.items = Array.from({ length: 9 }, (_, i) => person(i + 1));
   view();
-  expect(screen.queryByRole('link', { name: /canal-9/ })).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /canal-6/ })).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /canal-7/ })).not.toBeInTheDocument();
   expect(screen.getByText('+5')).toBeInTheDocument();
 });
 it('voz y video existentes se muestran como canal de voz, sin botones de llamada', () => {

@@ -6,11 +6,9 @@ import ChannelSettings from '../components/channels/ChannelSettings.jsx';
 import ChannelMemberActions from '../components/channels/ChannelMemberActions.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { useCommunity } from '../hooks/useCommunity.js';
 import { useChannels } from '../hooks/useChannels.js';
-import { CommunityState, useLostCommunity } from './CommunityPage.jsx';
 import CommunityActionDialog from '../components/communities/CommunityActionDialog.jsx';
-import { CommunityShell } from '../components/communities/CommunityNav.jsx';
+import { useCommunityDetail } from '../components/communities/CommunityLayout.jsx';
 import ChannelForm, { CHANNEL_TYPES } from '../components/channels/ChannelForm.jsx';
 import ChannelRequests, {LockedChannel} from '../components/channels/ChannelRequests.jsx';
 import ChannelAccessForm from '../components/channels/ChannelAccessForm.jsx';
@@ -120,8 +118,7 @@ function ChannelsWorkspace({ comunidad, refreshCommunity }) {
       <div className="chl-bar">
         <span className="chl-count">{list.items.length} {list.items.length === 1 ? 'canal' : 'canales'} · {texto} de texto y {voz} de voz</span>
         <span className="chl-actions">
-          <button type="button" className="lg pr ib chl-refresh" aria-label="Actualizar canales" disabled={list.refreshing || busy} onClick={refresh}><Icon name="reintentar" size={17} stroke={2} /></button>
-          {comunidad.miRol==='PROPIETARIO'&&<Button variant="secundario" onClick={()=>setMode('plan')}>Organizar con IA</Button>}
+          {comunidad.miRol==='PROPIETARIO'&&<Button variant="secundario" onClick={()=>setMode('plan')}><Icon name="ia" size={15} stroke={2} />Organizar con IA</Button>}
           {canManage && <Button onClick={() => navigate(`${base}/nuevo`)}><Icon name="mas" size={15} stroke={2.2} />Crear canal</Button>}
         </span>
       </div>
@@ -187,12 +184,9 @@ function ChannelsWorkspace({ comunidad, refreshCommunity }) {
 export default function CommunityChannelsPage() {
   const { id: param } = useParams();
   const id = /^\d+$/.test(param ?? '') ? Number(param) : NaN;
-  const { canalId } = useParams();
-  const detail = useCommunity(id);
-  useLostCommunity(detail.lost);
-  if (!detail.comunidad) return <div className="page"><div className="page-body"><CommunityState {...detail} /></div></div>;
-  return <CommunityShell comunidad={detail.comunidad} collapsible={/^\d+$/.test(canalId ?? '')}>
+  const detail = useCommunityDetail();
+  return <>
     {detail.error && <Notice tone="error" title="No se pudo actualizar la comunidad." actionLabel="Reintentar" onAction={detail.reload} />}
     <ChannelsWorkspace key={id} comunidad={detail.comunidad} refreshCommunity={detail.reload} />
-  </CommunityShell>;
+  </>;
 }

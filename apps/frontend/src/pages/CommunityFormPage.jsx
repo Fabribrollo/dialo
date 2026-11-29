@@ -1,6 +1,10 @@
 import { useNavigate, useParams } from 'react-router';
 import CommunityForm from '../components/communities/CommunityForm.jsx';
+import CreateCommunityWizard from '../components/communities/CreateCommunityWizard.jsx';
 import DeleteCommunityCard from '../components/communities/DeleteCommunityCard.jsx';
+import OwnershipTransfer from '../components/communities/OwnershipTransfer.jsx';
+import { avisar } from '../components/shell/systemToastsStore.js';
+import '../components/communities/communityForm.css';
 import Icon from '../components/ui/Icon.jsx';
 import Notice from '../components/ui/Notice.jsx';
 import { useCommunity } from '../hooks/useCommunity.js';
@@ -29,8 +33,11 @@ export default function CommunityFormPage() {
         {editing && !detail.comunidad ? <CommunityState {...detail} /> : (
           <>
             {editing && detail.error && <Notice tone="error" title="No se pudo actualizar la información." actionLabel="Reintentar" onAction={detail.reload} />}
-            <CommunityForm key={editing ? id : 'new'} comunidad={editing ? detail.comunidad : null} />
-            {editing && detail.comunidad.miRol === 'PROPIETARIO' && <DeleteCommunityCard comunidad={detail.comunidad} />}
+            {editing ? <CommunityForm key={id} comunidad={detail.comunidad} /> : <CreateCommunityWizard />}
+            {editing && detail.comunidad.miRol === 'PROPIETARIO' && <div className="cf-owner-actions">
+              <OwnershipTransfer comunidad={detail.comunidad} onDone={() => { avisar({ texto: 'Propiedad transferida.' }); detail.reload(); }} />
+              <DeleteCommunityCard comunidad={detail.comunidad} />
+            </div>}
           </>
         )}
       </div>

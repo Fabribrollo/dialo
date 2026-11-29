@@ -14,9 +14,10 @@ it('filtra entre personas y comunidades, y muestra la fila de Amigos en Personas
   render(<MemoryRouter initialEntries={['/conversaciones/7']}><Sidebar /></MemoryRouter>);
   expect(screen.getByRole('link', { name: /Cande Ríos/ })).toHaveAttribute('href', '/conversaciones/7');
   expect(screen.getByRole('link', { name: /Taller de Redes/ })).toBeInTheDocument();
-  expect(screen.getByText('Amigos')).toBeInTheDocument();
+  expect(screen.queryByText('Amigos')).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('tab', { name: 'Personas' }));
+  expect(screen.getByText('Amigos')).toBeInTheDocument();
   expect(screen.getByText('2 solicitudes nuevas')).toBeInTheDocument();
   expect(screen.queryByText('Taller de Redes')).not.toBeInTheDocument();
 
@@ -24,17 +25,18 @@ it('filtra entre personas y comunidades, y muestra la fila de Amigos en Personas
   expect(screen.queryByText('Cande Ríos')).not.toBeInTheDocument();
 });
 
-it('en Todo conserva Amigos sin duplicar un botón de agregar', () => {
+it('en /amigos marca Personas y muestra Amigos', () => {
   render(<MemoryRouter initialEntries={['/amigos']}><Sidebar /></MemoryRouter>);
+  expect(screen.getByRole('tab', { name: 'Personas' })).toHaveAttribute('aria-selected', 'true');
   expect(screen.getByText('Amigos')).toBeInTheDocument();
-  expect(screen.queryByText('Mis comunidades')).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /^Comunidades/ })).not.toBeInTheDocument();
 });
 
-it('el filtro Comunidades filtra el lateral y suma la fila Mis comunidades', () => {
+it('el filtro Comunidades filtra el lateral y suma la fila Comunidades', () => {
   render(<MemoryRouter initialEntries={['/conversaciones/7']}><Sidebar /></MemoryRouter>);
-  expect(screen.queryByText('Mis comunidades')).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /^Comunidades/ })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('tab', { name: 'Comunidades' }));
-  expect(screen.getByRole('link', { name: /Mis comunidades/ })).toHaveAttribute('href', '/comunidades');
+  expect(screen.getByRole('link', { name: /^Comunidades/ })).toHaveAttribute('href', '/comunidades');
   expect(screen.getByRole('link', { name: /Taller de Redes/ })).toBeInTheDocument();
   expect(screen.queryByText('Cande Ríos')).not.toBeInTheDocument();
 });

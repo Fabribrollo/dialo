@@ -12,9 +12,10 @@ import * as communities from '../services/communitiesService.js';
 import { getCommunityRoles } from '../services/communityRolesService.js';
 import * as channels from '../services/channelsService.js';
 import { useSocket } from '../hooks/useSocket.js';
+import CommunityLayout from '../components/communities/CommunityLayout.jsx';
 
 const chatMock=vi.hoisted(()=>vi.fn(()=>null));
-vi.mock('../components/communities/CommunityDashboard.jsx', async () => { const { Link } = await import('react-router'); return { default: ({ comunidad }) => <><Link to={`/comunidades/${comunidad.id}/canales`}>Ver canales</Link><Link to={`/comunidades/${comunidad.id}/integrantes`}>Ver integrantes</Link></> }; });
+vi.mock('../components/communities/CommunityDashboard.jsx', async () => { const { Link } = await import('react-router'); return { default: ({ comunidad, onLeave }) => <>{onLeave && <button type="button" onClick={onLeave}>Abandonar comunidad</button>}<Link to={`/comunidades/${comunidad.id}/canales`}>Ver canales</Link><Link to={`/comunidades/${comunidad.id}/integrantes`}>Ver integrantes</Link></> }; });
 vi.mock('../components/channel-chat/ChannelChat.jsx', () => ({ default: chatMock }));
 vi.mock('../components/calls/CallPanel.jsx', () => ({ default: ({ canal }) => <p>Panel de llamada de {canal.nombre}</p> }));
 vi.mock('../components/channels/ChannelSelector.jsx', () => ({ default: ({ children }) => <div>{children}</div> }));
@@ -34,8 +35,8 @@ const deferred = () => { let resolve, reject; const promise = new Promise((a, b)
 function emit(event, data) { act(() => listeners.get(event)?.forEach((fn) => fn(data))); }
 function show(path = '/comunidades/4/canales/1') {
   return render(<MemoryRouter initialEntries={[path]}><SystemToasts/><Routes><Route path="/comunidades" element={<CommunitiesLayout />}>
-    <Route index element={<CommunitiesPage />} /><Route path=":id" element={<CommunityPage />} />
-    <Route path=":id/canales/:canalId?" element={<CommunityChannelsPage />} />
+    <Route index element={<CommunitiesPage />} /><Route path=":id" element={<CommunityLayout />}><Route index element={<CommunityPage />} />
+    <Route path="canales/:canalId?" element={<CommunityChannelsPage />} /></Route>
   </Route></Routes></MemoryRouter>);
 }
 const panel = () => screen.getByRole('region', { name: 'Detalle del canal' });
@@ -182,7 +183,7 @@ it('un orden obsoleto informa el conflicto y reconsulta', async () => {
 });
 it('un fallo al guardar acceso conserva el borrador y no duplica solicitudes', async () => {
   const pending = deferred(); channels.replaceChannelAccess.mockReturnValue(pending.promise); show(); await openAccess();
-  fireEvent.click(screen.getByLabelText('Permisos globales: Escribir')); const form = screen.getByRole('button', { name: 'Guardar permisos' }).closest('form');
+  fireEvent.click(screen.getByLabelText('Permisos globales: Escribir')); const form = screen.getByRole('button', { name: 'Guardar permisos' }).form;
   fireEvent.submit(form); fireEvent.submit(form); expect(channels.replaceChannelAccess).toHaveBeenCalledTimes(1);
   await act(async () => pending.reject(fail(0, 'NETWORK_ERROR', 'Sin conexión')));
   expect(await screen.findByRole('alert')).toHaveTextContent('Sin conexión'); expect(screen.getByLabelText('Permisos globales: Escribir')).toBeChecked();

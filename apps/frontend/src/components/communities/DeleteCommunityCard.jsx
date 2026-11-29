@@ -3,9 +3,7 @@ import { useNavigate } from 'react-router';
 import { useCommunities } from '../../context/CommunitiesContext.jsx';
 import { deleteCommunity } from '../../services/communitiesService.js';
 import Button from '../ui/Button.jsx';
-import Card from '../ui/Card.jsx';
 import { ConfirmDialog } from '../ui/Dialog.jsx';
-import './communityDashboard.css';
 
 export default function DeleteCommunityCard({ comunidad }) {
   const { forget } = useCommunities();
@@ -31,12 +29,7 @@ export default function DeleteCommunityCard({ comunidad }) {
 
   return (
     <>
-      <Card className="cd-danger">
-        <h2 className="page-h2 cd-danger-title">Eliminar comunidad</h2>
-        <div className="cd-danger-btns">
-          <Button size="sm" variant="peligro" onClick={() => setOpen(true)}>Eliminar comunidad</Button>
-        </div>
-      </Card>
+      <Button variant="peligro" onClick={() => setOpen(true)}>Eliminar comunidad</Button>
       <ConfirmDialog
         open={open}
         title={`¿Eliminar «${comunidad.nombre}»?`}

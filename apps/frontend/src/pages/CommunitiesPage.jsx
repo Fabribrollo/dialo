@@ -47,6 +47,7 @@ export default function CommunitiesPage() {
                   </RowText>
                   <span className="cl-role">{COMMUNITY_ROLES[c.miRol]}</span>
                 </Link>
+                <Link className="btn lg sm pr cl-quick" to={`/comunidades/${c.id}/canales`}><Icon name="canalTexto" size={14} stroke={2} />Canales</Link>
               </ListRow>
             ))}
           </Card>

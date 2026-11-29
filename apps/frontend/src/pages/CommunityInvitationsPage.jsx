@@ -1,6 +1,6 @@
 import { SkeletonRows } from '../components/ui/Skeleton.jsx';
 import { hasCommunityPermission } from '../utils/permissionCatalog.js';
-import { CommunityShell } from '../components/communities/CommunityNav.jsx';
+import { useCommunityDetail } from '../components/communities/CommunityLayout.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import Button from '../components/ui/Button.jsx';
@@ -12,9 +12,7 @@ import '../styles/members.css';
 import '../styles/invitations.css';
 import CopyInvitationLink from '../components/communities/CopyInvitationLink.jsx';
 import CommunityActionDialog from '../components/communities/CommunityActionDialog.jsx';
-import { useCommunity } from '../hooks/useCommunity.js';
 import { useCommunityCollection } from '../hooks/useCommunityCollection.js';
-import { CommunityState, useLostCommunity } from './CommunityPage.jsx';
 import * as service from '../services/invitationsService.js';
 import { invitationPath, invitationStatus } from '../utils/invitations.js';
 const STATES = { ACTIVA: 'Activa', REVOCADA: 'Revocada', VENCIDA: 'Vencida', AGOTADA: 'Agotada' };
@@ -53,7 +51,7 @@ function InvitationRow({ invitacion, idComunidad, onRevoked }) {
 export default function CommunityInvitationsPage() {
   const { id: param } = useParams();
   const id = /^\d+$/.test(param ?? '') ? Number(param) : NaN;
-  const detail = useCommunity(id);
+  const detail = useCommunityDetail();
   const permitted = hasCommunityPermission(detail.comunidad,'GESTIONAR_INVITACIONES');
   const list = useCommunityCollection(id, service.getInvitations, permitted);
   const [duration, setDuration] = useState('24'), [uses, setUses] = useState('');
@@ -61,7 +59,6 @@ export default function CommunityInvitationsPage() {
   const pending = useRef(false), alive = useRef(false), operation = useRef(0);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => { operation.current++; pending.current = false; setBusy(false); setError(''); setNotice(''); setDuration('24'); setUses(''); }, [id]);
-  useLostCommunity(detail.lost);
   async function create(event) {
     event.preventDefault();
     if (pending.current || !permitted) return;
@@ -79,8 +76,7 @@ export default function CommunityInvitationsPage() {
     } catch (e) { if (alive.current && version === operation.current) setError(e.message); }
     finally { if (version === operation.current) { pending.current = false; if (alive.current) setBusy(false); } }
   }
-  if (!detail.comunidad) return <div className="page"><div className="page-body"><CommunityState {...detail} /></div></div>;
-  return <CommunityShell comunidad={detail.comunidad}>
+  return <>
       {!permitted ? <Notice tone="error" title="Tu rol no permite administrar invitaciones." /> : <>
         {detail.error && <Notice tone="error" title="No se pudo actualizar la comunidad." actionLabel="Reintentar" onAction={detail.reload} />}
         <Card as="form" className="ci-new" onSubmit={create} aria-busy={busy} noValidate>
@@ -105,5 +101,5 @@ export default function CommunityInvitationsPage() {
             }} />)}</Card>}
         {!list.loading && !list.error && list.items.length === 0 && <span className="cm-state">No hay invitaciones creadas.</span>}
       </>}
-  </CommunityShell>;
+  </>;
 }

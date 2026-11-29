@@ -2,6 +2,7 @@
 
 .cm-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .cm-search { width: min(320px, 100%); height: 42px; }
+.cm-bar-end { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .cm-count { font-size: 14px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
 .cm-state { display: flex; align-items: center; gap: 8px; font-size: 13px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
 .cm-who { display: flex; flex-direction: column; gap: 1px; width: 150px; flex: none; min-width: 0; }
@@ -23,3 +24,6 @@
   .member-list .cm-roles { justify-self: start; max-width: 190px; }
   .member-list .member-actions { justify-self: stretch; justify-content: flex-end; }
 }
+
+.card.member-list { padding: 12px; gap: 6px; }
+.card.member-list > .li { padding: 12px 14px; }

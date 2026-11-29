@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import CommunityModerationPage from '../pages/CommunityModerationPage.jsx';
 import { getCommunityModeration, replaceCommunityModeration } from '../services/communityModerationService.js';
+import CommunityLayout from '../components/communities/CommunityLayout.jsx';
 
 vi.mock('../services/api.js',()=>({api:{get:async()=>({items:[]})}}));
 const detail = vi.hoisted(() => ({ current: null }));
@@ -15,7 +16,7 @@ vi.mock('../services/communityModerationService.js', () => ({
 function renderPage(miRol = 'ADMIN') {
   detail.current = { comunidad: { id: 7, nombre: 'Dialo', miRol }, valid: true, lost: false, reload: vi.fn() };
   return render(<MemoryRouter initialEntries={['/comunidades/7/moderacion']}>
-    <Routes><Route path="/comunidades/:id/moderacion" element={<CommunityModerationPage />} /></Routes>
+    <Routes><Route path="/comunidades/:id" element={<CommunityLayout />}><Route path="moderacion" element={<CommunityModerationPage />} /></Route></Routes>
   </MemoryRouter>);
 }
 

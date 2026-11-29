@@ -22,7 +22,7 @@ export default function ContentReviewInbox({id}){
   catch(e){if(e.status===409){const fresh=await api.get(`/communities/${id}/review/cases/${detail.id}`);if(alive.current){setDetail(fresh);await load();}}throw e;}
  });
  return <section className="set-card review-inbox" aria-label="Revisión humana de contenido">
-  <header className="set-head"><h2>Revisión de contenido</h2><p>Los señalamientos crean casos para revisar. No eliminan mensajes ni sancionan a sus autores. Las reglas configuradas arriba también se usan en esta revisión.</p></header>
+  <header className="set-head"><h2>Revisión de contenido</h2></header>
   <label><input type="checkbox" checked={active} disabled={loading||busy} onChange={e=>{const next=e.target.checked;act(async()=>{const r=await api.patch(`/communities/${id}/review/settings`,{activa:next});if(alive.current)setActive(r.revisionActiva);});}}/>Activar detección para revisión humana</label>
   <div className="review-tabs" role="group" aria-label="Estado de los casos"><Button variant="secundario" aria-pressed={tab==='PENDIENTE'} disabled={busy} onClick={()=>setTab('PENDIENTE')}>Pendientes</Button><Button variant="secundario" aria-pressed={tab==='RESUELTOS'} disabled={busy} onClick={()=>setTab('RESUELTOS')}>Resueltos</Button><Button variant="secundario" disabled={busy||loading} onClick={()=>load()}>Actualizar casos</Button></div>
   {error&&<Notice tone="error" title={error}/>}{loading&&!items.length&&<SkeletonRows rows={3} avatar={0} label="Cargando casos…"/>}

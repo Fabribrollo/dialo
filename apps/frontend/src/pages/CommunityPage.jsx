@@ -2,12 +2,10 @@ import Skeleton, { SkeletonRows } from '../components/ui/Skeleton.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import CommunityDashboard from '../components/communities/CommunityDashboard.jsx';
-import { CommunityShell } from '../components/communities/CommunityNav.jsx';
+import { useCommunityDetail } from '../components/communities/CommunityLayout.jsx';
 import { useCommunities } from '../context/CommunitiesContext.jsx';
-import { useCommunity } from '../hooks/useCommunity.js';
 import { leaveCommunity } from '../services/communitiesService.js';
 import Button from '../components/ui/Button.jsx';
-import Card from '../components/ui/Card.jsx';
 import Notice from '../components/ui/Notice.jsx';
 import { Spinner } from '../components/ui/Icon.jsx';
 import { ConfirmDialog } from '../components/ui/Dialog.jsx';
@@ -47,7 +45,7 @@ export function useLostCommunity(lost) {
 export default function CommunityPage() {
   const { id: param } = useParams();
   const id = /^\d+$/.test(param ?? '') ? Number(param) : NaN;
-  const detail = useCommunity(id);
+  const detail = useCommunityDetail();
   const { comunidad, error } = detail;
   const { forget } = useCommunities();
   const [dialog, setDialog] = useState(null);
@@ -55,7 +53,6 @@ export default function CommunityPage() {
   const actionVersion = useRef(0);
   const navigate = useNavigate();
   const { state } = useLocation();
-  useLostCommunity(detail.lost);
   useEffect(() => { setDialog(null); }, [id]);
   useEffect(() => {
     actionVersion.current++;
@@ -82,21 +79,11 @@ export default function CommunityPage() {
     }
   }
 
-  if (!comunidad) return <div className="page"><div className="page-body"><CommunityState {...detail} /></div></div>;
-
   return (
-    <CommunityShell comunidad={comunidad}>
+    <>
       {state?.notice && <Notice tone="exito" title={state.notice} />}
       {error && <Notice tone="error" title="No se pudo actualizar la información" actionLabel="Reintentar" onAction={detail.reload}>Lo que ves puede estar desactualizado.</Notice>}
-      <div className="cd-grid">
-        <CommunityDashboard key={comunidad.id} comunidad={comunidad} />
-        {!isOwner && <Card className="cd-danger">
-          <h2 className="page-h2 cd-danger-title">Salir de la comunidad</h2>
-          <div className="cd-danger-btns">
-            <Button size="sm" variant="secundario" onClick={() => setDialog('abandonar')}>Abandonar comunidad</Button>
-          </div>
-        </Card>}
-      </div>
+      <CommunityDashboard key={comunidad.id} comunidad={comunidad} onLeave={isOwner ? undefined : () => setDialog('abandonar')} />
       <ConfirmDialog
         open={dialog === 'abandonar'}
         title={`¿Abandonar «${comunidad.nombre}»?`}
@@ -108,6 +95,6 @@ export default function CommunityPage() {
       >
         Vas a perder el acceso a la comunidad y sus canales. Para volver a una comunidad privada vas a necesitar una invitación válida.
       </ConfirmDialog>
-    </CommunityShell>
+    </>
   );
 }

@@ -4,7 +4,20 @@ import { createChannelSchema } from './channelsValidation.js';
 import { roleBodySchema } from './rolesValidation.js';
 import { CHANNEL_PERMISSIONS } from '../utils/channelPermissions.js';
 
-export const communityPurposeSchema = z.strictObject({ proposito: z.string().trim().min(10).max(1200) });
+export const FINALIDADES = ['ESTUDIO', 'JUEGOS', 'AMIGOS', 'TRABAJO', 'HOBBY', 'OTRO'];
+export const TAMANOS = ['CHICA', 'MEDIANA', 'GRANDE'];
+export const MODOS = ['TEXTO', 'VOZ', 'MIXTO'];
+export const communityQuestionsSchema = z.strictObject({
+  finalidad: z.enum(FINALIDADES),
+  tamano: z.enum(TAMANOS),
+  modo: z.enum(MODOS),
+  tipo: z.enum(['PUBLICA', 'PRIVADA']),
+  otraFinalidad: z.string().trim().min(3).max(60).optional(),
+  detalle: z.string().trim().max(300).optional(),
+}).superRefine((value, ctx) => {
+  if (value.finalidad === 'OTRO' && !value.otraFinalidad) ctx.addIssue({ code: 'custom', path: ['otraFinalidad'], message: 'Contá para qué es' });
+  if (value.finalidad !== 'OTRO' && value.otraFinalidad) ctx.addIssue({ code: 'custom', path: ['otraFinalidad'], message: 'Solo va con OTRO' });
+});
 const channel = createChannelSchema.required().superRefine((value, ctx) => {
   const allowed = CHANNEL_PERMISSIONS[value.tipo];
   if (value.permisosGlobales.some(p => !allowed.includes(p)) || (value.privado && value.permisosGlobales.length)) {
@@ -24,3 +37,4 @@ export const communityDraftSchema = z.strictObject({
   }
 });
 export const confirmCommunitySchema = z.strictObject({ clave: z.uuid(), borrador: communityDraftSchema });
+export const refineCommunitySchema = z.strictObject({ borrador: communityDraftSchema, pedido: z.string().trim().min(3).max(300) });

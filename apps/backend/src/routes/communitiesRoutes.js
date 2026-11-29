@@ -3,8 +3,8 @@ import { planInput, planParams, emptyBody } from '../validations/channelPlanVali
 import { reviewSettings, listReviewCases, getReviewCase, resolveReviewCase } from '../services/contentReviewService.js';
 import { caseParams, caseQuery, reviewSettingBody, resolveCaseBody } from '../validations/contentReviewValidation.js';
 import {auditCommunity} from '../middlewares/auditCommunity.js';
-import { suggestCommunity, confirmCommunity } from '../services/communityProposalService.js';
-import { communityPurposeSchema, confirmCommunitySchema } from '../validations/communityProposalValidation.js';
+import { suggestCommunity, refineCommunity, confirmCommunity } from '../services/communityProposalService.js';
+import { communityQuestionsSchema, refineCommunitySchema, confirmCommunitySchema } from '../validations/communityProposalValidation.js';
 import { kickMember } from '../services/memberActionsService.js';
 import { communityActivity } from '../services/communityActivityService.js';
 import { suggestChannel, suggestionInput } from '../services/channelSuggestionService.js';
@@ -48,8 +48,11 @@ import rolesRoutes from './rolesRoutes.js';
 const router = Router();
 
 router.use(authenticate);router.use(auditCommunity('comunidad'));
-router.post('/suggestion', validate({ body: communityPurposeSchema }), async (req, res) => {
-  res.json({ propuesta: await suggestCommunity(req.user.id, req.validated.body) });
+router.post('/suggestion', validate({ body: communityQuestionsSchema }), async (req, res) => {
+  res.json({ propuestas: await suggestCommunity(req.user.id, req.validated.body) });
+});
+router.post('/suggestion/refine', validate({ body: refineCommunitySchema }), async (req, res) => {
+  res.json(await refineCommunity(req.user.id, req.validated.body));
 });
 router.post('/from-draft', validate({ body: confirmCommunitySchema }), async (req, res) => {
   const result = await confirmCommunity(req.user.id, req.validated.body);

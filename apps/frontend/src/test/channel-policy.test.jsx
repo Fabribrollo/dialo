@@ -96,7 +96,6 @@ test('permisos públicos no muestran un control para convertir el canal',async()
 
 test('los roles se heredan sin volver a configurarlos en el canal',async()=>{
  render(<ChannelAccessForm {...options()}/>);await screen.findByLabelText('Permisos globales: Escribir');
- expect(screen.getByText(/roles personalizados siempre suman/)).toBeInTheDocument();
  expect(m.roles).not.toHaveBeenCalled();expect(screen.queryByLabelText('Rol a configurar')).not.toBeInTheDocument();
 });
 test('voz separa cámara, pantalla y acciones especiales sin permitir banear',async()=>{

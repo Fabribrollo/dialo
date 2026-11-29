@@ -11,7 +11,7 @@
 .side-filter { margin: 0 4px; }
 
 .side-state { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
-.side .empty { margin: 0 4px; }
+.side .empty { margin: 0 4px; background: none; }
 .side-list { position: relative; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; min-height: 0; }
 .side-lens { left: 0; right: 0; height: 58px; border-radius: 18px; background: light-dark(rgba(255, 255, 255, .95), rgba(42,41,49,0.95)); }
 
