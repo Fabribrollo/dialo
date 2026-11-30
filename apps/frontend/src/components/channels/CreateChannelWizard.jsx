@@ -163,7 +163,7 @@ export default function CreateChannelWizard({ idComunidad, onCreated, onCancel, 
           <h2 className="dsp ccw-h">¿Quién puede hacer qué?</h2>
           {propuesta?.resumen && <div className="ccw-ab"><span className="ccw-aiav"><Icon name="ia" size={16} stroke={2} /></span><div className="ccw-bb"><b>En pocas palabras:</b> {propuesta.resumen}</div></div>}
           {privado ? <section className="ccw-access-summary"><span className="ccw-card-ic"><Icon name="privado" size={28}/></span><h3>Acceso por solicitud</h3><p>Solo el propietario y los administradores tienen acceso inicial.</p><p>Después de crearlo, admití integrantes desde Ajustes → Integrantes o aceptá sus pedidos en Solicitudes. Cada persona admitida hereda sus roles y los permisos que le asignes.</p></section>
-            : <><p className="li-sub">Elegí los permisos globales iniciales. Los roles personalizados suman sus capacidades; propietario y administradores conservan acceso completo.</p><PermissionPills tipo={tipo} value={global} onChange={setGlobal}/></>}
+            : <><PermissionPills tipo={tipo} value={global} onChange={setGlobal}/></>}
           {error && <Notice tone="error" title={error}/>}
         </div>}
 

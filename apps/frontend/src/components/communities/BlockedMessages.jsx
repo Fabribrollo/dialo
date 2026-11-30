@@ -14,7 +14,7 @@ export default function BlockedMessages({ id }) {
     } catch (e) { setState(null); setError(e.message); } finally { setBusy(false); }
   }
   return <section className="set-card blocked-log" aria-label="Mensajes bloqueados">
-    <div className="set-head-row"><header className="set-head"><h2>Registro de mensajes bloqueados</h2><p>Lo que la moderación frenó antes de publicarse.</p></header><Button size="sm" variant="secundario" disabled={busy} onClick={() => load()}><Icon name={state ? 'reintentar' : 'reloj'} size={15} />{state ? 'Actualizar' : 'Ver registro'}</Button></div>
+    <div className="set-head-row"><header className="set-head"><h2>Registro de mensajes bloqueados</h2></header><Button size="sm" variant="secundario" disabled={busy} onClick={() => load()}><Icon name={state ? 'reintentar' : 'reloj'} size={15} />{state ? 'Actualizar' : 'Ver registro'}</Button></div>
     {error && <Notice title={error}/>}
     {busy && <SkeletonRows rows={3} avatar={0} label="Cargando mensajes bloqueados…" />}
     {state && !state.items.length && <p className="set-empty">No hay mensajes bloqueados registrados.</p>}

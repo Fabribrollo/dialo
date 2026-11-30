@@ -1,0 +1,22 @@
+.bento { display: grid; grid-template-columns: var(--bento-cols); grid-auto-flow: row dense; gap: var(--bento-gap, 18px); align-items: stretch; min-width: 0; }
+.bento-fill { grid-template-columns: repeat(auto-fill, minmax(min(var(--bento-min), 100%), 1fr)); }
+.bento > *, .bento-stack > * { min-width: 0; }
+.bento-card { box-sizing: border-box; }
+.bento-span-2 { grid-column: span 2; }
+.bento-span-3 { grid-column: span 3; }
+.bento-full { grid-column: 1 / -1; }
+.bento-row-2 { grid-row: span 2; }
+.bento-row-3 { grid-row: span 3; }
+.bento-stack { display: flex; flex-direction: column; gap: var(--bento-gap, 18px); min-width: 0; }
+.bento-stack > :last-child { flex: 1; }
+.bento-card > .set-empty { flex: 1; display: grid; place-items: center; text-align: center; }
+
+@media (max-width: 1023px) {
+  .bento:not(.bento-fill) { grid-template-columns: minmax(0, 1fr); }
+  .bento:not(.bento-fill) > * { grid-column: auto; grid-row: auto; }
+  .bento-stack > :last-child { flex: none; }
+}
+@media (max-width: 600px) {
+  .bento, .bento-stack { --bento-gap: 14px; }
+  .bento-fill > * { grid-column: auto; }
+}

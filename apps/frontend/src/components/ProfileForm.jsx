@@ -9,8 +9,10 @@ import Field from './ui/Field.jsx';
 import Icon from './ui/Icon.jsx';
 import Notice from './ui/Notice.jsx';
 import './profileForm.css';
+import { BentoCard, BentoGrid, BentoStack } from './ui/Bento.jsx';
+import SaveBar from './ui/SaveBar.jsx';
 
-const estados = [['EN_LINEA', 'En línea', 'Te ven disponible.'], ['AUSENTE', 'Ausente', 'Respondés más tarde.'], ['NO_MOLESTAR', 'No molestar', 'Sin avisos ni tonos.'], ['INVISIBLE', 'Invisible', 'Aparecés desconectado.']];
+const estados = [['EN_LINEA', 'En línea'], ['AUSENTE', 'Ausente'], ['NO_MOLESTAR', 'No molestar'], ['INVISIBLE', 'Invisible']];
 export const COLORES_AVATAR = [['#756222', 'Oliva'], ['#6A3CF5', 'Violeta'], ['#156B64', 'Verde'], ['#A63D40', 'Rojo'], ['#305C91', 'Azul'], ['#765174', 'Malva']];
 
 function fotoError(error) {
@@ -34,7 +36,13 @@ export default function ProfileForm({ aside = null }) {
   const [info, setInfo] = useState(usuario.informacionPersonal ?? '');
   const [estado, setEstado] = useState(usuario.disponibilidad);
   const [errores, setErrores] = useState({});
-  const {markSaved}=useUnsavedChanges(nombre!==usuario.nombreVisible||info!==(usuario.informacionPersonal??'')||estado!==usuario.disponibilidad||colorAvatar!==(usuario.colorAvatar||'#756222')||title!==(usuario.tituloPerfil??'')||pronouns!==(usuario.pronombres??''),'Perfil',JSON.stringify([nombre,info,estado,colorAvatar,title,pronouns]));
+  const dirty=nombre!==usuario.nombreVisible||info!==(usuario.informacionPersonal??'')||estado!==usuario.disponibilidad||colorAvatar!==(usuario.colorAvatar||'#756222')||title!==(usuario.tituloPerfil??'')||pronouns!==(usuario.pronombres??'');
+  const {markSaved}=useUnsavedChanges(dirty,'Perfil',JSON.stringify([nombre,info,estado,colorAvatar,title,pronouns]));
+
+  function descartar() {
+    setNombre(usuario.nombreVisible); setInfo(usuario.informacionPersonal ?? ''); setEstado(usuario.disponibilidad);
+    setColorAvatar(usuario.colorAvatar || '#756222'); setTitle(usuario.tituloPerfil ?? ''); setPronouns(usuario.pronombres ?? ''); setErrores({});
+  }
   const problemaFoto = fotoError(foto.error);
 
   async function onSubmit(event) {
@@ -63,7 +71,7 @@ export default function ProfileForm({ aside = null }) {
   }
 
   return (
-    <form className="pf" onSubmit={onSubmit} noValidate>
+    <form id="perfil-form" className="pf" onSubmit={onSubmit} noValidate>
       <section className="set-card pf-hero" aria-label="Identidad">
         <div className="pf-cover">
           {usuario.portadaUrl ? <img src={usuario.portadaUrl} alt="Portada del perfil" /> : <span className="pf-cover-empty" aria-hidden="true" />}
@@ -101,9 +109,9 @@ export default function ProfileForm({ aside = null }) {
         </div>}
       </section>
 
-      <div className="pf-grid">
-        <section className="set-card pf-info" aria-labelledby="pf-info-titulo">
-          <header className="set-head"><h2 id="pf-info-titulo">Información</h2><p>Lo que ven tus amigos y comunidades.</p></header>
+      <BentoGrid columns="minmax(0, 1.55fr) minmax(280px, 1fr)">
+        <BentoCard className="pf-info" aria-labelledby="pf-info-titulo">
+          <header className="set-head"><h2 id="pf-info-titulo">Información</h2></header>
           {datos.error && !datos.error.details?.length && <Notice tone="error" title="No pudimos guardar los cambios">Revisá tu conexión y probá de nuevo.</Notice>}
           <div className="pf-fields">
             <Field label="Nombre visible" value={nombre} maxLength={40} onChange={(e) => setNombre(e.target.value)} error={errores.nombreVisible || datos.errorDe('nombreVisible')} />
@@ -124,30 +132,27 @@ export default function ProfileForm({ aside = null }) {
                 </button>
               ))}
             </div>
-            <small className="pf-color-hint">Se usa cuando no tenés foto.</small>
           </div>
-          <div className="pf-actions">
-            <Button type="submit" loading={datos.enviando}>{datos.enviando ? 'Guardando…' : 'Guardar cambios'}</Button>
-          </div>
-        </section>
+        </BentoCard>
 
-        <div className="pf-aside">
-          <section className="set-card pf-status" aria-labelledby="pf-estado-titulo">
-            <header className="set-head"><h2 id="pf-estado-titulo">Estado</h2><p>Se guarda con el resto del perfil.</p></header>
+        <BentoStack>
+          <BentoCard className="pf-status" aria-labelledby="pf-estado-titulo">
+            <header className="set-head"><h2 id="pf-estado-titulo">Estado</h2></header>
             <div className="pf-status-list" role="radiogroup" aria-labelledby="pf-estado-titulo">
-              {estados.map(([valor, texto, ayuda]) => (
+              {estados.map(([valor, texto]) => (
                 <button key={valor} type="button" role="radio" aria-checked={estado === valor} tabIndex={estado === valor ? 0 : -1}
-                  aria-label={texto} aria-describedby={`pf-st-${valor}`} className="pf-st" onClick={() => setEstado(valor)}
+                  aria-label={texto} className="pf-st" onClick={() => setEstado(valor)}
                   onKeyDown={(e) => moverRadio(e, estados.map(([v]) => v), estado, setEstado)}>
                   <span className={`pf-dot pres-${valor}`} aria-hidden="true" />
-                  <span className="pf-st-text" aria-hidden="true"><b>{texto}</b><small id={`pf-st-${valor}`}>{ayuda}</small></span>
+                  <span className="pf-st-text" aria-hidden="true"><b>{texto}</b></span>
                 </button>
               ))}
             </div>
-          </section>
+          </BentoCard>
           {aside}
-        </div>
-      </div>
+        </BentoStack>
+      </BentoGrid>
+      <SaveBar dirty={dirty} busy={datos.enviando} form="perfil-form" onDiscard={descartar} />
     </form>
   );
 }

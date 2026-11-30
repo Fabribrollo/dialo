@@ -4,7 +4,7 @@ import { api } from '../services/api.js';
 import { permissionLabels, hasCommunityPermission } from '../utils/permissionCatalog.js';
 import { useRef, useState } from 'react';
 import { useParams } from 'react-router';
-import { CommunityShell } from '../components/communities/CommunityNav.jsx';
+import { useCommunityDetail } from '../components/communities/CommunityLayout.jsx';
 import CommunityRoleFormDialog from '../components/communities/CommunityRoleFormDialog.jsx';
 import Field from '../components/ui/Field.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -13,10 +13,8 @@ import Icon from '../components/ui/Icon.jsx';
 import Notice from '../components/ui/Notice.jsx';
 import '../styles/members.css';
 import '../styles/roles.css';
-import { useCommunity } from '../hooks/useCommunity.js';
 import { useCommunityCollection } from '../hooks/useCommunityCollection.js';
 import * as service from '../services/communityRolesService.js';
-import { CommunityState, useLostCommunity } from './CommunityPage.jsx';
 import { COMMUNITY_ROLES } from './CommunitiesPage.jsx';
 const reserved = new Set(Object.keys(COMMUNITY_ROLES).map((role) => role.toLowerCase()));
 function RolesCatalog({ detail }) {
@@ -105,7 +103,7 @@ function RolesCatalog({ detail }) {
       }}>
       {action.type==='create'&&<section className="role-ai"><Field as="textarea" label="¿Qué tarea tendrá este rol? (opcional)" value={description} maxLength={800} onChange={e=>setDescription(e.target.value)} disabled={suggesting}/><Button variant="secundario" size="sm" loading={suggesting} disabled={description.trim().length<5} onClick={suggest}>Proponer permisos con IA</Button>{suggestionError&&<Notice title={suggestionError}/>}{summary&&<p role="status">{summary} Revisá los permisos antes de guardar.</p>}</section>}
       <Field label="Nombre del rol" value={nombre} maxLength={32} onChange={(e) => setNombre(e.target.value)} autoFocus required />
-      <div className="role-permissions"><p className="li-sub">El rol hereda estas capacidades en todos los canales a los que su integrante tenga acceso. Los canales no recortan un rol personalizado.</p><PermissionPills tipo="TODOS" label="Permisos del rol" value={permisos} onChange={setPermisos}/></div>
+      <div className="role-permissions"><PermissionPills tipo="TODOS" label="Permisos del rol" value={permisos} onChange={setPermisos}/></div>
     </CommunityRoleFormDialog>}
     {action?.type === 'delete' && <CommunityRoleFormDialog title={`¿Eliminar ${action.role.nombre}?`}
       destructive confirmLabel="Eliminar rol" blocked={blocked||(suggesting?'Esperando la propuesta…':'')} onClose={close} returnFocusRef={trigger} fallbackFocusRef={heading}
@@ -120,10 +118,8 @@ function RolesCatalog({ detail }) {
 export default function CommunityRolesPage() {
   const { id: param } = useParams();
   const id = /^\d+$/.test(param ?? '') ? Number(param) : NaN;
-  const detail = useCommunity(id);
-  useLostCommunity(detail.lost);
-  if (!detail.comunidad) return <div className="page"><div className="page-body"><CommunityState {...detail} /></div></div>;
-  return <CommunityShell comunidad={detail.comunidad}>
+  const detail = useCommunityDetail();
+  return <>
       <RolesCatalog key={id} detail={detail} />
-  </CommunityShell>;
+  </>;
 }

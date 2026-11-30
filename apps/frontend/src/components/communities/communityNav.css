@@ -5,7 +5,8 @@
 .cn-badges { display: flex; gap: 8px; flex-wrap: wrap; }
 .cn-tabs { padding: 0 28px 16px; }
 .cn-seg { width: min(760px, 100%); }
-.cn-body { padding: 22px 28px 30px; gap: 14px; }
+.cn-body { padding: 24px 28px 32px; }
+.page-body.cn-body { gap: 18px; }
 
 .cn-head-sm { padding: 14px 20px 10px; gap: 12px; }
 .cn-head-sm .btn { margin-left: auto; }

@@ -1,0 +1,15 @@
+.save-bar { position: fixed; right: 44px; bottom: 44px; z-index: 60; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 88px); box-sizing: border-box; padding: 6px; border-radius: 26px; animation: save-bar-in .22s ease-out; }
+.save-bar.is-dirty { padding-left: 20px; }
+.save-bar-text { font-weight: 600; font-size: 14.5px; white-space: nowrap; }
+.save-bar-save { height: 42px; }
+.save-bar-discard { height: 42px; color: #fff; background: light-dark(rgba(255, 255, 255, .12), rgba(42,41,49,0.12)); border: 0; }
+body:has(.save-bar) :where(.page-body, .cn-body, .form-body) { padding-bottom: 110px; }
+@keyframes save-bar-in { from { opacity: 0; transform: translateY(12px); } }
+@media (max-width: 767px) {
+  .save-bar { right: 16px; bottom: calc(154px + env(safe-area-inset-bottom)); max-width: calc(100vw - 32px); flex-wrap: wrap; gap: 10px; }
+  .save-bar.is-dirty { left: 16px; padding: 12px; }
+  .save-bar-text { flex: 1; }
+  .save-bar.is-dirty > .btn { flex: 1; justify-content: center; }
+  body:has(.save-bar) :where(.page-body, .cn-body, .form-body) { padding-bottom: 250px; }
+}
+@media (prefers-reduced-motion: reduce) { .save-bar { animation: none; } }

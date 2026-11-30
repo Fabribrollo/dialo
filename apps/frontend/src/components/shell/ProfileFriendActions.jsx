@@ -8,7 +8,7 @@ import Icon from '../ui/Icon.jsx';
 import { avisar } from './systemToastsStore.js';
 
 // Acción principal del perfil de otra persona según la amistad: chatear, enviar, aceptar o esperar la solicitud.
-export default function ProfileFriendActions({ user, onDone }) {
+export default function ProfileFriendActions({ user, inChat, onDone }) {
   const friends = useFriends();
   const { remember } = useConversations();
   const navigate = useNavigate();
@@ -16,6 +16,7 @@ export default function ProfileFriendActions({ user, onDone }) {
   const relacion = friends.relacionCon(user.id);
   const nombre = user.nombreVisible.split(' ')[0];
 
+  if (relacion === 'AMIGOS' && inChat) return null;
   if (relacion === 'AMIGOS') return (
     <BotonAccion variant="primario" accion={async () => {
       const { conversacion } = await openConversation(user.id);

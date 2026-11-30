@@ -19,6 +19,7 @@ const AmigosPage = lazy(() => import("./pages/AmigosPage.jsx"));
 import CommunitiesLayout from "./context/CommunitiesContext.jsx";
 import CommunitiesPage from "./pages/CommunitiesPage.jsx";
 import CommunityPage from "./pages/CommunityPage.jsx";
+import CommunityLayout from "./components/communities/CommunityLayout.jsx";
 const CommunityFormPage = lazy(() => import("./pages/CommunityFormPage.jsx"));
 const CommunityRolesPage = lazy(() => import("./pages/CommunityRolesPage.jsx"));
 const CommunityMembersPage = lazy(() => import("./pages/CommunityMembersPage.jsx"));
@@ -66,14 +67,16 @@ export default function App() {
             <Route path="/comunidades" element={<CommunitiesLayout />}>
               <Route index element={<CommunitiesPage />} />
               <Route path="nueva" element={<CommunityFormPage />} />
-              <Route path=":id" element={<CommunityPage />} />
               <Route path=":id/editar" element={<CommunityFormPage />} />
-              <Route path=":id/roles" element={<CommunityRolesPage />} />
-              <Route path=":id/integrantes" element={<CommunityMembersPage />} />
-              <Route path=":id/invitaciones" element={<CommunityInvitationsPage />} />
-              <Route path=":id/moderacion" element={<CommunityModerationPage />} />
-              <Route path=":id/canales" element={<CommunityChannelsPage />} />
-              <Route path=":id/canales/:canalId" element={<CommunityChannelsPage />} />
+              <Route path=":id" element={<CommunityLayout />}>
+                <Route index element={<CommunityPage />} />
+                <Route path="roles" element={<CommunityRolesPage />} />
+                <Route path="integrantes" element={<CommunityMembersPage />} />
+                <Route path="invitaciones" element={<CommunityInvitationsPage />} />
+                <Route path="moderacion" element={<CommunityModerationPage />} />
+                <Route path="canales" element={<CommunityChannelsPage />} />
+                <Route path="canales/:canalId" element={<CommunityChannelsPage />} />
+              </Route>
             </Route>
             <Route path="/invitacion" element={<CommunitiesLayout />}>
               <Route path=":codigo" element={<InvitationPage />} />

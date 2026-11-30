@@ -6,6 +6,7 @@ import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import Notice from '../ui/Notice.jsx';
 import './channelForm.css';
+import SaveBar from '../ui/SaveBar.jsx';
 
 export const CHANNEL_TYPES = { TEXTO: 'Texto', VOZ: 'Voz', VIDEO: 'Voz' };
 const TIPOS_ELEGIBLES = [['TEXTO', 'Texto', 'canalTexto'], ['VOZ', 'Voz', 'canalVoz']];
@@ -42,15 +43,16 @@ export default function ChannelForm({ idComunidad, canal, version, onSaved, onCa
   }
 
   return (
-    <form className="chf" onSubmit={submit} aria-busy={busy} noValidate>
-      <div className="chf-head">
+    <form id={canal ? `canal-form-${canal.id}` : undefined} className="chf" onSubmit={submit} aria-busy={busy} noValidate>
+      {!canal && <div className="chf-head">
         <h2 className="dsp">{canal ? 'Editar canal' : 'Crear canal'}</h2>
         <button type="button" className="chf-close pr" aria-label="Cerrar" disabled={busy} onClick={()=>guard(onCancel)}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
-      </div>
+      </div>}
       {stale && <Notice tone="conflicto" role="alert" title="El canal pudo cambiar en otra sesión" actionLabel="Recargar formulario" onAction={()=>guard(onReload)}>Recargá para ver la última versión antes de guardar.</Notice>}
-      <fieldset className="chf-fields" disabled={busy || stale}>
+      <fieldset className={`chf-fields ${canal ? 'set-card' : ''}`} disabled={busy || stale}>
+        {canal && <header className="set-head"><h2>Información</h2></header>}
         {!canal && (
           <div className="chf-types" role="radiogroup" aria-label="Tipo de canal">
             {TIPOS_ELEGIBLES.map(([valor, texto, icono]) => (
@@ -71,12 +73,6 @@ export default function ChannelForm({ idComunidad, canal, version, onSaved, onCa
           </span>
           {error && <span className="fld-error" role="alert"><Icon name="error" size={15} stroke={2} />{error}</span>}
         </div>
-        {canal && (
-          <div className="chf-type-row">
-            <Icon name={esTexto ? 'canalTexto' : 'canalVoz'} size={17} stroke={2} />
-            <span>{esTexto ? 'Canal de texto' : 'Canal de voz'}</span>
-          </div>
-        )}
         {!canal ? (
           <div className="chf-priv">
             <span className="chf-priv-row">
@@ -93,12 +89,14 @@ export default function ChannelForm({ idComunidad, canal, version, onSaved, onCa
         )}
         {!canal&&!privado&&<PermissionPills tipo={tipo} value={global} onChange={setGlobal}/>}
       </fieldset>
-      <div className="chf-actions">
-        {onDelete && <button type="button" className="chf-delete pr" disabled={busy} onClick={(e) => onDelete(e.currentTarget)}><Icon name="papelera" size={16} stroke={2} />Eliminar canal</button>}
+      {canal && onDelete && <div className="cs-danger"><Button variant="peligro" disabled={busy} onClick={(e) => onDelete(e.currentTarget)}>Eliminar canal</Button></div>}
+      {!canal && <div className="chf-actions">
+        {!canal && onDelete && <button type="button" className="chf-delete pr" disabled={busy} onClick={(e) => onDelete(e.currentTarget)}><Icon name="papelera" size={16} stroke={2} />Eliminar canal</button>}
         <span className="chf-spacer" />
-        <Button variant="secundario" disabled={busy} onClick={()=>guard(onCancel)}>Cancelar</Button>
-        <Button type="submit" loading={busy} disabled={stale}>{busy ? 'Guardando…' : canal ? 'Guardar canal' : 'Crear canal'}</Button>
-      </div>
+        {!canal && <Button variant="secundario" disabled={busy} onClick={()=>guard(onCancel)}>Cancelar</Button>}
+        {!canal && <Button type="submit" loading={busy} disabled={stale}>{busy ? 'Creando…' : 'Crear canal'}</Button>}
+      </div>}
+      {canal && <SaveBar dirty={nombre !== canal.nombre} busy={busy} disabled={stale} form={`canal-form-${canal.id}`} saveLabel="Guardar canal" onDiscard={() => { setNombre(canal.nombre); setError(''); }} />}
     </form>
   );
 }

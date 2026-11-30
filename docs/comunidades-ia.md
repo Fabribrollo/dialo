@@ -1,6 +1,6 @@
 # T-44 y T-45: creación asistida de comunidades
 
-Desde **Comunidades → Crear comunidad → Ayudarme con IA**, una cuenta autenticada describe el propósito (10 a 1200 caracteres) y genera un borrador. Generar, descartar o cancelar no escribe comunidades, canales, roles ni recibos.
+Desde **Comunidades → Crear comunidad → Ayudarme con IA**, una cuenta autenticada responde cuatro preguntas (para qué es, cuántos son, cómo se comunican y privacidad), elige una de tres propuestas y la ajusta, a mano o pidiendo cambios a la IA. Generar, descartar o cancelar no escribe comunidades, canales, roles ni recibos.
 
 ## Revisión
 
@@ -24,10 +24,26 @@ La imagen utiliza la subida existente, posterior a crear la estructura. Si falla
 `POST /api/communities/suggestion`
 
 ```json
-{"proposito":"Un grupo para estudiar programación y compartir recursos"}
+{"finalidad":"ESTUDIO","tamano":"CHICA","modo":"MIXTO","tipo":"PRIVADA","detalle":"Cursamos Análisis 2"}
 ```
 
-Devuelve `200 { propuesta: { nombre, tipo, canales, roles } }`. Cinco solicitudes por minuto y cuenta; `429` al superar la cuota. Sin proveedor/modelo, respuesta rechazada/incompleta/incorrecta o caída: `503 AI_UNAVAILABLE`, con alternativa manual. Solo se envía el propósito al proveedor, con `store: false`; no se consulta ni se envía contenido de comunidades existentes.
+- `finalidad`: ESTUDIO, JUEGOS, AMIGOS, TRABAJO, HOBBY u OTRO. Con OTRO va `otraFinalidad` (3 a 60 caracteres) con lo que escribió la persona.
+- `tamano`: CHICA (hasta 10), MEDIANA (10 a 50) o GRANDE (más de 50).
+- `modo`: TEXTO, VOZ o MIXTO.
+- `tipo`: PUBLICA o PRIVADA. Se aplica a las tres propuestas.
+- `detalle`: opcional, hasta 300 caracteres.
+
+Devuelve `200 { propuestas: [{ variante, nombre, tipo, canales, roles }] }` con tres variantes: SIMPLE, EQUILIBRADA y COMPLETA.
+
+`POST /api/communities/suggestion/refine`
+
+```json
+{"borrador":{"nombre":"Club de programación","tipo":"PRIVADA","canales":[],"roles":[]},"pedido":"Sumá un canal de voz para juegos"}
+```
+
+`borrador` usa el mismo formato que `from-draft` y `pedido` va de 3 a 300 caracteres. Devuelve `200 { propuesta: { nombre, tipo, canales, roles }, resumen }`, donde `resumen` es una frase corta de la IA con lo que cambió o por qué no cambió nada.
+
+Cuotas compartidas entre las dos rutas: 5 por minuto y 20 por día por cuenta (`429 RATE_LIMITED`), y 300 por día para todo el servidor (`503 AI_UNAVAILABLE`). Las cuotas viven en memoria y se reinician con el back. Sin proveedor o modelo, sin saldo en OpenAI (`insufficient_quota`), respuesta rechazada, incompleta o inválida, o caída: `503 AI_UNAVAILABLE` con alternativa manual. Al proveedor solo van las respuestas, el borrador y el pedido, con `store: false`.
 
 `POST /api/communities/from-draft`
 

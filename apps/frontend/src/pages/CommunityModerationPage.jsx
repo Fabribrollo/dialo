@@ -6,15 +6,14 @@ import { hasCommunityPermission } from '../utils/permissionCatalog.js';
 import BlockedMessages from '../components/communities/BlockedMessages.jsx';
 import { useState } from 'react';
 import { useParams } from 'react-router';
-import { CommunityShell } from '../components/communities/CommunityNav.jsx';
+import { useCommunityDetail } from '../components/communities/CommunityLayout.jsx';
 import Button from '../components/ui/Button.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import Notice from '../components/ui/Notice.jsx';
 import '../styles/members.css';
 import '../styles/moderation.css';
-import { useCommunity } from '../hooks/useCommunity.js';
 import { useCommunityModeration } from '../hooks/useCommunityModeration.js';
-import { CommunityState, useLostCommunity } from './CommunityPage.jsx';
+import SaveBar from '../components/ui/SaveBar.jsx';
 const MAX_REGLAS = 10;
 const MAX_LARGO = 100;
 const SUGERIDAS = ['acoso', 'spam', 'política', 'spoilers', 'insultos', 'datos personales', 'links a otros sitios'];
@@ -57,7 +56,7 @@ function ModerationForm({ moderacion, onSave }) {
     <section className="set-card md-card">
       <div className="md-switch-row">
         <span className={`set-icon ${activa ? 'on' : ''}`}><Icon name="moderacion" size={22} stroke={2} /></span>
-        <header className="set-head"><h2 id="mod-ia">Moderar mensajes con IA</h2><p>Revisa cada mensaje antes de publicarlo y bloquea los que coinciden con tus reglas.</p></header>
+        <header className="set-head"><h2 id="mod-ia">Moderar mensajes con IA</h2></header>
         <button type="button" className={`md-sw ${activa ? 'md-sw-on' : ''}`} role="switch" aria-checked={activa} aria-labelledby="mod-ia" disabled={busy}
           onClick={() => { setActiva(!activa); setOk(false); }}><span /></button>
       </div>
@@ -88,12 +87,7 @@ function ModerationForm({ moderacion, onSave }) {
       </div>
     </section>
     {saveError && <Notice tone="error" title={saveError} />}
-    {dirty && <div className="lg dk md-bar">
-      <Icon name="info" size={18} stroke={2.1} />
-      <span className="md-bar-text">Tenés cambios sin guardar</span>
-      <button type="button" className="btn pr md-discard" disabled={busy} onClick={() => { setActiva(guardada.activa); setReglas(guardada.reglas); setError(''); }}>Descartar</button>
-      <Button className="md-save" loading={busy} onClick={save}>{busy ? 'Guardando…' : 'Guardar cambios'}</Button>
-    </div>}
+    <SaveBar dirty={dirty} busy={busy} onSave={save} onDiscard={() => { setActiva(guardada.activa); setReglas(guardada.reglas); setError(''); }} />
     {!dirty && ok && <Notice tone="exito" title="Moderación guardada"/>}
   </div>;
 }
@@ -117,15 +111,13 @@ function ModerationSettings({ detail }) {
 export default function CommunityModerationPage() {
   const { id: param } = useParams();
   const id = /^\d+$/.test(param ?? '') ? Number(param) : NaN;
-  const detail = useCommunity(id);
-  useLostCommunity(detail.lost);
-  if (!detail.comunidad) return <div className="page"><div className="page-body"><CommunityState {...detail} /></div></div>;
-  return <CommunityShell comunidad={detail.comunidad}>
+  const detail = useCommunityDetail();
+  return <>
     <div className="mod-stack">
       <ModerationSettings key={`settings-${id}`} detail={detail} />
       {hasCommunityPermission(detail.comunidad,'GESTIONAR_MODERACION')&&<ContentReviewInbox key={`review-${id}`} id={id}/>}
       {hasCommunityPermission(detail.comunidad,'GESTIONAR_MODERACION') && <BlockedMessages key={`blocked-${id}`} id={id} />}
       {['ADMIN','PROPIETARIO'].includes(detail.comunidad.miRol)&&<AdministrationLog id={id}/>}
     </div>
-  </CommunityShell>;
+  </>;
 }

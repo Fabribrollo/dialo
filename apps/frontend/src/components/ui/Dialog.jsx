@@ -43,10 +43,10 @@ export default function Dialog({ open, onClose, label, className = '', returnFoc
 
 export function ConfirmDialog({
   open, title, children, confirmLabel, confirmVariant = 'peligro', cancelLabel = 'Cancelar',
-  onConfirm, onCancel, loading = false, error, confirmText, returnFocusRef,
+  onConfirm, onCancel, loading = false, error, confirmText, returnFocusRef, field, confirmDisabled = false,
 }) {
   const [typed, setTyped] = useState('');
-  const bloqueado = confirmText !== undefined && typed !== confirmText;
+  const bloqueado = confirmDisabled || confirmText !== undefined && typed !== confirmText;
 
   useEffect(() => { if (!open) setTyped(''); }, [open]);
 
@@ -57,6 +57,7 @@ export function ConfirmDialog({
       {confirmText !== undefined && (
         <Field label={`Escribí «${confirmText}» para confirmar`} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
       )}
+      {field}
       {error && <Notice title={error}/>}
       <div className="dlg-actions">
         <Button variant="secundario" size="sm" onClick={onCancel} disabled={loading}>{cancelLabel}</Button>

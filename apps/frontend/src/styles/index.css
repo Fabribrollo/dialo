@@ -47,19 +47,17 @@ svg:not([width]) { width: 22px; height: 22px; flex-shrink: 0; }
 
 
 /* Secciones del kanban: mismas tarjetas que el resto de la app. */
-.chat-search-results, .device-settings, .ownership-transfer, .blocked-log { min-width: 0; display: grid; gap: 12px; padding: 20px; border-radius: 26px; background: light-dark(rgba(255, 255, 255, .7), rgba(42,41,49,0.7)); box-shadow: inset 0 0 0 1px light-dark(rgba(255, 255, 255, .75), rgba(255,255,255,0.075)), 0 5px 16px -10px light-dark(rgba(19, 19, 22, .16), rgba(0,0,0,0.296)); }
+.chat-search-results, .device-settings, .blocked-log { min-width: 0; display: grid; gap: 12px; padding: 20px; border-radius: 26px; background: light-dark(rgba(255, 255, 255, .7), rgba(42,41,49,0.7)); box-shadow: inset 0 0 0 1px light-dark(rgba(255, 255, 255, .75), rgba(255,255,255,0.075)), 0 5px 16px -10px light-dark(rgba(19, 19, 22, .16), rgba(0,0,0,0.296)); }
 .chat-search-results { margin: 8px 0 16px; }
-.chat-search-results h3, .device-settings h2, .ownership-transfer h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+.chat-search-results h3, .device-settings h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
 .chat-search-results ol, .bl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .chat-search-results li, .bl-list li { padding: 10px 12px; border-radius: 16px; background: light-dark(rgba(255, 255, 255, .8), rgba(42,41,49,0.8)); font-size: 14px; overflow-wrap: anywhere; }
 .chat-search-results li time, .bl-meta time { margin-left: 6px; font-size: 12px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
 .chat-search-results li p, .bl-list p { margin: 4px 0 0; }
-.chat-search-results > p, .ownership-transfer > p, .device-settings > p, .blocked-log > p { margin: 0; font-size: 14px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
+.chat-search-results > p, .device-settings > p, .blocked-log > p { margin: 0; font-size: 14px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
 .device-settings { max-width: 680px; margin: 16px auto 0; }
-.device-settings > label, .ownership-transfer label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+.device-settings > label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
 .device-settings > label:has(input[type="checkbox"]) { flex-direction: row; align-items: center; gap: 10px; font-size: 14px; }
-.ownership-transfer { margin-top: 16px; }
-.ownership-transfer > button { justify-self: start; }
 .bl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .bl-why { display: block; margin-top: 4px; font-size: 12.5px; color: light-dark(#B3261E, #ff8171); }
 .pres-DESCONECTADO { background: light-dark(#72777a, #808588); }

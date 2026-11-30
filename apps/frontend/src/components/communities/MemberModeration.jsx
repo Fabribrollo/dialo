@@ -62,10 +62,10 @@ export function LiftSilenceDialog({ id, member, silencio, onClose, onDone, retur
 }
 
 // T-51 / T-52: el moderador describe la medida, revisa cómo se interpretó y la confirma o cancela.
-export function ModerationAssistant({ id, onApplied }) {
+export function ModerationAssistant({ id, onApplied, onClose }) {
   const [pedido, setPedido] = useState(''), [result, setResult] = useState(null), [error, setError] = useState('');
   const [busy, setBusy] = useState(''), [done, setDone] = useState('');
-  const [choice, setChoice] = useState(null), [open, setOpen] = useState(false);
+  const [choice, setChoice] = useState(null);
   const pending = useRef(false), headingId = useId();
 
   async function run(kind, task) {
@@ -89,13 +89,12 @@ export function ModerationAssistant({ id, onApplied }) {
   });
 
   const propuesta = result?.propuesta;
-  return <section className="mm-assistant" aria-labelledby={headingId}>
-    <header className="mm-head">
-      <span className="mm-ic" aria-hidden="true"><Icon name="moderacion" size={18} stroke={2} /></span>
-      <span className="mm-title"><h2 id={headingId}>Moderar con IA</h2><p>Describí la medida. Revisás la propuesta antes de aplicarla.</p></span>
-      <Button size="sm" variant="secundario" aria-expanded={open} aria-controls={`${headingId}-panel`} onClick={() => setOpen(!open)}>{open ? 'Ocultar' : 'Escribir pedido'}</Button>
+  return <section className="set-card mm-assistant" aria-labelledby={headingId}>
+    <header className="set-head-row">
+      <span className="set-head"><h2 id={headingId}>Moderar con IA</h2></span>
+      {onClose && <Button size="sm" variant="secundario" disabled={Boolean(busy)} onClick={onClose}>Cerrar</Button>}
     </header>
-    {open && <div id={`${headingId}-panel`} className="mm-panel">
+    <div className="mm-panel">
     <form className="mm-form" onSubmit={(e) => { e.preventDefault(); if (pedido.trim().length >= 5) prepare(); }}>
       <Field as="textarea" label="Pedido" maxLength={600} placeholder="Ej.: silenciá a @beto en el chat por una hora, está haciendo spam"
         value={pedido} onChange={(e) => { setPedido(e.target.value); setResult(null); setDone(''); }} disabled={Boolean(busy)} />
@@ -133,6 +132,6 @@ export function ModerationAssistant({ id, onApplied }) {
         </div>
       </div>}
     </div>
-    </div>}
+    </div>
   </section>;
 }

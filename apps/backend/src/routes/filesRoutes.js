@@ -72,7 +72,7 @@ async function publishFiles(req,res,files,batch=false) {
     return rows;
     });
   };
-  const rows=tipo==='canal'?await withChannelPermission(id,req.user.id,'ESCRIBIR',save):await prisma.$transaction(save);
+  const rows=tipo==='canal'?await withChannelPermission(id,req.user.id,'ESCRIBIR',save):await prisma.$transaction(save,{maxWait:10000,timeout:30000});
   const messages=rows.map(tipo==='canal'?toChannelMessage:toMensaje);
   if(!rows.replayed){for(const mensaje of messages){
     if(tipo==='canal')await emitToChannel(id,'channel-message:new',{mensaje});

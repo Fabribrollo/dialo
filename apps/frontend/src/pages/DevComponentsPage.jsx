@@ -12,6 +12,7 @@ import Menu, { MenuItem, MenuLabel } from '../components/ui/Menu.jsx';
 
 const grupo = [{ id: 1, nombre: 'Tomi' }, { id: 2, nombre: 'Cande' }, { id: 3, nombre: 'Lu' }, ...Array.from({ length: 11 }, (_, i) => ({ id: i + 4, nombre: 'X' }))];
 const estados = [['EN_LINEA', 'En línea'], ['AUSENTE', 'Ausente'], ['NO_MOLESTAR', 'No molestar'], ['INVISIBLE', 'Invisible']];
+import { BentoCard, BentoGrid, BentoStack } from '../components/ui/Bento.jsx';
 import '../styles/devComponents.css';
 
 const iconos = [
@@ -170,6 +171,21 @@ export default function DevComponentsPage() {
               Buscá a alguien por su usuario y mandale una solicitud.
             </EmptyState>
             <Loading />
+          </section>
+
+          <section className="win dev-sec dev-span3">
+            <h2>Bento</h2>
+            <BentoGrid columns="minmax(0, 1.55fr) minmax(0, 1fr)">
+              <BentoCard rowSpan={2}><header className="set-head"><h2>Principal</h2></header></BentoCard>
+              <BentoStack>
+                <BentoCard><header className="set-head"><h2>Arriba</h2></header></BentoCard>
+                <BentoCard><header className="set-head"><h2>Ocupa el resto</h2></header></BentoCard>
+              </BentoStack>
+              <BentoCard span="full"><header className="set-head"><h2>Ancho completo</h2></header></BentoCard>
+            </BentoGrid>
+            <BentoGrid min="180px">
+              {['Uno', 'Dos', 'Tres', 'Cuatro'].map((t) => <BentoCard key={t}><header className="set-head"><h2>{t}</h2></header></BentoCard>)}
+            </BentoGrid>
           </section>
         </div>
       </div>

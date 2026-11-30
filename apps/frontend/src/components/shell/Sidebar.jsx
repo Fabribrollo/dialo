@@ -74,6 +74,10 @@ export default function Sidebar() {
   const {activity,activeCalls}=useCommunityActivity(communities.items,socket,invitarALlamadas);
   const { recibidas } = useFriends();
   const [filtro, setFiltro] = useState('todo');
+  useEffect(() => {
+    if (pathname.startsWith('/amigos')) setFiltro('personas');
+    else if (pathname.startsWith('/comunidades')) setFiltro('comunidades');
+  }, [pathname]);
   const [busqueda, setBusqueda] = useState('');
   const coincide = (texto) => texto.toLowerCase().includes(busqueda.trim().toLowerCase());
 
@@ -81,7 +85,7 @@ export default function Sidebar() {
   useEffect(()=>{if(!hasArchived)setArchivados(false);},[hasArchived]);
   useEffect(()=>setMenuKey(null),[pathname,filtro,busqueda,archivados,activityOpen]);
   const filas = [];
-  if (filtro !== 'comunidades'&&!archivados) {
+  if (filtro === 'personas'&&!archivados) {
     filas.push({
       key: 'amigos', to: '/amigos', nombre: 'Amigos', fija: 'amigos',
       preview: recibidas.length ? `${recibidas.length} ${recibidas.length === 1 ? 'solicitud nueva' : 'solicitudes nuevas'}` : '',
@@ -100,7 +104,7 @@ export default function Sidebar() {
     }
   }
   if (filtro === 'comunidades') {
-    filas.push({ key: 'comunidades', to: '/comunidades', nombre: 'Mis comunidades', fija: 'comunidades', exact: true });
+    filas.push({ key: 'comunidades', to: '/comunidades', nombre: 'Comunidades', fija: 'comunidades', exact: true });
   }
   if (filtro !== 'personas') {
     for (const c of communities.items) {
@@ -111,6 +115,8 @@ export default function Sidebar() {
   }
   filas.sort((a,b)=>Number(Boolean(b.fija))-Number(Boolean(a.fija))||(b.stamp??0)-(a.stamp??0));
   async function archive(f){try{await states.change(f.tipo,f.id,{archivado:!f.archivado});if(f.community)cerrarAviso(`llamada-${f.id}`);avisar({texto:f.archivado?'Conversación desarchivada.':'Conversación archivada y silenciada.'});}catch(e){avisar({tipo:'error',texto:e.message});}}
+  const sinChats=!conversations.loading&&!conversations.error&&!conversations.items.length,sinComunidades=!communities.loading&&!communities.error&&!communities.items.length;
+  const vacio=busqueda.trim()||archivados?null:filtro==='personas'?sinChats&&'No tenés conversaciones':filtro==='comunidades'?sinComunidades&&'No tenés comunidades':sinChats&&sinComunidades&&'No tenés conversaciones ni comunidades';
   const activa = filas.findIndex((f) => pathname === f.to || (!f.exact && pathname.startsWith(`${f.to}/`)));
 
   return (
@@ -141,9 +147,6 @@ export default function Sidebar() {
       {conversations.error && filtro !== 'comunidades' && (
         <Notice tone="error" title="No se pudieron cargar las conversaciones" actionLabel="Reintentar" onAction={conversations.reload}>Revisá tu conexión.</Notice>
       )}
-      {!conversations.loading && !conversations.error && !conversations.items.length && filtro !== 'comunidades' && !busqueda && (
-        <EmptyState icon="mensajes" title="No tenés conversaciones">Para abrir un chat, elegí a alguien de tus amigos.</EmptyState>
-      )}
       {busqueda.trim() && !filas.some((f) => !f.fija) && (
         <EmptyState icon="mensajes" title="No encontramos esa conversación">Probá con otro nombre.</EmptyState>
       )}
@@ -163,6 +166,7 @@ export default function Sidebar() {
           <div className="side-item" key={f.key}><ConversationRow {...Object.fromEntries(Object.entries(f).filter(([key])=>key!=='key'))}/>
           <ChatRowMenu muted={f.muted} name={f.nombre} community={f.community} open={menuKey===f.key} onToggle={()=>setMenuKey(old=>old===f.key?null:f.key)} onClose={()=>setMenuKey(null)} archived={f.archivado} owner={f.owner} onMute={async value=>{try{await states.change(f.tipo,f.id,{silencio:value});avisar({texto:value==='0'?'Avisos reactivados.':'Chat silenciado.'});}catch(e){avisar({tipo:'error',texto:e.message});}}} onArchive={()=>archive(f)} onDelete={el=>{menuTrigger.current=el;setDeleting(f);}}/></div>
         ))}
+        {vacio&&<EmptyState icon={filtro==='comunidades'?'comunidades':'mensajes'} title={vacio}/>}
       </nav>
       {hasArchived&&<button type="button" className="side-archive-toggle lg pr" aria-pressed={archivados} onClick={()=>setArchivados(v=>!v)}><Icon name="mensajes" size={17}/><span>{archivados?'Volver':'Chats archivados'}</span>{!archivados&&<span className="side-archive-count">{conversations.items.filter(c=>{const st=states.get('conversacion',c.id);return st.archivado&&!st.oculto;}).length+communities.items.filter(c=>states.get('comunidad',c.id).archivado).length}</span>}</button>}
       </div>

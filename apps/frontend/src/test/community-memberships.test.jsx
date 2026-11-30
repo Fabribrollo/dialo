@@ -15,8 +15,9 @@ import * as communities from '../services/communitiesService.js';
 import * as invitations from '../services/invitationsService.js';
 import { useSocket } from '../hooks/useSocket.js';
 import { invitationStatus } from '../utils/invitations.js';
+import CommunityLayout from '../components/communities/CommunityLayout.jsx';
 
-vi.mock('../components/communities/CommunityDashboard.jsx', async () => { const { Link } = await import('react-router'); return { default: ({ comunidad }) => <><Link to={`/comunidades/${comunidad.id}/canales`}>Ver canales</Link><Link to={`/comunidades/${comunidad.id}/integrantes`}>Ver integrantes</Link></> }; });
+vi.mock('../components/communities/CommunityDashboard.jsx', async () => { const { Link } = await import('react-router'); return { default: ({ comunidad, onLeave }) => <>{onLeave && <button type="button" onClick={onLeave}>Abandonar comunidad</button>}<Link to={`/comunidades/${comunidad.id}/canales`}>Ver canales</Link><Link to={`/comunidades/${comunidad.id}/integrantes`}>Ver integrantes</Link></> }; });
 vi.mock('../hooks/useSocket.js', () => ({ useSocket: vi.fn() }));
 vi.mock('../hooks/useAuth.js', () => ({ useAuth: () => ({ usuario: { id: 1 } }) }));
 vi.mock('../services/communitiesService.js', () => ({ getCommunity: vi.fn(), getCommunities: vi.fn(), getCommunityMembers: vi.fn(), leaveCommunity: vi.fn(), deleteCommunity: vi.fn() }));
@@ -34,8 +35,8 @@ let listeners;
 function fire(event, data) { act(() => listeners.get(event)?.forEach((fn) => fn(data))); }
 function show(path = '/comunidades/4/invitaciones') {
   return render(<MemoryRouter initialEntries={[path]}><SystemToasts/><Routes><Route path="/comunidades" element={<CommunitiesLayout />}>
-    <Route index element={<CommunitiesPage />} /><Route path=":id" element={<CommunityPage />} />
-    <Route path=":id/roles" element={<CommunityRolesPage />} /><Route path=":id/invitaciones" element={<CommunityInvitationsPage />} /><Route path=":id/integrantes" element={<CommunityMembersPage />} />
+    <Route index element={<CommunitiesPage />} /><Route path=":id" element={<CommunityLayout />}><Route index element={<CommunityPage />} />
+    <Route path="roles" element={<CommunityRolesPage />} /><Route path="invitaciones" element={<CommunityInvitationsPage />} /><Route path="integrantes" element={<CommunityMembersPage />} /></Route>
   </Route></Routes></MemoryRouter>);
 }
 beforeEach(() => {
