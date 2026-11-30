@@ -12,11 +12,19 @@ const MAX_FILES=6,MAX_TOTAL=20*1024*1024;
 export default function SharedFiles({tipo,id,canWrite=true,onSent}){
  const interactions=useContext(MessageInteractionContext);
  const [open,setOpen]=useState(false),[files,setFiles]=useState([]),[active,setActive]=useState(0),[text,setText]=useState(''),[busy,setBusy]=useState(false),[progress,setProgress]=useState(0),[position,setPosition]=useState({});
- const trigger=useRef(null),menu=useRef(null),input=useRef(null),kind=useRef('media'),pending=useRef(false),alive=useRef(true),destination=useRef(''),draft=useRef([]),upload=useRef(null),receipt=useRef(null);
+ const trigger=useRef(null),menu=useRef(null),input=useRef(null),kind=useRef('media'),pending=useRef(false),alive=useRef(true),destination=useRef(''),draft=useRef([]),upload=useRef(null),receipt=useRef(null),textField=useRef(null),sendRef=useRef(null);
  destination.current=`${tipo}:${id}`;
  function discard(){draft.current.forEach(f=>URL.revokeObjectURL(f.url));draft.current=[];setFiles([]);setActive(0);setText('');setOpen(false);}
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;upload.current?.abort();draft.current.forEach(f=>URL.revokeObjectURL(f.url));draft.current=[];};},[]);
  useEffect(()=>{upload.current?.abort();discard();},[tipo,id,canWrite]);
+ const hasFiles=files.length>0;
+ useEffect(()=>{
+  if(!hasFiles)return;
+  const frame=requestAnimationFrame(()=>textField.current?.focus());
+  const key=e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing||e.target.closest?.('textarea,button,input,a,audio,video'))return;e.preventDefault();sendRef.current?.();};
+  document.addEventListener('keydown',key);
+  return()=>{cancelAnimationFrame(frame);document.removeEventListener('keydown',key);};
+ },[hasFiles,active]);
  useLayoutEffect(()=>{
   if(!open)return;
   const place=()=>{const b=trigger.current?.getBoundingClientRect();if(!b)return;const height=menu.current?.offsetHeight??130,above=b.top-height-10;setPosition({left:Math.max(12,Math.min(b.left,window.innerWidth-260)),top:Math.max(12,above>=12?above:Math.min(b.bottom+8,window.innerHeight-height-12))});};
@@ -48,6 +56,7 @@ export default function SharedFiles({tipo,id,canWrite=true,onSent}){
   catch(e){if(alive.current&&original===destination.current)avisar({tipo:'error',texto:e.name==='AbortError'?'Transferencia cancelada. Revisá el historial si ya había terminado.':e.message});}
   finally{pending.current=false;if(alive.current)setBusy(false);}
  }
+ sendRef.current=send;
  if(!canWrite)return null;const selected=files[active];
  return <>
  <button ref={trigger} type="button" className="media-upload pr" aria-label="Adjuntar recurso" aria-haspopup="menu" aria-expanded={open} disabled={busy} onClick={()=>setOpen(v=>!v)}><Icon name="mas" size={20}/></button>
@@ -68,7 +77,7 @@ export default function SharedFiles({tipo,id,canWrite=true,onSent}){
    {files.length<MAX_FILES&&<div className="attachment-add"><button type="button" disabled={busy} onClick={()=>pick('media')}><Icon name="mas" size={16}/>Fotos/videos</button><button type="button" disabled={busy} onClick={()=>pick('document')}><Icon name="mas" size={16}/>PDF</button></div>}
   </div>
   {selected.document&&<strong className="attachment-document-name">{selected.file.name}</strong>}
-  <ReplyComposer/><form className="attachment-compose-bar" onSubmit={e=>{e.preventDefault();e.stopPropagation();send();}}><label className="attachment-text"><span className="sr-only">Texto del adjunto</span><textarea rows={1} placeholder="Agregá un mensaje…" value={text} maxLength={2000} disabled={busy} onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send();}}}/></label><Button type="submit" loading={busy} aria-label="Enviar adjunto"><Icon name="enviar" size={19}/><span>Enviar{files.length>1?` (${files.length})`:''}</span></Button></form>
+  <ReplyComposer/><form className="attachment-compose-bar" onSubmit={e=>{e.preventDefault();e.stopPropagation();send();}}><label className="attachment-text"><span className="sr-only">Texto del adjunto</span><textarea ref={textField} rows={1} placeholder="Agregá un mensaje…" value={text} maxLength={2000} disabled={busy} onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send();}}}/></label><Button type="submit" loading={busy} aria-label="Enviar adjunto"><Icon name="enviar" size={19}/><span>Enviar{files.length>1?` (${files.length})`:''}</span></Button></form>
  </>}
  </Dialog>,document.body)}</>;
 }

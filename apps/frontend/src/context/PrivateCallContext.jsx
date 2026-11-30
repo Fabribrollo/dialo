@@ -12,11 +12,9 @@ const states={LLAMANDO:'Llamando…',ACEPTADA:'Llamada en curso',RECHAZADA:'Llam
 export function PrivateCallProvider({children}) {
   const chatStates=useChatStates();
   const socket=useSocket(),{usuario}=useAuth(),channelCall=useCall();
-  const [chatVisible,setChatVisible]=useState(false);
   const [desde,setDesde]=useState(null),[audioBlocked,setAudioBlocked]=useState(false);
   const [call,setCall]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[connected,setConnected]=useState(false),[people,setPeople]=useState([]),[mic,setMic]=useState(true),[silencedCall,setSilencedCall]=useState(null),[camera,setCamera]=useState(false),[screen,setScreen]=useState(false);
-  useEffect(()=>setChatVisible(false),[call?.id]);
-  const room=useRef(null),audios=useRef(null),intent=useRef(null),callRef=useRef(null),generation=useRef(0),pending=useRef(false),syncPeople=useRef(()=>{}),alive=useRef(true),updates=useRef(0);
+  const room=useRef(null),audios=useRef(null),intent=useRef(null),callRef=useRef(null),generation=useRef(0),pending=useRef(false),syncPeople=useRef(()=>{}),audioOnly=useRef(false),alive=useRef(true),updates=useRef(0);
   callRef.current=call;
   function release() {
     generation.current++;
@@ -94,7 +92,7 @@ export function PrivateCallProvider({children}) {
         if(seq!==generation.current)return;
         try{await r.localParticipant.setMicrophoneEnabled(true);}catch{setError('No se pudo activar el micrófono. Podés escuchar y volver a intentarlo.');setMic(false);}
         if(seq!==generation.current)return;
-        if(call.video){try{await r.localParticipant.setCameraEnabled(true);setCamera(true);}catch{setError('No se pudo activar la cámara. El audio sigue disponible.');}}
+        if(call.video&&!audioOnly.current){try{await r.localParticipant.setCameraEnabled(true);setCamera(true);}catch{setError('No se pudo activar la cámara. El audio sigue disponible.');}}
         refresh();
       }catch(e){
         if(seq!==generation.current||!alive.current)return;
@@ -116,7 +114,8 @@ export function PrivateCallProvider({children}) {
       intent.current=r.llamada.id;setCall(r.llamada);
     });
   }
-  function accept(){return operation(async()=>{
+  function accept(soloVoz=false){return operation(async()=>{
+    audioOnly.current=soloVoz===true;
     if(channelCall?.canal&&['CONECTADO','CONECTANDO','RECONECTANDO'].includes(channelCall.estado))throw new Error('Salí primero de la llamada del canal.');
     intent.current=call.id;
     try {const r=await api.post(`/private-calls/${call.id}/accept`);setCall((c)=>c?.id===r.llamada.id&&!['LLAMANDO','ACEPTADA'].includes(c.estado)?c:r.llamada);}
@@ -162,12 +161,12 @@ export function PrivateCallProvider({children}) {
     if(!alertable)return;
     const id=call.id;
     // Cerrar con la X solo silencia: la llamada sigue disponible en la conversación para atender o rechazar.
-    avisar({id:'llamada-privada-entrante',tipo:'llamada',titulo:'Llamada entrante',texto:`${other?.nombreVisible??'Contacto'} · ${call.video?'Video':'Voz'}`,foto:other?.fotoUrl,nombre:other?.nombreVisible,duracion:0,cerrarLabel:'Silenciar llamada entrante',acciones:[{label:'Rechazar',peligro:true,fn:()=>actionRef.current.end()},{label:'Aceptar llamada',principal:true,fn:()=>actionRef.current.accept()}],onDismiss:()=>setSilencedCall(id)});
+    avisar({id:'llamada-privada-entrante',tipo:'llamada',titulo:`${other?.nombreVisible??'Alguien'} te está ${call.video?'videollamando':'llamando'}`,foto:other?.fotoUrl,nombre:other?.nombreVisible,video:call.video,duracion:0,onRechazar:()=>actionRef.current.end(),onAtender:()=>actionRef.current.accept(),onSoloVoz:()=>actionRef.current.accept(true),onDismiss:()=>setSilencedCall(id)});
     return()=>cerrarAviso('llamada-privada-entrante');
   },[alertable,call?.id]);
   useEffect(()=>{if(error)avisar({id:'llamada-privada-error',tipo:'error',titulo:'Llamada privada',texto:error});},[error]);
   useEffect(()=>{if(call&&!active)avisar({id:`llamada-privada-${call.id}`,titulo:states[call.estado],texto:other?.nombreVisible??''});},[call?.id,call?.estado]);
-  return <PrivateCallContext.Provider value={{chatVisible,showChat:()=>setChatVisible(true),showCall:()=>setChatVisible(false),start,busy,active,call,other,acceptedElsewhere:call?.estado==='ACEPTADA'&&intent.current!==call.id,connected,people,adapter,canShare,end,accept,incoming,desde,elegirDispositivo:async(kind,id)=>{if(room.current)await room.current.switchActiveDevice(kind,id);}}}>
+  return <PrivateCallContext.Provider value={{start,busy,active,call,other,acceptedElsewhere:call?.estado==='ACEPTADA'&&intent.current!==call.id,connected,people,adapter,canShare,end,accept,incoming,desde,elegirDispositivo:async(kind,id)=>{if(room.current)await room.current.switchActiveDevice(kind,id);}}}>
     {children}<div ref={audios} hidden/>
   </PrivateCallContext.Provider>;
 }

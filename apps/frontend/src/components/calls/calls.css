@@ -119,3 +119,4 @@
 .vsp-chev.is-open { transform: rotate(180deg); }
 .vsp-more:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
 .vsp-join { width: 100%; }
+.ct.ct-screen { background: #1A1B20; }

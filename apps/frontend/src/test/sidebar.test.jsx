@@ -50,7 +50,7 @@ it('notificaciones reemplaza el contenido lateral y Escape devuelve la lista y e
   expect(panel).toHaveAttribute('aria-modal','false');
   expect(screen.queryByRole('textbox',{name:'Buscar'})).not.toBeInTheDocument();
   expect(screen.queryByRole('link',{name:/Cande Ríos/})).not.toBeInTheDocument();
-  expect(screen.getByRole('button',{name:'Cerrar notificaciones'})).toHaveFocus();
+  expect(screen.getByRole('button',{name:'Volver'})).toHaveFocus();
   fireEvent.keyDown(document,{key:'Escape'});
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.getByRole('textbox',{name:'Buscar'})).toBeInTheDocument();

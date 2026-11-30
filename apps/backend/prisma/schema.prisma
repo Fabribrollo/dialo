@@ -569,7 +569,11 @@ model Adjunto {
   id Int @id @default(autoincrement())
   nombre String @db.VarChar(120)
   tipo String @db.VarChar(80)
-  datos Bytes
+  datos Bytes?
+  publicId String? @map("public_id") @db.VarChar(255)
+  recurso String? @db.VarChar(8)
+  formato String? @db.VarChar(16)
+  tamano Int?
   idMensaje Int @unique @map("id_mensaje")
   mensaje Mensaje @relation(fields: [idMensaje], references: [id], onDelete: Cascade)
   @@map("adjunto")

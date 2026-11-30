@@ -26,7 +26,6 @@ function fotoError(error) {
 export default function ProfileForm({ aside = null }) {
   const { usuario, updateProfile, updateAvatar, removeAvatar,updateCover,removeCover } = useProfile();
   const cover=useSubmit(updateCover),clearCover=useSubmit(removeCover),coverInput=useRef(null);
-  const [title,setTitle]=useState(usuario.tituloPerfil??''),[pronouns,setPronouns]=useState(usuario.pronombres??'');
   const datos = useSubmit(updateProfile);
   const foto = useSubmit(updateAvatar);
   const quitar = useSubmit(removeAvatar);
@@ -36,12 +35,12 @@ export default function ProfileForm({ aside = null }) {
   const [info, setInfo] = useState(usuario.informacionPersonal ?? '');
   const [estado, setEstado] = useState(usuario.disponibilidad);
   const [errores, setErrores] = useState({});
-  const dirty=nombre!==usuario.nombreVisible||info!==(usuario.informacionPersonal??'')||estado!==usuario.disponibilidad||colorAvatar!==(usuario.colorAvatar||'#756222')||title!==(usuario.tituloPerfil??'')||pronouns!==(usuario.pronombres??'');
-  const {markSaved}=useUnsavedChanges(dirty,'Perfil',JSON.stringify([nombre,info,estado,colorAvatar,title,pronouns]));
+  const dirty=nombre!==usuario.nombreVisible||info!==(usuario.informacionPersonal??'')||estado!==usuario.disponibilidad||colorAvatar!==(usuario.colorAvatar||'#756222');
+  const {markSaved}=useUnsavedChanges(dirty,'Perfil',JSON.stringify([nombre,info,estado,colorAvatar]));
 
   function descartar() {
     setNombre(usuario.nombreVisible); setInfo(usuario.informacionPersonal ?? ''); setEstado(usuario.disponibilidad);
-    setColorAvatar(usuario.colorAvatar || '#756222'); setTitle(usuario.tituloPerfil ?? ''); setPronouns(usuario.pronombres ?? ''); setErrores({});
+    setColorAvatar(usuario.colorAvatar || '#756222'); setErrores({});
   }
   const problemaFoto = fotoError(foto.error);
 
@@ -50,7 +49,7 @@ export default function ProfileForm({ aside = null }) {
     const e = { nombreVisible: nombre.trim().length >= 2 && nombre.trim().length <= 40 ? '' : 'Tiene que tener entre 2 y 40 caracteres.' };
     setErrores(e);
     if (e.nombreVisible) return;
-    const ok = await datos.submit({ nombreVisible: nombre, informacionPersonal: info.trim() || null, disponibilidad: estado, colorAvatar,tituloPerfil:title.trim()||null,pronombres:pronouns.trim()||null });
+    const ok = await datos.submit({ nombreVisible: nombre, informacionPersonal: info.trim() || null, disponibilidad: estado, colorAvatar });
     if (ok) { markSaved(); avisar({ id: 'perfil', texto: 'Cambios guardados', anunciar: false }); }
   }
 
@@ -86,7 +85,7 @@ export default function ProfileForm({ aside = null }) {
           <Avatar nombre={usuario.nombreVisible} foto={usuario.fotoUrl} color={colorAvatar} size={112} presence={estado} className="pf-av" />
           <div className="pf-names">
             <h2 className="dsp pf-name">{nombre.trim() || usuario.nombreVisible}</h2>
-            <span className="pf-user">@{usuario.nombreUsuario}{pronouns.trim() ? ` · ${pronouns.trim()}` : ''}</span>
+            <span className="pf-user">@{usuario.nombreUsuario}</span>
           </div>
           <div className="pf-photo-actions">
             <Button size="sm" loading={foto.enviando} onClick={() => archivo.current.click()}>
@@ -114,9 +113,7 @@ export default function ProfileForm({ aside = null }) {
           <header className="set-head"><h2 id="pf-info-titulo">Información</h2></header>
           {datos.error && !datos.error.details?.length && <Notice tone="error" title="No pudimos guardar los cambios">Revisá tu conexión y probá de nuevo.</Notice>}
           <div className="pf-fields">
-            <Field label="Nombre visible" value={nombre} maxLength={40} onChange={(e) => setNombre(e.target.value)} error={errores.nombreVisible || datos.errorDe('nombreVisible')} />
-            <Field label="Pronombres" value={pronouns} maxLength={30} onChange={e=>setPronouns(e.target.value)} error={datos.errorDe('pronombres')}/>
-            <Field className="pf-wide" label="Presentación" value={title} maxLength={80} onChange={e=>setTitle(e.target.value)} error={datos.errorDe('tituloPerfil')}/>
+            <Field className="pf-wide" label="Nombre visible" value={nombre} maxLength={40} onChange={(e) => setNombre(e.target.value)} error={errores.nombreVisible || datos.errorDe('nombreVisible')} />
             <Field className="pf-wide" as="textarea" label="Información personal" value={info} maxLength={190} onChange={(e) => setInfo(e.target.value)} error={datos.errorDe('informacionPersonal')} />
             <Field className="pf-wide" label="Usuario" value={`@${usuario.nombreUsuario}`} disabled readOnly />
           </div>

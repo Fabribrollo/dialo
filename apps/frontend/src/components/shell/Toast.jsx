@@ -8,7 +8,7 @@ function Visual({aviso}){
  const base=aviso.siglas?<span className="unified-toast-com" aria-hidden="true">{aviso.siglas}</span>
   :aviso.foto||aviso.nombre?<Avatar nombre={aviso.nombre} foto={aviso.foto} size={40}/>
   :<span className="unified-toast-icon">{aviso.tipo==='cargando'?<Spinner size={18}/>:<Icon name={aviso.tipo==='error'?'error':aviso.tipo==='ok'?'check':'info'} size={18}/>}</span>;
- const origen=aviso.origen??(aviso.tipo==='llamada'?'telefono':null);
+ const origen=aviso.origen;
  return <span className="unified-toast-visual">{base}{origen&&<span className="unified-toast-origin" aria-hidden="true"><Icon name={origen} size={12} stroke={2.4}/></span>}</span>;
 }
 

@@ -9,6 +9,7 @@ import LatestMessages from '../components/chat/LatestMessages.jsx';
 import {useDraftMap} from '../context/DraftsContext.jsx';
 import {useReadChat} from '../context/ChatStateContext.jsx';
 import PrivateCallScene from '../components/calls/PrivateCallScene.jsx';
+import CallRecord from '../components/chat/CallRecord.jsx';
 import MentionPicker from '../components/chat/MentionPicker.jsx';
 import { usePrivateCall } from '../context/PrivateCallContext.jsx';
 import SharedFiles from '../components/chat/SharedFiles.jsx';
@@ -46,7 +47,6 @@ function sendError(e) {
 
 function Chat({ id, draft, setDraft }) {
   const privateCall = usePrivateCall();
-  const fullCall=privateCall?.active&&privateCall.call?.idConversacion===id&&!privateCall.chatVisible&&!(privateCall.incoming&&privateCall.call.estado==='LLAMANDO');
   const { usuario, refresh } = useAuth();
   const typing = useTyping('conversacion', id);
   useEffect(() => { if (!draft.trim()) typing.typing(''); }, [draft]);
@@ -68,7 +68,7 @@ function Chat({ id, draft, setDraft }) {
   const anchor = useRef(null);
   const stick = useRef(true);
   const reading=useChatReading(history.messages,viewport,stick,usuario.id);
-  useReadChat('conversacion',id,history.messages?.at(-1)?.id,!fullCall&&!reading.away&&!history.loading&&!buscar.trim());
+  useReadChat('conversacion',id,history.messages?.at(-1)?.id,!reading.away&&!history.loading&&!buscar.trim());
 
   useEffect(() => {
     let active = true;
@@ -191,10 +191,10 @@ function Chat({ id, draft, setDraft }) {
             <button type="button" className="lg pr dm-call" disabled={privateCall.busy || privateCall.active} onClick={() => privateCall.start(id, false)} aria-label={`Llamar a ${nombre}`}><Icon name="telefono" size={18} stroke={2} /></button>
             <button type="button" className="lg pr dm-call" disabled={privateCall.busy || privateCall.active} onClick={() => privateCall.start(id, true)} aria-label={`Videollamar a ${nombre}`}><Icon name="camara" size={18} stroke={2} /></button>
           </>}
-          {!fullCall&&<ChatSearch value={buscar} onChange={setBuscar} />}</span>
+          <ChatSearch value={buscar} onChange={setBuscar} /></span>
       </header>
-      {!fullCall&&<PinnedMessages/>}<PrivateCallScene idConversacion={id}/>
-      <div className="dm-body" hidden={fullCall} style={{display:fullCall?'none':undefined}}>
+      <PrivateCallScene idConversacion={id}/><PinnedMessages/>
+      <div className="dm-body">
         <div className="dm-scroll" ref={viewport} onScroll={reading.onScroll}>
           <SearchResults value={buscar} onChange={setBuscar} search={search} author={(m) => m.idAutor === usuario.id ? usuario.nombreVisible : chat?.otroUsuario?.nombreVisible} />
         <MediaGalleryProvider messages={history.messages} onDelete={id=>setDeleting(id)} canDelete={m=>m.idAutor===usuario.id&&!m.registroLlamada} connected={connected}><ol className="dm-list" aria-label="Historial de mensajes">
@@ -210,6 +210,9 @@ function Chat({ id, draft, setDraft }) {
               </li>
             )}
             {filas}
+            {privateCall?.incoming && privateCall.call?.idConversacion === id && privateCall.call.estado === 'LLAMANDO' && (
+              <li className="msg-call-log"><CallRecord video={privateCall.call.video} tono="activa">{nombre.split(' ')[0]} te está {privateCall.call.video ? 'videollamando' : 'llamando'}… <button type="button" className="crec-link" disabled={privateCall.busy} onClick={() => privateCall.accept()}>Atender</button></CallRecord></li>
+            )}
           </ol></MediaGalleryProvider>
         </div>
         <span className="dm-fade-top" />
@@ -231,7 +234,7 @@ function Chat({ id, draft, setDraft }) {
           value={draft}
           onChange={(value) => { setDraft(value); typing.typing(value); }}
           onSend={send}
-          disabled={!chat.puedeEscribir||fullCall}
+          disabled={!chat.puedeEscribir}
           canSend={!sending && connected && chat.puedeEscribir && Boolean(draft.trim())}
         />
         </div>

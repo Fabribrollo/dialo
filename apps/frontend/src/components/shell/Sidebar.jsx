@@ -98,7 +98,7 @@ export default function Sidebar() {
       const u = c.otroUsuario;
       if (!coincide(`${u.nombreVisible} ${u.nombreUsuario}`)) continue;
       filas.push({
-        id:c.id,tipo:'conversacion',muted:state.silenciado,stamp:Date.parse(c.ultimoMensaje?.fechaCreacion??c.fechaCreacion??'')||0,archivado:state.archivado,badge:state.noLeidos,callActive:privateCall?.active&&privateCall.call?.idConversacion===c.id,key: `c${c.id}`, to: `/conversaciones/${c.id}`, nombre: u.nombreVisible, foto: u.fotoUrl,
+        id:c.id,tipo:'conversacion',muted:state.silenciado,stamp:Date.parse(c.ultimoMensaje?.fechaCreacion??c.fechaCreacion??'')||0,archivado:state.archivado,badge:state.noLeidos,callActive:Boolean(privateCall?.active&&privateCall.call?.idConversacion===c.id),callLabel:privateCall?.call?.estado==='LLAMANDO'?(privateCall.incoming?'Te está llamando':'Llamando…'):'En la llamada',key: `c${c.id}`, to: `/conversaciones/${c.id}`, nombre: u.nombreVisible, foto: u.fotoUrl,
         preview: preview(c), time: c.ultimoMensaje && formatListTime(c.ultimoMensaje.fechaCreacion),
       });
     }
@@ -168,7 +168,7 @@ export default function Sidebar() {
         ))}
         {vacio&&<EmptyState icon={filtro==='comunidades'?'comunidades':'mensajes'} title={vacio}/>}
       </nav>
-      {hasArchived&&<button type="button" className="side-archive-toggle lg pr" aria-pressed={archivados} onClick={()=>setArchivados(v=>!v)}><Icon name="mensajes" size={17}/><span>{archivados?'Volver':'Chats archivados'}</span>{!archivados&&<span className="side-archive-count">{conversations.items.filter(c=>{const st=states.get('conversacion',c.id);return st.archivado&&!st.oculto;}).length+communities.items.filter(c=>states.get('comunidad',c.id).archivado).length}</span>}</button>}
+      {hasArchived&&<button type="button" className="side-archive-toggle pr" aria-pressed={archivados} onClick={()=>setArchivados(v=>!v)}><Icon name="mensajes" size={17}/><span>{archivados?'Volver':'Chats archivados'}</span>{!archivados&&<span className="side-archive-count">{conversations.items.filter(c=>{const st=states.get('conversacion',c.id);return st.archivado&&!st.oculto;}).length+communities.items.filter(c=>states.get('comunidad',c.id).archivado).length}</span>}</button>}
       </div>
 
       {deleting&&<CommunityActionDialog title={deleting.community?'¿Salir de esta comunidad?':'¿Eliminar esta conversación de tu lista?'} description={deleting.community?'Perderás la membresía y tus permisos en esta comunidad.':'La amistad y los mensajes se conservan. Podés volver a abrirla desde Amigos.'} confirmLabel={deleting.community?'Salir':'Eliminar'} returnFocusRef={menuTrigger} onClose={()=>setDeleting(null)} onConfirm={async()=>{if(deleting.community){await leaveCommunity(deleting.id);communities.forget?.(deleting.id);}else await states.change('conversacion',deleting.id,{oculto:true});states.reload();conversations.reload();if(pathname.startsWith(deleting.to))navigate('/');avisar({texto:deleting.community?'Saliste de la comunidad.':'Conversación retirada de tu lista.'});}}/>}

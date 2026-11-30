@@ -11,6 +11,7 @@ import { PrismaClient } from '@prisma/client';
 import { Server } from 'socket.io';
 import { io as connectSocket } from 'socket.io-client';
 import { applyMigrations } from './migrations.js';
+import { memoryStorage } from './memoryStorage.js';
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 if (!databaseUrl) throw new Error('Configura TEST_DATABASE_URL con una base PostgreSQL exclusiva de pruebas');
@@ -25,6 +26,7 @@ process.env.RESEND_API_KEY = '';
 process.env.CLOUDINARY_URL = '';
 
 const admin = new PrismaClient({ datasourceUrl: databaseUrl });
+const storage = memoryStorage();
 let prisma, io, server, baseUrl, ana, dani, eli;
 const sockets = [];
 
@@ -58,6 +60,7 @@ before(async () => {
   await admin.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`);
   await applyMigrations(admin, schema);
   ({ prisma } = await import('../src/prisma/client.js'));
+  (await import('../src/utils/fileStorage.js')).useFileStorage(storage);
   const { app } = await import('../src/app.js');
   const { initSockets } = await import('../src/sockets/index.js');
   server = createServer(app); io = new Server(server); initSockets(io);
@@ -171,9 +174,10 @@ test('videos MP4 hasta 2 MB, rangos autenticados y descarga explícita; rechaza 
  const upload=async(bytes,name='video.mp4',declared='video/mp4')=>{const body=new FormData();body.append('tipo','canal');body.append('id',String(ch.id));body.append('archivo',new Blob([bytes],{type:declared}),name);return fetch(`${baseUrl}/api/files`,{method:'POST',headers:{Cookie:ana.cookie},body});};
  const bytes=Buffer.alloc(64);bytes.writeUInt32BE(24,0);bytes.write('ftypisom',4);
  const created=await upload(bytes);assert.equal(created.status,201);const file=(await created.json()).mensaje.adjunto;
- const response=await fetch(`${baseUrl}/api/files/${file.id}`,{headers:{Cookie:dani.cookie,Range:'bytes=0-15'}});assert.equal(response.status,206);assert.equal(response.headers.get('content-type'),'video/mp4');assert.match(response.headers.get('content-disposition'),/^inline/);assert.equal((await response.arrayBuffer()).byteLength,16);
- assert.equal((await fetch(`${baseUrl}/api/files/${file.id}`,{headers:{Cookie:eli.cookie}})).status,404);
- const download=await fetch(`${baseUrl}/api/files/${file.id}?download=1`,{headers:{Cookie:ana.cookie}});assert.match(download.headers.get('content-disposition'),/^attachment/);
+ const saved=await prisma.adjunto.findUniqueOrThrow({where:{id:file.id}});assert.equal(saved.datos,null);assert.equal(saved.recurso,'video');assert.equal(saved.tamano,64);assert(storage.files.has(saved.publicId));
+ const response=await fetch(`${baseUrl}/api/files/${file.id}`,{headers:{Cookie:dani.cookie},redirect:'manual'});assert.equal(response.status,302);assert.equal(response.headers.get('location'),`https://archivos.test/${saved.publicId}`);assert.equal(response.headers.get('cache-control'),'private, no-store');
+ assert.equal((await fetch(`${baseUrl}/api/files/${file.id}`,{headers:{Cookie:eli.cookie},redirect:'manual'})).status,404);
+ const download=await fetch(`${baseUrl}/api/files/${file.id}?download=1`,{headers:{Cookie:ana.cookie}});assert.match(download.headers.get('content-disposition'),/^attachment/);assert.equal(download.headers.get('content-type'),'video/mp4');assert.equal((await download.arrayBuffer()).byteLength,64);
  const large=Buffer.alloc(2*1024*1024+1);bytes.copy(large);assert.equal((await upload(large)).status,400);
  assert.equal((await upload(Buffer.from('<html>invalido</html>'))).status,400);
 });
@@ -267,14 +271,22 @@ test('cuatro o más adjuntos comparten grupo persistente, no se editan y permite
  const second=await upload(4);assert.notEqual(second[0].grupoAdjuntos.id,group[0].grupoAdjuntos.id);
  const {editChannelMessage,deleteChannelMessage}=await import('../src/services/channelMessagesService.js');await assert.rejects(editChannelMessage(ana.id,{idMensaje:group[0].id,contenido:'cambio'}),e=>e.code==='ATTACHMENT_NOT_EDITABLE');await deleteChannelMessage(ana.id,{idMensaje:group[0].id});assert.equal((await prisma.mensaje.findUnique({where:{id:group[0].id}})).fechaEliminacion instanceof Date,true);assert.equal(await prisma.mensaje.count({where:{idGrupoAdjuntos:group[0].grupoAdjuntos.id,fechaEliminacion:null}}),4);
 });
+test('los adjuntos respetan el tope diario y no dejan archivos si el envío falla',async()=>{
+ const c=await community();await member(c,dani);const ch=await create(c);const png=Buffer.from([137,80,78,71,13,10,26,10]);
+ const send=async(as,texto='')=>{const form=new FormData();form.append('tipo','canal');form.append('id',String(ch.id));if(texto)form.append('texto',texto);form.append('archivo',new Blob([png],{type:'image/png'}),'foto.png');return fetch(`${baseUrl}/api/files`,{method:'POST',headers:{Cookie:as.cookie},body:form});};
+ const before=storage.files.size;const denied=await send(dani,'@everyone foto');assert.equal(denied.status,403);await drainEffects();assert.equal(storage.files.size,before);
+ const previous=await prisma.mensaje.create({data:{idCanal:ch.id,idAutor:ana.id,contenido:'Archivo adjunto',adjunto:{create:{nombre:'grande.mp4',tipo:'video/mp4',publicId:'dialo/adjuntos/previo',recurso:'video',tamano:100*1024*1024}}}});
+ const limited=await send(ana);assert.equal(limited.status,429);assert.equal((await limited.json()).error.code,'UPLOAD_QUOTA');assert.equal(storage.files.size,before);
+ await prisma.mensaje.update({where:{id:previous.id},data:{fechaCreacion:new Date(Date.now()-25*60*60*1000)}});assert.equal((await send(ana)).status,201);
+});
 test('adjunto privado rechaza edición de texto y conserva la eliminación del autor',async()=>{
  const [a,b]=[ana.id,dani.id].sort((x,y)=>x-y);await prisma.amistad.upsert({where:{idUsuarioA_idUsuarioB:{idUsuarioA:a,idUsuarioB:b}},create:{idUsuarioA:a,idUsuarioB:b},update:{}});const c=await prisma.conversacionPrivada.upsert({where:{idUsuarioA_idUsuarioB:{idUsuarioA:a,idUsuarioB:b}},create:{idUsuarioA:a,idUsuarioB:b},update:{}});
- const msg=await prisma.mensaje.create({data:{idConversacion:c.id,idAutor:ana.id,contenido:'Una foto',adjunto:{create:{nombre:'foto.png',tipo:'image/png',datos:Buffer.from([137,80,78,71,13,10,26,10])}}}});const {editMessage,deleteMessage}=await import('../src/services/messagesService.js');await assert.rejects(editMessage(ana.id,{idMensaje:msg.id,contenido:'cambio'}),e=>e.code==='ATTACHMENT_NOT_EDITABLE');await deleteMessage(ana.id,{idMensaje:msg.id});assert.notEqual((await prisma.mensaje.findUnique({where:{id:msg.id}})).fechaEliminacion,null);
+ const msg=await prisma.mensaje.create({data:{idConversacion:c.id,idAutor:ana.id,contenido:'Una foto',adjunto:{create:{nombre:'foto.png',tipo:'image/png',...await storage.upload(Buffer.from([137,80,78,71,13,10,26,10]),{tipo:'image/png'}),tamano:8}}},include:{adjunto:true}});const {editMessage,deleteMessage}=await import('../src/services/messagesService.js');await assert.rejects(editMessage(ana.id,{idMensaje:msg.id,contenido:'cambio'}),e=>e.code==='ATTACHMENT_NOT_EDITABLE');await deleteMessage(ana.id,{idMensaje:msg.id});assert.notEqual((await prisma.mensaje.findUnique({where:{id:msg.id}})).fechaEliminacion,null);await drainEffects();assert(!storage.files.has(msg.adjunto.publicId));
 });
 test('la migración recupera grupos históricos por recibo y no agrupa mensajes sin evidencia',async()=>{
  const legacy='test_albums_'+randomUUID().replaceAll('-',''),url=new URL(databaseUrl);url.searchParams.set('schema',legacy);const db=new PrismaClient({datasourceUrl:url.href});
  try{await admin.$executeRawUnsafe(`CREATE SCHEMA "${legacy}"`);await applyMigrations(admin,legacy,{hasta:'20261122020000_envios_confirmados'});const a=await db.usuario.create({select:{id:true},data:{nombreUsuario:'ana',nombreVisible:'Ana',correo:'ana@album.test',hashContrasena:'x'}}),b=await db.usuario.create({select:{id:true},data:{nombreUsuario:'beto',nombreVisible:'Beto',correo:'beto@album.test',hashContrasena:'x'}}),c=await db.conversacionPrivada.create({data:{idUsuarioA:a.id,idUsuarioB:b.id}}),ids=[];
- for(let i=0;i<5;i++){const [m]=await admin.$queryRawUnsafe(`INSERT INTO "${legacy}"."mensaje" (id_autor,id_conversacion,contenido) VALUES ($1,$2,'Archivo adjunto') RETURNING id_mensaje AS id`,a.id,c.id);ids.push(m.id);await db.adjunto.create({data:{idMensaje:m.id,nombre:'foto.png',tipo:'image/png',datos:Buffer.from('test')}});}
+ for(let i=0;i<5;i++){const [m]=await admin.$queryRawUnsafe(`INSERT INTO "${legacy}"."mensaje" (id_autor,id_conversacion,contenido) VALUES ($1,$2,'Archivo adjunto') RETURNING id_mensaje AS id`,a.id,c.id);ids.push(m.id);await db.adjunto.create({select:{id:true},data:{idMensaje:m.id,nombre:'foto.png',tipo:'image/png',datos:Buffer.from('test')}});}
  const key=randomUUID();await db.envioConfirmado.create({data:{idAutor:a.id,clave:key,huella:'test',mensajes:ids.slice(0,4)}});await applyMigrations(admin,legacy,{desde:'20261122020000_envios_confirmados'});const rows=await db.mensaje.findMany({orderBy:{id:'asc'}});assert(rows.slice(0,4).every(m=>m.idGrupoAdjuntos===key&&m.cantidadGrupoAdjuntos===4));assert.equal(rows[4].idGrupoAdjuntos,null);
  }finally{await db.$disconnect();await admin.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${legacy}" CASCADE`);}
 });

@@ -1,5 +1,4 @@
 import { SkeletonRows } from '../ui/Skeleton.jsx';
-import {usePrivateCall} from '../../context/PrivateCallContext.jsx';
 import Notice from '../ui/Notice.jsx';
 import { enabled, supported } from '../../utils/browserNotifications.js';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -71,7 +70,6 @@ async function mostrarAvisoDelSistema(grupo, abrir) {
 }
 
 export default function ActivityCenter({ panelTarget, onOpenChange }) {
-  const privateCall=usePrivateCall();
   const [data, setData] = useState(VACIO);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
@@ -166,8 +164,7 @@ export default function ActivityCenter({ panelTarget, onOpenChange }) {
   useEffect(() => {
     const dm = /^\/conversaciones\/(\d+)$/.exec(pathname);
     const ch = /\/canales\/(\d+)$/.exec(pathname);
-    const hiddenByCall=dm&&privateCall?.active&&privateCall.call?.idConversacion===Number(dm[1])&&!privateCall.chatVisible&&!(privateCall.incoming&&privateCall.call.estado==='LLAMANDO');
-    const scope = hiddenByCall?null:ch ? { tipo: 'canal', referencia: Number(ch[1]) } : dm ? { tipo: 'conversacion', referencia: Number(dm[1]) } : null;
+    const scope = ch ? { tipo: 'canal', referencia: Number(ch[1]) } : dm ? { tipo: 'conversacion', referencia: Number(dm[1]) } : null;
     const update = () => socket?.emit('activity:watch', document.visibilityState === 'visible' && document.hasFocus() ? scope : null);
     window.addEventListener('focus', update);
     window.addEventListener('blur', update);
@@ -181,7 +178,7 @@ export default function ActivityCenter({ panelTarget, onOpenChange }) {
       document.removeEventListener('visibilitychange', update);
       socket?.off('connect', update);
     };
-  }, [pathname, socket,privateCall?.active,privateCall?.call?.idConversacion,privateCall?.chatVisible,privateCall?.incoming,privateCall?.call?.estado]);
+  }, [pathname, socket]);
 
   const grupos = useMemo(() => agrupar(data.items), [data.items]);
 
@@ -285,11 +282,11 @@ export default function ActivityCenter({ panelTarget, onOpenChange }) {
       {open && createPortal(
       <section role="dialog" aria-modal="false" aria-label="Notificaciones" className="act-panel">
         <header className="act-head">
+          <button type="button" ref={closeButton} className="act-close act-back pr" onClick={() => setOpen(false)} aria-label="Volver">
+            <Icon name="atras" size={18} stroke={2.2} />
+          </button>
           <h2 id={titulo} className="act-title">Notificaciones</h2>
           {data.noLeidas > 0 && <span className="act-pill">{data.noLeidas} sin leer</span>}
-          <button type="button" ref={closeButton} className="act-close pr" onClick={() => setOpen(false)} aria-label="Cerrar notificaciones">
-            <Icon name="cerrar" size={18} stroke={2.2} />
-          </button>
         </header>
 
         {error&&<Notice title={error} actionLabel="Reintentar" onAction={load}/>}

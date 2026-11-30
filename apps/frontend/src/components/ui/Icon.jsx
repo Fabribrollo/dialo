@@ -8,6 +8,7 @@ const shapes = {
   perfil: <><circle cx="12" cy="8" r="4" /><path d="M4 20.5c0-4 3.6-6.6 8-6.6s8 2.6 8 6.6" /></>,
   enviar: <path d="M5 12h14M12 5l7 7-7 7" />,
   flecha: <path d="M5 12h14M13 6l6 6-6 6" />,
+  atras: <path d="M19 12H5M11 6l-6 6 6 6" />,
   cerrarSesion: <><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14" /><path d="M9.5 8L5.5 12l4 4M5.5 12H15" /></>,
   microfono: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>,
   silenciado: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16" /></>,
