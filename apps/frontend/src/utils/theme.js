@@ -5,7 +5,7 @@ const oyentes = new Set();
 const sistemaOscuro = () => typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
 
 export function leerTema() {
-  try { const t = localStorage.getItem(KEY); return TEMAS.includes(t) ? t : 'sistema'; } catch { return 'sistema'; }
+  try { const t = localStorage.getItem(KEY); return TEMAS.includes(t) ? t : 'claro'; } catch { return 'claro'; }
 }
 export function temaEfectivo(tema = leerTema()) {
   return tema === 'sistema' ? (sistemaOscuro() ? 'oscuro' : 'claro') : tema;

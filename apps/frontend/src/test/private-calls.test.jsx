@@ -18,16 +18,16 @@ beforeEach(()=>{vi.clearAllMocks();mock.listeners.clear();mock.rooms.length=0;mo
 const show=()=>render(<PrivateCallProvider><Child/><PrivateCallScene idConversacion={7}/></PrivateCallProvider>);
 const receive=async(call)=>act(async()=>mock.listeners.get('private-call:changed')({llamada:call}));
 test('una llamada entrante no activa dispositivos antes de aceptarla',async()=>{
-  show();await receive(incoming);expect(screen.getByText('Llamada entrante')).toBeInTheDocument();expect(mock.rooms).toHaveLength(0);expect(mock.mic).not.toHaveBeenCalled();
+  show();await receive(incoming);expect(screen.getByText('Dani te está videollamando')).toBeInTheDocument();expect(mock.rooms).toHaveLength(0);expect(mock.mic).not.toHaveBeenCalled();
   mock.post.mockImplementation(async(path)=>path.endsWith('/accept')?{llamada:{...incoming,estado:'ACEPTADA'}}:{url:'wss://example.test',token:'fake'});
-  fireEvent.click(screen.getByText('Aceptar llamada'));
+  fireEvent.click(screen.getByRole('button',{name:'Atender'}));
   await waitFor(()=>expect(mock.mic).toHaveBeenCalledWith(true));expect(mock.camera).toHaveBeenCalledWith(true);expect(mock.switchDevice).toHaveBeenCalledWith('audioinput','saved');
 });
 test('otra pestaña ve la aceptación pero no obtiene tokens ni abre otra conexión',async()=>{
-  show();await receive({...incoming,estado:'ACEPTADA'});expect(screen.getByText('Llamada aceptada en otra pestaña.')).toBeInTheDocument();expect(mock.rooms).toHaveLength(0);expect(mock.post).not.toHaveBeenCalled();
+  show();await receive({...incoming,estado:'ACEPTADA'});expect(screen.getByText('En otro dispositivo')).toBeInTheDocument();expect(mock.rooms).toHaveLength(0);expect(mock.post).not.toHaveBeenCalled();
 });
 test('rechazar conserva el estado y no inicia el proveedor',async()=>{
-  show();await receive(incoming);fireEvent.click(screen.getByText('Rechazar'));
+  show();await receive(incoming);fireEvent.click(screen.getByRole('button',{name:'Rechazar'}));
   await screen.findByText('Llamada rechazada');expect(mock.post).toHaveBeenCalledWith('/private-calls/call-1/end');expect(mock.rooms).toHaveLength(0);
 });
 test('estar en una llamada de canal impide iniciar una privada',async()=>{
@@ -40,18 +40,17 @@ test('un servidor ocupado muestra un error comprensible',async()=>{
 });
 test('un fallo de conexión termina la llamada y permite cerrar el aviso',async()=>{
   mock.post.mockImplementation(async(path)=>{if(path==='/private-calls')return {llamada:{...incoming,idEmisor:1,idReceptor:2}};if(path.endsWith('/token'))throw new Error('Proveedor no disponible');return {};});
-  show();fireEvent.click(screen.getByText('Iniciar video'));await screen.findByText('Cancelar llamada');
+  show();fireEvent.click(screen.getByText('Iniciar video'));await screen.findByRole('button',{name:'Cancelar'});
   await receive({...incoming,idEmisor:1,idReceptor:2,estado:'ACEPTADA'});
   await screen.findByText('Proveedor no disponible');await waitFor(()=>expect(mock.post).toHaveBeenCalledWith('/private-calls/call-1/end'));
 });
 
 test('la pantalla privada actualiza el escenario local y el video remoto al suscribirse',async()=>{
- show();await receive(incoming);mock.post.mockImplementation(async path=>path.endsWith('/accept')?{llamada:{...incoming,estado:'ACEPTADA'}}:{url:'wss://example.test',token:'fake'});fireEvent.click(screen.getByText('Aceptar llamada'));await waitFor(()=>expect(mock.mic).toHaveBeenCalledWith(true));
+ show();await receive(incoming);mock.post.mockImplementation(async path=>path.endsWith('/accept')?{llamada:{...incoming,estado:'ACEPTADA'}}:{url:'wss://example.test',token:'fake'});fireEvent.click(screen.getByRole('button',{name:'Atender'}));await waitFor(()=>expect(mock.mic).toHaveBeenCalledWith(true));
  fireEvent.click(screen.getByRole('button',{name:'Compartir pantalla'}));await waitFor(()=>expect(mock.screen).toHaveBeenCalledWith(true));await waitFor(()=>expect(mock.stage.mock.calls.at(-1)[0].personas.some(p=>p.local&&p.videoPantalla===mock.screenTrack)).toBe(true));
  const room=mock.rooms[0],track={attach:vi.fn(),detach:vi.fn(),kind:'video'};room.remoteParticipants.set('usuario-2',{identity:'usuario-2',name:'Dani',isScreenShareEnabled:true,getTrackPublication:source=>source==='screen'?{track}:null});
  await act(async()=>room.handlers.get('track-subscribed').forEach(fn=>fn(track)));expect(mock.stage.mock.calls.at(-1)[0].personas.some(p=>!p.local&&p.videoPantalla===track)).toBe(true);
 });
-test('minimizar muestra el chat sin desconectar y permite restaurar la llamada',async()=>{
- function Restore(){const call=usePrivateCall();return call.chatVisible?<button onClick={call.showCall}>Restaurar llamada</button>:null;}
- render(<PrivateCallProvider><Restore/><PrivateCallScene idConversacion={7}/></PrivateCallProvider>);await receive(incoming);mock.post.mockImplementation(async path=>path.endsWith('/accept')?{llamada:{...incoming,estado:'ACEPTADA'}}:{url:'wss://example.test',token:'fake'});fireEvent.click(screen.getByText('Aceptar llamada'));await waitFor(()=>expect(mock.mic).toHaveBeenCalledWith(true));const room=mock.rooms[0];fireEvent.click(screen.getByRole('button',{name:'Ir al chat'}));expect(screen.queryByRole('region',{name:'Llamada privada'})).not.toBeInTheDocument();expect(room.disconnect).not.toHaveBeenCalled();fireEvent.click(screen.getByText('Restaurar llamada'));expect(screen.getByRole('region',{name:'Llamada privada'})).toBeInTheDocument();expect(mock.rooms).toHaveLength(1);expect(screen.queryByRole('button',{name:'Levantar la mano'})).not.toBeInTheDocument();
+test('la llamada sigue arriba del chat y Solo voz no prende la cámara',async()=>{
+ show();await receive(incoming);mock.post.mockImplementation(async path=>path.endsWith('/accept')?{llamada:{...incoming,estado:'ACEPTADA'}}:{url:'wss://example.test',token:'fake'});fireEvent.click(screen.getByRole('button',{name:'Solo voz'}));await waitFor(()=>expect(mock.mic).toHaveBeenCalledWith(true));expect(mock.camera).not.toHaveBeenCalled();expect(screen.getByRole('region',{name:'Llamada privada'})).toBeInTheDocument();expect(mock.rooms[0].disconnect).not.toHaveBeenCalled();
 });

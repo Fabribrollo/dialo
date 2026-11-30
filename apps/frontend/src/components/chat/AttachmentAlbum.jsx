@@ -19,5 +19,5 @@ export default function AttachmentAlbum({messages,own,first,autor}){
  {i===3&&remaining>0&&<span className="album-more" aria-hidden="true">+{remaining}</span>}
  </button><MessageReactions message={message}/></div>;})}</div>
  {captions.map(m=><p className="album-caption" key={m.id}>{m.contenido}</p>)}
- </div><footer className="bubble-footer"><span className="bubble-meta"><time dateTime={date}>{time}</time>{own&&messages[0].idConversacion&&<span className={messages.every(m=>m.fechaLectura)?'receipt-read':'receipt'} aria-label={messages.every(m=>m.fechaLectura)?'Leído':messages.every(m=>m.fechaEntrega)?'Entregado':'Enviado'}>{messages.every(m=>m.fechaEntrega||m.fechaLectura)?'✓✓':'✓'}</span>}</span></footer></article></div></li>;
+ </div><footer className="bubble-footer"><span className="bubble-meta"><time dateTime={date}>{time}</time></span></footer></article></div></li>;
 }

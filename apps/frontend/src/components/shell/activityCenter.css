@@ -76,3 +76,4 @@
 @media (prefers-reduced-motion: reduce) {
   .act-toggle, .act-toggle::after, .act-item { transition: none; }
 }
+.act-close.act-back { margin-left: 0; margin-right: 2px; }

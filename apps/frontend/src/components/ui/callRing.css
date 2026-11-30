@@ -1,0 +1,6 @@
+.cring { position: relative; display: flex; flex: none; width: var(--cring); height: var(--cring); }
+.cring > .av { position: relative; background: #D8D9DF; color: #131316; }
+.cring-wave { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--acc); animation: cring-wave 1.8s cubic-bezier(.2, .6, .3, 1) infinite; }
+.cring-late { animation-delay: .9s; }
+@keyframes cring-wave { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cring-wave { animation: none; opacity: .5; transform: scale(1.12); } .cring-late { display: none; } }

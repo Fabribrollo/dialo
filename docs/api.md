@@ -650,6 +650,14 @@ Los eventos `message:send` y `channel-message:send` admiten `idEnvio` opcional (
 
 La gestión autorizada de integrantes de canal añade `permisosEfectivos` y `origenPermisos` (globales, personales, roles). Son datos informativos; la autoridad de cada acción se sigue validando en servidor.
 
+### Almacenamiento de adjuntos
+
+Los archivos de `/files` y `/files/batch` se guardan en Cloudinary (carpeta `dialo/adjuntos`, entrega `authenticated`). La tabla `adjunto` guarda solo `public_id`, `recurso` (`image`, `video` o `raw`), `formato` y `tamano`. Sin `CLOUDINARY_URL` la subida responde 503 `STORAGE_UNAVAILABLE`; si Cloudinary falla, 502 `STORAGE_FAILED`. Cada usuario puede subir hasta 100 MB por día (24 h móviles): al superarlo responde 429 `UPLOAD_QUOTA`.
+
+`GET /api/files/:id` valida permisos y responde 302 a una URL firmada de Cloudinary, con `Cache-Control: private, no-store`. Con `?download=1` el back reenvía el archivo con `Content-Disposition: attachment` y el nombre original. Eliminar un mensaje con adjunto borra el archivo de Cloudinary. En los mensajes, `adjunto` trae `{ id, nombre, tipo, tamano }` (`tamano` en bytes, `null` en adjuntos viejos). Si falla la transacción del envío o es un reintento ya confirmado, los archivos recién subidos se descartan.
+
+Requiere `20261130220000_adjuntos_cloudinary`. Los adjuntos guardados antes en la base se pasan con `npm run adjuntos:migrar -w apps/backend`; después una segunda migración elimina la columna `datos`.
+
 ### Agrupación de adjuntos
 
 Los mensajes de un envío de cuatro a seis recursos incluyen `grupoAdjuntos: { id, total }`. La clave identifica el envío confirmado y se conserva en sus reintentos. El frontend solo agrupa recursos del mismo autor y destino. Editar un mensaje con adjunto devuelve `403 ATTACHMENT_NOT_EDITABLE`; eliminar conserva las reglas existentes. Ver [migración y comportamiento de álbumes](albumes-adjuntos.md).

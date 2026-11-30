@@ -1,0 +1,9 @@
+.crec { align-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 34px; box-sizing: border-box; padding: 6px 14px; border-radius: 17px; background: light-dark(rgba(19, 19, 22, .05), rgba(255, 255, 255, .07)); font-size: 13px; font-weight: 500; color: light-dark(rgba(19, 19, 22, .62), rgba(239, 237, 246, .7)); text-align: center; }
+.crec-ic { display: flex; flex: none; color: light-dark(rgba(19, 19, 22, .55), rgba(239, 237, 246, .6)); }
+.crec-perdida .crec-ic { color: #D7263D; }
+.crec-activa .crec-ic { color: var(--acc); }
+.crec-link { border: 0; padding: 0; margin-left: 4px; background: none; font: inherit; font-weight: 600; color: var(--acc-text); cursor: pointer; }
+.crec-link:hover { text-decoration: underline; }
+.crec-link:disabled { opacity: .6; cursor: default; }
+.crec-link:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 4px; }
+.msg-call-log { display: flex; justify-content: center; padding: 2px 0; }

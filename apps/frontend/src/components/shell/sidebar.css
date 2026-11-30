@@ -57,3 +57,19 @@
 .side-item { min-width: 0; }
 /* Los tres puntos quedan centrados en la fila, tenga una o dos líneas. */
 .side-item .side-menu-trigger { top: calc(50% - 14px); display: grid; place-items: center; padding: 0; line-height: 1; }
+
+.chat-list-row.has-call .side-avatar-slot > :first-child { box-shadow: 0 0 0 2px light-dark(#fff, #2a2931), 0 0 0 4px var(--acc); }
+.chat-list-row.has-call .pv { color: var(--acc-text); font-weight: 500; }
+.side-row-call { display: flex; color: var(--acc); }
+@media (hover: hover) {
+  .shell .side .side-item > .chat-list-row { padding-right: 10px; }
+  .shell .side-item .side-row-meta { transition: opacity .15s; }
+  .shell .side-item .side-menu-trigger { right: 10px; top: calc(50% - 14px); opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .shell .side-item:is(:hover, :focus-within) .side-menu-trigger, .shell .side-item .side-menu-trigger[aria-expanded=true] { opacity: 1; pointer-events: auto; }
+  .shell .side-item:is(:hover, :focus-within) .side-row-meta, .shell .side-item:has(.side-menu-trigger[aria-expanded=true]) .side-row-meta { opacity: 0; }
+}
+.shell .side .side-list { scrollbar-width: thin; scrollbar-color: light-dark(rgba(19, 19, 22, .18), rgba(255, 255, 255, .18)) transparent; }
+.side .side-archive-toggle{background:transparent;border:0;box-shadow:none;color:light-dark(#6b6478,#b9b3c7);font-weight:600;cursor:pointer;transition:background .15s}
+.side .side-archive-toggle:hover{background:light-dark(rgba(19,19,22,.05),rgba(255,255,255,.06))}
+.side .side-archive-toggle .side-archive-count{background:light-dark(rgba(19,19,22,.07),rgba(255,255,255,.1));color:inherit}
+.side .side-archive-toggle[aria-pressed='true']{background:transparent;color:var(--acc-text)}

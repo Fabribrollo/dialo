@@ -11,6 +11,7 @@ import { PrismaClient } from '@prisma/client';
 import { Server } from 'socket.io';
 import { io as connectSocket } from 'socket.io-client';
 import { applyMigrations } from './migrations.js';
+import { memoryStorage } from './memoryStorage.js';
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 if (!databaseUrl) throw new Error('Configura TEST_DATABASE_URL con una base PostgreSQL exclusiva de pruebas');
@@ -27,6 +28,7 @@ process.env.CLOUDINARY_URL = '';
 process.env.OPENAI_API_KEY = '';
 
 const admin = new PrismaClient({ datasourceUrl: databaseUrl });
+const storage = memoryStorage();
 let prisma, io, server, baseUrl, ana, dani, eli;
 const sockets = [];
 const events = ['community:left', 'channel:access-lost', 'community:bans-changed', 'channel-message:new'];
@@ -68,6 +70,7 @@ before(async () => {
   await admin.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`);
   await applyMigrations(admin, schema);
   ({ prisma } = await import('../src/prisma/client.js'));
+  (await import('../src/utils/fileStorage.js')).useFileStorage(storage);
   const { app } = await import('../src/app.js');
   const { initSockets } = await import('../src/sockets/index.js');
   server = createServer(app); io = new Server(server); initSockets(io);
@@ -183,11 +186,12 @@ test('adjuntos: lectura autenticada, eliminación y pérdida de acceso cierran d
   const data=await response.json();
   assert.equal(response.status,201,JSON.stringify(data));
   const id=data.mensaje.adjunto.id;
-  let download=await fetch(baseUrl+'/api/files/'+id,{headers:{Cookie:dani.cookie}});
-  assert.equal(download.status,200);assert.match(download.headers.get('content-disposition'),/inline/);
-  assert.equal((await fetch(baseUrl+'/api/files/'+id,{headers:{Cookie:eli.cookie}})).status,404);
+  let download=await fetch(baseUrl+'/api/files/'+id,{headers:{Cookie:dani.cookie},redirect:'manual'});
+  assert.equal(download.status,302);assert.match(download.headers.get('location'),/^https:\/\/archivos\.test\//);
+  assert.equal((await prisma.adjunto.findUniqueOrThrow({where:{id}})).recurso,'raw');
+  assert.equal((await fetch(baseUrl+'/api/files/'+id,{headers:{Cookie:eli.cookie},redirect:'manual'})).status,404);
   await prisma.mensaje.update({where:{id:data.mensaje.id},data:{fechaEliminacion:new Date()}});
-  assert.equal((await fetch(baseUrl+'/api/files/'+id,{headers:{Cookie:ana.cookie}})).status,404);
+  assert.equal((await fetch(baseUrl+'/api/files/'+id,{headers:{Cookie:ana.cookie},redirect:'manual'})).status,404);
 });
 test('registro de bloqueos solo es visible al equipo autorizado',async()=>{
   const c=await community();await member(c,dani);

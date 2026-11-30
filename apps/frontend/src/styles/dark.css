@@ -4,3 +4,5 @@
 /* Las iniciales sin color propio necesitan un gris medio para no hundirse en el fondo. */
 [data-theme=oscuro] .av:not(.av-dk):not([style*="background"]){background:#3d3949;color:#efedf6}
 [data-theme=oscuro] :is(.av-dk,.avc){background:#4a4458}
+:root[data-theme=oscuro] body{background:radial-gradient(ellipse at top left,#231d33,#141318 62%)}
+[data-theme=oscuro] .message-bubble.bubble-other{background:#302e38;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}

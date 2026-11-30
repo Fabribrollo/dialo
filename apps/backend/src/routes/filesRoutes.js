@@ -18,6 +18,10 @@ import { mensajeSelect, toMensaje } from '../utils/messages.js';
 import { emitToChannel, emitToConversation } from '../sockets/emitter.js';
 import { limitImageUploads } from '../utils/rateLimit.js';
 import { notify, notifyChannelMessage } from '../services/notificationsService.js';
+import { requireUploadQuota } from '../services/attachmentsService.js';
+import { storeFiles, discardFiles, fileUrl, openFile } from '../utils/fileStorage.js';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 
 const router = Router();
 router.use(authenticate);
@@ -44,7 +48,7 @@ function checkedFile(f) {
     :buffer.subarray(0,4).toString()==='RIFF'&&buffer.subarray(8,12).toString()==='WEBP'?'image/webp':null;
   if(!mime)throw new AppError(400,'INVALID_FILE','Se admiten imágenes/PDF de hasta 5 MB y videos MP4/WebM de hasta 2 MB');
   if(mime.startsWith('video/')&&buffer.length>2*1024*1024)throw new AppError(400,'VIDEO_TOO_LARGE','El video no puede superar 2 MB');
-  return {nombre:f.originalname.replace(/[\\/\r\n\x00-\x1f]/g,'_').slice(-120)||'archivo',tipo:mime,datos:buffer};
+  return {nombre:f.originalname.replace(/[\\/\r\n\x00-\x1f]/g,'_').slice(-120)||'archivo',tipo:mime,buffer};
 }
 async function publishFiles(req,res,files,batch=false) {
   const parsed=destination.safeParse({tipo:req.body.tipo,id:req.body.id});
@@ -55,24 +59,28 @@ async function publishFiles(req,res,files,batch=false) {
   if(!key.success||!parsed.success||!caption.success||!files?.length)throw new AppError(400,'INVALID_FILE','Indicá destino, archivos y texto de hasta 2000 caracteres');
   if(files.reduce((n,f)=>n+f.size,0)>20*1024*1024)throw new AppError(400,'INVALID_FILE','El envío completo no puede superar 20 MB');
   const {tipo,id}=parsed.data,checked=files.map(checkedFile);
-  // Verificar autorización antes de moderar; el commit vuelve a comprobar permisos.
   await authorize(prisma,tipo,id,req.user.id,true);
   if(tipo==='canal'&&caption.data)await moderateChannelMessage(id,caption.data,req.user.id);
+  await requireUploadQuota(req.user.id,checked.reduce((n,f)=>n+f.buffer.length,0));
+  const stored=await storeFiles(checked);
   const save=async(db)=>{
     const channel=await authorize(db,tipo,id,req.user.id,true);
     if(tipo==='canal'&&/(?:^|\s)@everyone\b/i.test(caption.data)&&!channel.permisos.includes('GESTIONAR_CANALES'))throw new AppError(403,'NO_MENTION_PERMISSION','No tenés permiso para mencionar a todos');
     if(tipo==='canal'&&channel.canal?.tipo!=='TEXTO')throw new AppError(400,'CHANNEL_NOT_TEXT','Los archivos se envían a canales de texto');
-    return withSendReceipt(db,req.user.id,key.data,sendFingerprint(tipo,id,caption.data,...(reply.data?[reply.data]:[]),...checked.flatMap(f=>[f.nombre,f.tipo,f.datos])),tipo==='canal'?channelMessageSelect:mensajeSelect,async()=>{
+    return withSendReceipt(db,req.user.id,key.data,sendFingerprint(tipo,id,caption.data,...(reply.data?[reply.data]:[]),...checked.flatMap(f=>[f.nombre,f.tipo,f.buffer])),tipo==='canal'?channelMessageSelect:mensajeSelect,async()=>{
     await requireReply(db,reply.data,tipo,id);
     const rows=[],group=checked.length>=4?{idGrupoAdjuntos:key.data??randomUUID(),cantidadGrupoAdjuntos:checked.length}:{};
     for(const [i,file] of checked.entries())rows.push(await db.mensaje.create({
-      data:{...group,...(i===0&&reply.data?{idRespuesta:reply.data}:{}),idAutor:req.user.id,[tipo==='canal'?'idCanal':'idConversacion']:id,contenido:i===0&&caption.data?caption.data:'Archivo adjunto',adjunto:{create:file}},
+      data:{...group,...(i===0&&reply.data?{idRespuesta:reply.data}:{}),idAutor:req.user.id,[tipo==='canal'?'idCanal':'idConversacion']:id,contenido:i===0&&caption.data?caption.data:'Archivo adjunto',adjunto:{create:{nombre:file.nombre,tipo:file.tipo,...stored[i]}}},
       select:tipo==='canal'?channelMessageSelect:mensajeSelect,
     }));
     return rows;
     });
   };
-  const rows=tipo==='canal'?await withChannelPermission(id,req.user.id,'ESCRIBIR',save):await prisma.$transaction(save,{maxWait:10000,timeout:30000});
+  let rows;
+  try{rows=tipo==='canal'?await withChannelPermission(id,req.user.id,'ESCRIBIR',save):await prisma.$transaction(save,{maxWait:10000,timeout:30000});}
+  catch(error){trackEffect(discardFiles(stored));throw error;}
+  if(rows.replayed)trackEffect(discardFiles(stored));
   const messages=rows.map(tipo==='canal'?toChannelMessage:toMensaje);
   if(!rows.replayed){for(const mensaje of messages){
     if(tipo==='canal')await emitToChannel(id,'channel-message:new',{mensaje});
@@ -113,22 +121,19 @@ router.get('/:id',async(req,res)=>{
   if(!meta)throw new AppError(404,'FILE_NOT_FOUND','El archivo no está disponible');
   const m=await prisma.mensaje.findUnique({where:{id:meta.idMensaje}});
   if(!m||m.fechaEliminacion)throw new AppError(404,'FILE_NOT_FOUND','El archivo no está disponible');
-  const send=async(db)=>{
+  const load=async(db)=>{
     await authorize(db,m.idCanal?'canal':'conversacion',m.idCanal||m.idConversacion,req.user.id);
-    const current = await db.mensaje.findUnique({where:{id:m.id},select:{fechaEliminacion:true}});
-    if(!current || current.fechaEliminacion)throw new AppError(404,'FILE_NOT_FOUND','El archivo no está disponible');
-    const f=await db.adjunto.findUnique({where:{id:id.data}});
-    const bytes=Buffer.from(f.datos),inline=req.query.download!=='1';
-    res.set({'Content-Type':f.tipo,'Content-Disposition':`${inline?'inline':'attachment'}; filename*=UTF-8''${encodeURIComponent(f.nombre)}`,'X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store','Accept-Ranges':'bytes'});
-    if(req.headers.range){
-      const match=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
-      let start=match?.[1]?Number(match[1]):0,end=match?.[2]?Number(match[2]):bytes.length-1;
-      if(match&&!match[1]&&match[2]){start=Math.max(0,bytes.length-Number(match[2]));end=bytes.length-1;}
-      if(!match||(!match[1]&&!match[2])||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>end||start>=bytes.length){res.set('Content-Range',`bytes */${bytes.length}`);res.status(416).end();return;}
-      end=Math.min(end,bytes.length-1);res.status(206).set('Content-Range',`bytes ${start}-${end}/${bytes.length}`).set('Content-Length',String(end-start+1)).send(bytes.subarray(start,end+1));
-    }else res.set('Content-Length',String(bytes.length)).send(bytes);
+    const current=await db.mensaje.findUnique({where:{id:m.id},select:{fechaEliminacion:true}});
+    if(!current||current.fechaEliminacion)throw new AppError(404,'FILE_NOT_FOUND','El archivo no está disponible');
+    return db.adjunto.findUnique({where:{id:id.data},select:{nombre:true,tipo:true,publicId:true,recurso:true,formato:true}});
   };
-  if(m.idCanal)await withChannelPermission(m.idCanal,req.user.id,'VER',send);
-  else await send(prisma);
+  const f=m.idCanal?await withChannelPermission(m.idCanal,req.user.id,'VER',load):await load(prisma);
+  if(!f?.publicId)throw new AppError(404,'FILE_NOT_FOUND','El archivo no está disponible');
+  res.set({'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'});
+  if(req.query.download!=='1')return res.redirect(302,fileUrl(f));
+  const stream=await openFile(f);
+  if(!stream.ok)throw new AppError(502,'STORAGE_FAILED','No se pudo descargar el archivo');
+  res.set({'Content-Type':f.tipo,'Content-Disposition':`attachment; filename*=UTF-8''${encodeURIComponent(f.nombre)}`,'X-Content-Type-Options':'nosniff'});
+  await pipeline(Readable.fromWeb(stream.body),res);
 });
 export default router;

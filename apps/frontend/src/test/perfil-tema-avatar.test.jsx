@@ -23,9 +23,9 @@ test('el esqueleto de carga se anuncia una sola vez con su texto', () => {
   expect(screen.getByRole('status')).toHaveTextContent('Cargando amigos…');
 });
 
-test('el tema guardado se aplica y sin preferencia sigue al sistema', () => {
+test('el tema guardado se aplica y sin preferencia es claro', () => {
   localStorage.removeItem('dialo:tema');
-  expect(leerTema()).toBe('sistema');
+  expect(leerTema()).toBe('claro');
   guardarTema('oscuro');
   expect(document.documentElement.dataset.theme).toBe('oscuro');
   aplicarTema('claro');

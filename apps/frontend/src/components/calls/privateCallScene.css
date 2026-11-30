@@ -1,0 +1,25 @@
+.pcs { flex: none; height: clamp(280px, 46dvh, 410px); margin: 16px 24px 0; }
+.pcs-ring { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; text-align: center; }
+.pcs-name { margin-top: 8px; font-size: 30px; line-height: 1.05; overflow-wrap: anywhere; }
+.pcs-state { font-size: 14px; color: rgba(255, 255, 255, .62); }
+.pcs-end { flex: none; height: 50px; margin-top: 10px; padding: 0 22px; border: 0; border-radius: 25px; display: flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; font-size: 14.5px; background: #D7263D; color: #fff; cursor: pointer; }
+.pcs-end:disabled { opacity: .6; cursor: default; }
+.pcs-on { display: flex; flex-direction: column; padding: 14px 14px 90px; }
+.pcs-on > .cs-grid, .pcs-on > .cs-stage { flex: 1; min-height: 0; height: auto; }
+.pcs-on .cs-grid { grid-auto-rows: minmax(0, 1fr); }
+.pcs-on .cs-grid > .ct { height: 100%; min-height: 0; aspect-ratio: auto; }
+.pcs-chip { position: absolute; left: 24px; top: 24px; z-index: 2; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 15px; background: rgba(19, 19, 22, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pcs-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--acc); }
+.pcs-pill { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 2; height: 62px; box-sizing: border-box; padding: 0 7px; border-radius: 31px; display: flex; align-items: center; gap: 7px; backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); }
+.pcs-pill .call-ctl { width: 48px; height: 48px; }
+.pcs-pill .pcs-end { height: 48px; margin: 0; padding: 0 20px; font-size: 14px; }
+.pcs-sep { width: 1px; height: 28px; margin: 0 3px; background: rgba(255, 255, 255, .18); }
+.pcs button:focus-visible { outline: 2px solid #c2adff; outline-offset: 2px; }
+@media (max-width: 767px) {
+  .pcs { margin: 10px 12px 0; height: clamp(260px, 52dvh, 410px); }
+  .pcs-on { padding: 10px 10px 84px; }
+  .pcs-pill { gap: 4px; padding: 0 6px; }
+  .pcs-pill .call-ctl { width: 42px; height: 42px; }
+  .pcs-pill .pcs-end { padding: 0 14px; }
+  .pcs-name { font-size: 24px; }
+}

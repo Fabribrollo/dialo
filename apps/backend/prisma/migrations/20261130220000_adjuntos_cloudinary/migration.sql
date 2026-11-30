@@ -1,0 +1,5 @@
+ALTER TABLE "adjunto" ALTER COLUMN "datos" DROP NOT NULL;
+ALTER TABLE "adjunto" ADD COLUMN "public_id" VARCHAR(255);
+ALTER TABLE "adjunto" ADD COLUMN "recurso" VARCHAR(8);
+ALTER TABLE "adjunto" ADD COLUMN "formato" VARCHAR(16);
+ALTER TABLE "adjunto" ADD COLUMN "tamano" INTEGER;

@@ -1,6 +1,7 @@
 import {requireReply} from './messageInteractionsService.js';
 import {withSendReceipt,sendFingerprint} from '../utils/sendReceipt.js';
 import { trackEffect } from '../utils/backgroundEffects.js';
+import { discardMessageFiles } from './attachmentsService.js';
 import { notify } from './notificationsService.js';
 import { prisma } from '../prisma/client.js';
 import { requireConversationParticipant } from './conversationsService.js';
@@ -73,8 +74,8 @@ export function editMessage(idUsuario, { idMensaje, contenido }) {
   });
 }
 
-export function deleteMessage(idUsuario, { idMensaje }) {
-  return modifyMessage(idMensaje, async () => {
+export async function deleteMessage(idUsuario, { idMensaje }) {
+  const result = await modifyMessage(idMensaje, async () => {
     const original = await requireAuthoredMessage(idMensaje, idUsuario);
     const { count } = await prisma.mensaje.updateMany({
       where: { id: idMensaje, idAutor: idUsuario, fechaEliminacion: null },
@@ -86,4 +87,6 @@ export function deleteMessage(idUsuario, { idMensaje }) {
     });
     return { idMensaje };
   });
+  trackEffect(discardMessageFiles(idMensaje));
+  return result;
 }

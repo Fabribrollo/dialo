@@ -2,6 +2,7 @@ import { reviewPublishedMessage } from './contentReviewService.js';
 import {requireReply} from './messageInteractionsService.js';
 import {withSendReceipt,sendFingerprint} from '../utils/sendReceipt.js';
 import { trackEffect } from '../utils/backgroundEffects.js';
+import { discardMessageFiles } from './attachmentsService.js';
 import { notifyChannelMessage } from './notificationsService.js';
 import { getChannelPermissions, withChannelPermission } from './channelsService.js';
 import { moderateChannelMessage } from './communityModerationService.js';
@@ -85,7 +86,7 @@ export async function editChannelMessage(idUsuario, { idMensaje, contenido }, au
 }
 
 export async function deleteChannelMessage(idUsuario, { idMensaje }, authorize) {
-  return modifyMessage(idMensaje, idUsuario, authorize, async (tx, context, original) => {
+  const result = await modifyMessage(idMensaje, idUsuario, authorize, async (tx, context, original) => {
     let permitted = original.idAutor === idUsuario && context.permisos.includes('ESCRIBIR');
     if (original.idAutor !== idUsuario && canModerateChannel(context.rol, context.permisos)) {
       const author = await tx.membresia.findUnique({
@@ -102,6 +103,8 @@ export async function deleteChannelMessage(idUsuario, { idMensaje }, authorize) 
     if (!count) throw deleted();
     return { idMensaje, idCanal: original.idCanal, eliminadoPorModerador: original.idAutor !== idUsuario };
   }, (data) => emitToChannel(data.idCanal, EVENTS.CHANNEL_MESSAGE_DELETED, data));
+  trackEffect(discardMessageFiles(idMensaje));
+  return result;
 }
 
 export async function listChannelMessages(idCanal, idUsuario, { cursor, limit = 30 } = {}) {

@@ -1,14 +1,50 @@
-import {useCallScene} from '../../context/CallOriginContext.jsx';
-import {usePrivateCall} from '../../context/PrivateCallContext.jsx';
-import Avatar from '../ui/Avatar.jsx';
-import Button from '../ui/Button.jsx';
+import { useCallScene } from '../../context/CallOriginContext.jsx';
+import { usePrivateCall } from '../../context/PrivateCallContext.jsx';
+import { useCallTime } from '../../hooks/useCallTime.js';
+import CallRing from '../ui/CallRing.jsx';
+import CallSurface from '../ui/CallSurface.jsx';
+import Icon from '../ui/Icon.jsx';
 import CallStage from './CallStage.jsx';
-import {CameraButton,MicrophoneButton,ScreenButton} from './CallPanel.jsx';
-import './callBar.css';
-export default function PrivateCallScene({idConversacion}){
- const c=usePrivateCall();useCallScene(`/conversaciones/${idConversacion}`,Boolean(c?.active&&c.call?.idConversacion===idConversacion&&!c.chatVisible&&!(c.incoming&&c.call.estado==='LLAMANDO')));if(c?.chatVisible||!c?.active||c.call?.idConversacion!==idConversacion||(c.incoming&&c.call.estado==='LLAMANDO'))return null;
- return <section className="private-call-scene" aria-label="Llamada privada"><header className="private-call-heading"><h2>{c.connected?'Llamada en curso':c.acceptedElsewhere?'Llamada en otro dispositivo':c.call.estado==='LLAMANDO'?'Llamando…':'Conectando…'}</h2><Button variant="secundario" onClick={c.showChat}>Ir al chat</Button></header>
- {c.connected?<CallStage personas={c.people} onStopShare={c.adapter.alternarPantalla}/>:<div className="private-call-status"><Avatar nombre={c.other?.nombreVisible} foto={c.other?.fotoUrl} size={58}/><strong>{c.other?.nombreVisible}</strong></div>}
- {c.acceptedElsewhere&&<p>Llamada aceptada en otra pestaña.</p>}<div className="private-call-actions">{c.connected&&<>{c.adapter.audioBloqueado&&<Button onClick={c.adapter.activarAudio}>Activar audio</Button>}<MicrophoneButton call={c.adapter}/><CameraButton call={c.adapter}/>{c.canShare&&<ScreenButton call={c.adapter}/>}</>}{c.incoming&&c.call.estado==='LLAMANDO'&&<Button onClick={c.accept}>Aceptar llamada</Button>}<Button variant="peligro" disabled={c.busy} onClick={c.end}>{c.call.estado==='LLAMANDO'?'Cancelar llamada':'Finalizar llamada'}</Button></div>
- </section>;
+import { CameraButton, MicrophoneButton, ScreenButton } from './CallPanel.jsx';
+import './privateCallScene.css';
+
+export default function PrivateCallScene({ idConversacion }) {
+  const c = usePrivateCall();
+  const visible = Boolean(c?.active && c.call?.idConversacion === idConversacion && !(c.incoming && c.call.estado === 'LLAMANDO'));
+  useCallScene(`/conversaciones/${idConversacion}`, visible);
+  const tiempo = useCallTime(c?.desde);
+  if (!visible) return null;
+  const video = c.call.video;
+  const llamando = c.call.estado === 'LLAMANDO';
+  const estado = c.acceptedElsewhere ? 'En otro dispositivo' : llamando ? (video ? 'Videollamando…' : 'Llamando…') : 'Conectando…';
+  const cortar = (
+    <button type="button" className="pr pcs-end" disabled={c.busy} onClick={() => c.end()}>
+      <Icon name="colgar" size={22} />{llamando ? 'Cancelar' : 'Cortar'}
+    </button>
+  );
+  return (
+    <CallSurface label="Llamada privada" className={`pcs ${c.connected ? 'pcs-on' : ''}`}>
+      {c.connected ? (
+        <>
+          <span className="pcs-chip"><span className="pcs-dot" aria-hidden="true" />{video ? 'Videollamada' : 'Llamada'}{tiempo && ` · ${tiempo}`}</span>
+          <CallStage personas={c.people} onStopShare={c.adapter.alternarPantalla} />
+          <div className="pcs-pill lg dk">
+            {c.adapter.audioBloqueado && <button type="button" className="ib pr call-ctl call-ctl-dk" aria-label="Activar audio" onClick={c.adapter.activarAudio}><Icon name="canalVoz" size={18} /></button>}
+            <MicrophoneButton call={c.adapter} dark />
+            <CameraButton call={c.adapter} dark />
+            {c.canShare && <ScreenButton call={c.adapter} dark />}
+            <span className="pcs-sep" aria-hidden="true" />
+            {cortar}
+          </div>
+        </>
+      ) : (
+        <div className="pcs-ring">
+          <CallRing nombre={c.other?.nombreVisible} foto={c.other?.fotoUrl} size={110} ringing={llamando} />
+          <strong className="dsp pcs-name">{c.other?.nombreVisible}</strong>
+          <span className="pcs-state" role="status">{estado}</span>
+          {cortar}
+        </div>
+      )}
+    </CallSurface>
+  );
 }

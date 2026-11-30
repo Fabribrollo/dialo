@@ -4,6 +4,7 @@ import {MessageInteractionContext} from './MessageInteractions.jsx';
 import {openProfile} from '../../utils/profiles.js';
 import {MessageOptions,MessageReactions,ReplyQuote} from './MessageInteractions.jsx';
 import AttachmentCard from './AttachmentCard.jsx';
+import CallRecord from './CallRecord.jsx';
 
 import { memo, useMemo, useState } from 'react';
 import Button from '../ui/Button.jsx';
@@ -42,16 +43,24 @@ function ChatMessage({ mensaje, own, first, connected, onEdit, onDelete, autor }
 
   const canModify = !mensaje.registroLlamada;
   const editAction=mensaje.adjunto?undefined:onEdit;
+  const conTexto = !mensaje.eliminado && !editing && (!mensaje.adjunto || mensaje.contenido !== 'Archivo adjunto');
+  const etiquetas = <>{!mensaje.eliminado && mensaje.fechaFijado && <span className="message-pinned">Fijado</span>}{!mensaje.eliminado && !mensaje.adjunto && mensaje.fechaEdicion && <span className="msg-edited">editado</span>}</>;
+  const meta = <>{etiquetas}<time dateTime={mensaje.fechaCreacion} title={cuando}>{hora(mensaje.fechaCreacion)}</time></>;
   const forma = `${own ? 'msg-own' : 'msg-other'} ${first ? 'msg-first' : ''}`;
   const conAutor = autor && !own;
   const codigos = useMemo(() => (mensaje.contenido ? [...new Set([...mensaje.contenido.matchAll(INVITE_LINK)].map((m) => m[1]))] : []), [mensaje.contenido]);
   const contenido = useMemo(() => (mensaje.contenido ? linkify(mensaje.contenido) : null), [mensaje.contenido]);
 
+  if (mensaje.registroLlamada && !mensaje.eliminado) {
+    const perdida = /perdida|rechazada|cancelada|ocupada|no iniciada/i.test(mensaje.contenido ?? '');
+    return <li data-message-id={mensaje.id} tabIndex={-1} className="msg-call-log"><CallRecord video={/de video/i.test(mensaje.contenido ?? '')} tono={perdida ? 'perdida' : 'neutro'}>{mensaje.contenido} · {hora(mensaje.fechaCreacion)}</CallRecord></li>;
+  }
+
   return (
     <li data-message-id={mensaje.id} tabIndex={-1} className={`msg ${own ? 'msg-right' : ''} ${conAutor ? 'msg-author' : ''}`}>
       {conAutor && (first ? <Avatar idUsuario={autor.id} nombre={autor.nombreVisible} foto={autor.fotoUrl} color={autor.colorAvatar} size={38} className="msg-av" /> : <span className="msg-av-gap" />)}
       <div className="msg-col">
-      <article className={`message-bubble ${own?'bubble-own':'bubble-other'} ${mensaje.adjunto?'bubble-media':''} ${mensaje.registroLlamada?'bubble-call':''}`}>
+      <article className={`message-bubble ${own?'bubble-own':'bubble-other'} ${mensaje.adjunto?'bubble-media':''}`}>
       {conAutor&&first&&<button type="button" className="bubble-author profile-name" onClick={()=>openProfile(autor.id)}>{autor.nombreVisible}</button>}
       {!mensaje.eliminado&&<ReplyQuote message={mensaje}/>}
       {mensaje.eliminado ? (
@@ -83,13 +92,13 @@ function ChatMessage({ mensaje, own, first, connected, onEdit, onDelete, autor }
       ) : (
         <>
           {mensaje.adjunto&&<AttachmentCard file={mensaje.adjunto}/>}
-          {(!mensaje.adjunto||mensaje.contenido!=='Archivo adjunto')&&<span className={`bubble-text ${mensaje.registroLlamada?'msg-call-record':''}`}>{mensaje.registroLlamada&&<Icon name="telefono" size={15}/>} {contenido}</span>}
+          {conTexto&&<span className="bubble-text">{contenido}<span className="bubble-spacer" aria-hidden="true">{etiquetas}<span>{hora(mensaje.fechaCreacion)}</span></span><span className="bubble-meta bubble-meta-inline">{meta}</span></span>}
           {mensaje.encuesta&&<PollCard message={mensaje}/>}
           <MessageOptions message={mensaje} connected={connected} onEdit={canModify&&editAction?()=>{setText(mensaje.contenido);setEditing(true);}:undefined} onDelete={onDelete}/>
           {codigos.map(c=><InviteEmbed key={c} codigo={c}/>)}
         </>
       )}
-      <footer className="bubble-footer"><MessageReactions message={mensaje}/><span className="bubble-meta">{!mensaje.eliminado&&mensaje.fechaFijado&&<span className="message-pinned">Fijado</span>}{!mensaje.eliminado&&!mensaje.adjunto&&mensaje.fechaEdicion&&<span className="msg-edited">editado</span>}<time dateTime={mensaje.fechaCreacion} title={cuando}>{hora(mensaje.fechaCreacion)}</time>{own&&mensaje.idConversacion&&!mensaje.eliminado&&<span className={mensaje.fechaLectura?'receipt-read':'receipt'} aria-label={mensaje.fechaLectura?'Leído':mensaje.fechaEntrega?'Entregado':'Enviado'} title={mensaje.fechaLectura?'Leído':mensaje.fechaEntrega?'Entregado':'Enviado'}>{mensaje.fechaLectura||mensaje.fechaEntrega?'✓✓':'✓'}</span>}</span></footer>
+      <footer className="bubble-footer"><MessageReactions message={mensaje}/>{!conTexto&&<span className="bubble-meta">{meta}</span>}</footer>
       </article>
       </div>
     </li>
