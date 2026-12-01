@@ -64,7 +64,7 @@ function RolesCatalog({ detail }) {
   }
   const base = [['PROPIETARIO', 'Todo, incluso eliminar la comunidad.'], ['ADMIN','Acceso total, excepto eliminar o transferir la comunidad y quitar la administración a otros.'], ['INTEGRANTE', 'Ve y participa en los canales públicos.']];
   return <>
-    <h1 tabIndex={-1} ref={heading} className="sr-only">Roles</h1>
+    <h2 tabIndex={-1} ref={heading} className="sr-only">Roles</h2>
     {detail.error && <Notice tone="error" title="No se pudo actualizar la comunidad." actionLabel="Reintentar" onAction={detail.reload} />}
     {notice && <Notice tone="exito" title={notice} />}
     <h2 className="page-h2 cr-h2">Roles base</h2>

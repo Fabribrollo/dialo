@@ -14,7 +14,7 @@ import CopyInvitationLink from '../components/communities/CopyInvitationLink.jsx
 import CommunityActionDialog from '../components/communities/CommunityActionDialog.jsx';
 import { useCommunityCollection } from '../hooks/useCommunityCollection.js';
 import * as service from '../services/invitationsService.js';
-import { invitationPath, invitationStatus } from '../utils/invitations.js';
+import { invitationStatus } from '../utils/invitations.js';
 const STATES = { ACTIVA: 'Activa', REVOCADA: 'Revocada', VENCIDA: 'Vencida', AGOTADA: 'Agotada' };
 function InvitationRow({ invitacion, idComunidad, onRevoked }) {
   const [confirm, setConfirm] = useState(false);
@@ -31,7 +31,6 @@ function InvitationRow({ invitacion, idComunidad, onRevoked }) {
   }, [invitacion.fechaExpiracion]);
   const status = invitationStatus(invitacion, now);
   const sub = [
-    `${window.location.host}${invitationPath(invitacion.codigo)}`,
     invitacion.usosMaximos === null ? `${invitacion.usos} usos` : `${invitacion.usos} de ${invitacion.usosMaximos} usos`,
     invitacion.fechaExpiracion ? `Vence ${new Intl.DateTimeFormat('es-AR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(invitacion.fechaExpiracion))}` : 'Sin vencimiento',
   ].join(' · ');
@@ -54,11 +53,11 @@ export default function CommunityInvitationsPage() {
   const detail = useCommunityDetail();
   const permitted = hasCommunityPermission(detail.comunidad,'GESTIONAR_INVITACIONES');
   const list = useCommunityCollection(id, service.getInvitations, permitted);
-  const [duration, setDuration] = useState('24'), [uses, setUses] = useState('');
+  const [duration, setDuration] = useState('24'), [uses, setUses] = useState(''), [abierto, setAbierto] = useState(false);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [usesError, setUsesError] = useState('');
   const pending = useRef(false), alive = useRef(false), operation = useRef(0);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  useEffect(() => { operation.current++; pending.current = false; setBusy(false); setError(''); setNotice(''); setDuration('24'); setUses(''); }, [id]);
+  useEffect(() => { operation.current++; pending.current = false; setBusy(false); setError(''); setNotice(''); setDuration('24'); setUses(''); setAbierto(false); }, [id]);
   async function create(event) {
     event.preventDefault();
     if (pending.current || !permitted) return;
@@ -72,6 +71,7 @@ export default function CommunityInvitationsPage() {
       const { invitacion } = await service.createInvitation(id, { duracionHoras: duration === '' ? null : Number(duration), usosMaximos });
       if (!alive.current || version !== operation.current) return;
       list.mutate((old) => [invitacion, ...old.filter((item) => item.id !== invitacion.id)]);
+      setAbierto(false); setUses(''); setDuration('24');
       setNotice('Invitación creada.');
     } catch (e) { if (alive.current && version === operation.current) setError(e.message); }
     finally { if (version === operation.current) { pending.current = false; if (alive.current) setBusy(false); } }
@@ -79,19 +79,22 @@ export default function CommunityInvitationsPage() {
   return <>
       {!permitted ? <Notice tone="error" title="Tu rol no permite administrar invitaciones." /> : <>
         {detail.error && <Notice tone="error" title="No se pudo actualizar la comunidad." actionLabel="Reintentar" onAction={detail.reload} />}
-        <Card as="form" className="ci-new" onSubmit={create} aria-busy={busy} noValidate>
-          <h2 className="page-h2 ci-h2">Nueva invitación</h2>
+        <div className="ci-head">
+          <h2 className="page-h2">Activas</h2>
+          {!abierto && <Button size="sm" onClick={() => { setAbierto(true); setNotice(''); }}><Icon name="mas" size={16} stroke={2.4} />Nueva invitación</Button>}
+        </div>
+        {abierto && <Card as="form" className="ci-new" onSubmit={create} aria-busy={busy} aria-label="Nueva invitación" noValidate>
           <div className="ci-fields">
             <Field label="Máximo de usos" type="number" min="1" max="100" step="1" placeholder="Sin límite" value={uses} disabled={busy} onChange={(e) => setUses(e.target.value)} error={usesError} />
             <Field as="select" label="Vence" value={duration} disabled={busy} onChange={(e) => setDuration(e.target.value)}>
               <option value="1">En 1 hora</option><option value="24">En 24 horas</option><option value="168">En 7 días</option><option value="">Sin vencimiento</option>
             </Field>
             <Button type="submit" loading={busy}>{busy ? 'Creando…' : 'Crear invitación'}</Button>
+            <Button variant="secundario" disabled={busy} onClick={() => { setAbierto(false); setUsesError(''); setError(''); }}>Cancelar</Button>
           </div>
           {error && <Notice tone="error" title={error} />}
-          {notice && <Notice tone="exito" title={notice} />}
-        </Card>
-        <h2 className="page-h2 page-h2-gap">Activas</h2>
+        </Card>}
+        {notice && <Notice tone="exito" title={notice} />}
         {list.error && <Notice tone="error" title={list.error.message} actionLabel="Reintentar" onAction={list.reload} />}
         {list.loading ? <SkeletonRows rows={3} avatar={0} action label="Cargando invitaciones…" /> :
           list.items.length > 0 && <Card as="ul">{list.items.map((inv) => <InvitationRow key={inv.id} invitacion={inv} idComunidad={id}

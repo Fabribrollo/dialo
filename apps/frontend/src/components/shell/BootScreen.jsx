@@ -1,4 +1,3 @@
-import { Spinner } from '../ui/Icon.jsx';
 import Button from '../ui/Button.jsx';
 import './bootScreen.css';
 
@@ -14,9 +13,12 @@ export function Logo() {
 
 export default function BootScreen({ children = 'Cargando…' }) {
   return (
-    <div className="boot">
-      <Logo />
-      <span className="boot-msg" role="status"><Spinner size={17} />{children}</span>
+    <div className="boot" role="status" aria-label={children}>
+      <svg className="boot-anim" width="96" height="62" viewBox="0 0 220 140" aria-hidden="true">
+        <circle className="boot-l" cx="80" cy="70" r="60" />
+        <circle className="boot-r" cx="140" cy="70" r="60" />
+        <path className="boot-lens" d="M110 18.04A60 60 0 0 1 110 121.96A60 60 0 0 1 110 18.04Z" />
+      </svg>
     </div>
   );
 }

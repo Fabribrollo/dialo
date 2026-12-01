@@ -1,7 +1,6 @@
 .dm { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .dm-head { display: flex; align-items: center; gap: 16px; padding: 24px 24px 18px 30px; border-bottom: 1px solid light-dark(rgba(19, 19, 22, .07), rgba(255,255,255,0.07)); }
 .dm-av { font-size: 20px; }
-.dm-av .pres, .dm-profile-av .pres { width: 14px; height: 14px; border-width: 3px; }
 .dm-who { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .dm-who h1 { margin: 0; font-size: 40px; line-height: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dm-who span { font-size: 13.5px; font-weight: 500; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
@@ -21,7 +20,6 @@
 
 .dm-profile { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 10px 6px 4px; }
 .dm-profile-av { font-size: 34px; box-shadow: 0 5.4px 13.6px -7px light-dark(rgba(19, 19, 22, .225), rgba(0,0,0,0.4)); }
-.dm-profile-av .pres { width: 18px; height: 18px; right: 3px; bottom: 3px; }
 .dm-profile-name { font-size: 26px; line-height: 1.05; margin-top: 6px; }
 .dm-profile-meta { font-size: 13.5px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
 .dm-profile-bio { font-size: 14px; line-height: 1.45; color: light-dark(rgba(19, 19, 22, .75), rgba(239,237,246,0.75)); margin-top: 4px; }
@@ -32,7 +30,6 @@
   .dm-back { display: flex; width: 40px; height: 40px; border-radius: 50%; flex: none; align-items: center; justify-content: center; color: light-dark(#131316, #efedf6); }
   .dm-back span { display: flex; transform: rotate(90deg); }
   .dm-av { --av: 42px !important; font-size: 15px; }
-  .dm-av .pres { width: 12px; height: 12px; border-width: 2.5px; }
   .dm-who h1 { font-size: 21px; line-height: 1.05; }
   .dm-who span { font-size: 12.5px; }
   .dm-list { padding: 24px 16px 100px; }

@@ -50,7 +50,7 @@ export default function CommunityMembersPage() {
   const [busqueda, setBusqueda] = useState(''), [assistant, setAssistant] = useState(false);
   const visibles = list.items.filter((m) => `${m.usuario.nombreVisible} ${m.usuario.nombreUsuario}`.toLowerCase().includes(busqueda.trim().toLowerCase()));
   return <>
-      <h1 ref={heading} tabIndex={-1} className="sr-only">Integrantes</h1>
+      <h2 ref={heading} tabIndex={-1} className="sr-only">Integrantes</h2>
       {detail.error && <Notice tone="error" title="No se pudo actualizar la comunidad." actionLabel="Reintentar" onAction={detail.reload} />}
       {notice?.id === id && <Notice tone="exito" title={notice.message} />}
       {list.error && <Notice tone="error" title={list.error.message} actionLabel="Reintentar" onAction={list.reload} />}

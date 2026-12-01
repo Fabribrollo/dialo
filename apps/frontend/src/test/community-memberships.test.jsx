@@ -60,6 +60,8 @@ beforeEach(() => {
   });
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn().mockResolvedValue() } });
 });
+const abrirNueva = async () => { fireEvent.click(await screen.findByRole('button', { name: 'Nueva invitación' })); return screen.getByRole('button', { name: 'Crear invitación' }); };
+
 it('un integrante no puede administrar invitaciones ni consulta sus códigos', async () => {
   communities.getCommunity.mockResolvedValue({ comunidad: { ...community, miRol: 'INTEGRANTE',misPermisos:[] } });
   show();
@@ -70,7 +72,7 @@ it('un integrante no puede administrar invitaciones ni consulta sus códigos', a
 it.each(['INTEGRANTE', 'ADMIN', 'PROPIETARIO'])('%s crea invitaciones con los límites elegidos', async (miRol) => {
   communities.getCommunity.mockResolvedValue({ comunidad: { ...community, miRol } });
   show();
-  const button = await screen.findByRole('button', { name: 'Crear invitación' });
+  const button = await abrirNueva();
   fireEvent.change(screen.getByLabelText('Vence'), { target: { value: '168' } });
   fireEvent.change(screen.getByLabelText('Máximo de usos'), { target: { value: '1' } });
   fireEvent.click(button);
@@ -82,7 +84,7 @@ it('crear sin límites usa null y un envío repetido no duplica la operación', 
   let resolve;
   invitations.createInvitation.mockReturnValue(new Promise((r) => { resolve = r; }));
   show();
-  const form = (await screen.findByRole('button', { name: 'Crear invitación' })).closest('form');
+  const form = (await abrirNueva()).closest('form');
   fireEvent.change(screen.getByLabelText('Vence'), { target: { value: '' } });
   fireEvent.submit(form); fireEvent.submit(form);
   expect(invitations.createInvitation).toHaveBeenCalledExactlyOnceWith(4, { duracionHoras: null, usosMaximos: null });
@@ -92,7 +94,7 @@ it('crear sin límites usa null y un envío repetido no duplica la operación', 
 it('un error de creación conserva los límites para reintentar', async () => {
   invitations.createInvitation.mockRejectedValue(new Error('Sin conexión'));
   show();
-  await screen.findByRole('button', { name: 'Crear invitación' });
+  await abrirNueva();
   fireEvent.change(screen.getByLabelText('Máximo de usos'), { target: { value: '12' } });
   fireEvent.click(screen.getByRole('button', { name: 'Crear invitación' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Sin conexión');
@@ -187,7 +189,7 @@ it('abandonar confirmado retira la comunidad y vuelve al listado', async () => {
 it('el propietario no recibe una acción para abandonar', async () => {
   communities.getCommunity.mockResolvedValue({ comunidad: { ...community, miRol: 'PROPIETARIO' } });
   show('/comunidades/4');
-  await screen.findByRole('heading', { name: 'Club' });
+  await screen.findByRole('heading', { name: 'Resumen' });
   expect(screen.queryByRole('button', { name: 'Abandonar comunidad' })).not.toBeInTheDocument();
 });
 it('un error al abandonar conserva la comunidad y el diálogo', async () => {

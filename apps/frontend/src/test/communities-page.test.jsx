@@ -48,8 +48,8 @@ beforeEach(() => {
 it('lista, abre y consulta una comunidad con su rol', async () => {
   show();
   fireEvent.click(await screen.findByRole('link', { name: /Club de lectura/ }));
-  await screen.findByRole('heading', { name: 'Club de lectura' });
-  expect(screen.getByText('Tu rol: Propietario')).toBeInTheDocument();
+  await screen.findByRole('button', { name: /Club de lectura/ });
+  expect(screen.getByRole('heading', { name: 'Resumen' })).toBeInTheDocument();
   expect(service.getCommunity).toHaveBeenCalledWith(4);
 });
 it('distingue lista vacía de error y permite recuperar el listado', async () => {
@@ -63,14 +63,15 @@ it('distingue lista vacía de error y permite recuperar el listado', async () =>
 it.each(['INTEGRANTE', 'MODERADOR'])('un %s no recibe controles de edición o eliminación', async (miRol) => {
   service.getCommunity.mockResolvedValue({ comunidad: { ...community, miRol } });
   show('/comunidades/4');
-  await screen.findByRole('heading', { name: 'Club de lectura' });
-  expect(screen.queryByRole('button', { name: 'Editar comunidad' })).not.toBeInTheDocument();
+  fireEvent.click(await screen.findByRole('button', { name: /Club de lectura/ }));
+  expect(screen.queryByRole('menuitem', { name: 'Editar comunidad' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Eliminar comunidad' })).not.toBeInTheDocument();
 });
 it('un administrador puede editar y no eliminar', async () => {
   service.getCommunity.mockResolvedValue({ comunidad: { ...community, miRol: 'ADMIN' } });
   show('/comunidades/4');
-  expect(await screen.findByRole('button', { name: 'Editar comunidad' })).toBeInTheDocument();
+  fireEvent.click(await screen.findByRole('button', { name: /Club de lectura/ }));
+  expect(screen.getByRole('menuitem', { name: 'Editar comunidad' })).toHaveAttribute('href', '/comunidades/4/editar');
   expect(screen.queryByRole('button', { name: 'Eliminar comunidad' })).not.toBeInTheDocument();
 });
 it('impide editar abriendo la URL directamente sin permiso', async () => {
@@ -81,7 +82,7 @@ it('impide editar abriendo la URL directamente sin permiso', async () => {
 });
 it('el resumen no muestra eliminar; está en editar comunidad', async () => {
   show('/comunidades/4');
-  await screen.findByRole('heading', { name: 'Club de lectura' });
+  await screen.findByRole('button', { name: /Club de lectura/ });
   expect(screen.queryByRole('button', { name: 'Eliminar comunidad' })).not.toBeInTheDocument();
 });
 it('cancelar la eliminación no llama a la API y restaura el foco', async () => {
@@ -114,11 +115,11 @@ it('una falla de eliminación conserva el diálogo y la comunidad', async () => 
 });
 it('una eliminación en otra pestaña cierra la comunidad abierta', async () => {
   show('/comunidades/4');
-  await screen.findByRole('heading', { name: 'Club de lectura' });
+  await screen.findByRole('button', { name: /Club de lectura/ });
   service.getCommunities.mockResolvedValue({ items: [] });
   fire('community:deleted', { idComunidad: 4 });
   await screen.findByRole('heading', { name: 'Comunidades', exact: true });
-  expect(screen.queryByRole('heading', { name: 'Club de lectura' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Club de lectura/ })).not.toBeInTheDocument();
 });
 it('IDs inválidos no consultan el detalle y un 404 no expone información', async () => {
   const first = show('/comunidades/4x');
@@ -145,7 +146,7 @@ it('cargar imagen en una edición conserva el ID y usa el servicio de imagen', a
   const file = new File(['png'], 'foto.png', { type: 'image/png' });
   fireEvent.change(input, { target: { files: [file] } });
   fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
-  await screen.findByRole('heading', { name: 'Club de lectura' });
+  await screen.findByRole('button', { name: /Club de lectura/ });
   expect(service.uploadCommunityImage).toHaveBeenCalledWith(4, file);
   expect(service.createCommunity).not.toHaveBeenCalled();
 });

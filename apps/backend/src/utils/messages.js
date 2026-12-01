@@ -1,6 +1,6 @@
 // Forma pública compartida por el historial, el último mensaje y los sockets.
 export const mensajeSelect = {
-  adjunto: { select: { id: true, nombre: true, tipo: true, tamano: true } },
+  adjunto: { select: { id: true, nombre: true, tipo: true } },
   idHilo:true,fechaEntrega:true,fechaLectura:true,
   encuesta:{select:{opciones:true,multiple:true,cerrada:true,votos:{select:{idUsuario:true,opcion:true}}}},
   _count:{select:{hijosHilo:true}},

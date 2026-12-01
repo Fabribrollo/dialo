@@ -9,6 +9,7 @@ import LatestMessages from '../components/chat/LatestMessages.jsx';
 import {useDraftMap} from '../context/DraftsContext.jsx';
 import {useReadChat} from '../context/ChatStateContext.jsx';
 import PrivateCallScene from '../components/calls/PrivateCallScene.jsx';
+import CallBarSlot from '../components/calls/CallBarSlot.jsx';
 import CallRecord from '../components/chat/CallRecord.jsx';
 import MentionPicker from '../components/chat/MentionPicker.jsx';
 import { usePrivateCall } from '../context/PrivateCallContext.jsx';
@@ -195,6 +196,7 @@ function Chat({ id, draft, setDraft }) {
       </header>
       <PrivateCallScene idConversacion={id}/><PinnedMessages/>
       <div className="dm-body">
+        <CallBarSlot />
         <div className="dm-scroll" ref={viewport} onScroll={reading.onScroll}>
           <SearchResults value={buscar} onChange={setBuscar} search={search} author={(m) => m.idAutor === usuario.id ? usuario.nombreVisible : chat?.otroUsuario?.nombreVisible} />
         <MediaGalleryProvider messages={history.messages} onDelete={id=>setDeleting(id)} canDelete={m=>m.idAutor===usuario.id&&!m.registroLlamada} connected={connected}><ol className="dm-list" aria-label="Historial de mensajes">

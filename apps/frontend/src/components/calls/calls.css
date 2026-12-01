@@ -120,3 +120,21 @@
 .vsp-more:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
 .vsp-join { width: 100%; }
 .ct.ct-screen { background: #1A1B20; }
+.cs-focus { position: relative; flex: 1; min-height: 0; display: flex; }
+.cs-focus > .ct { flex: 1; min-height: 0; border-radius: 26px; }
+.cs-grid-btn { position: absolute; right: 14px; top: 14px; z-index: 3; width: 38px; height: 38px; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(19, 19, 22, .72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; cursor: pointer; }
+.cs-grid-btn:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
+.ct-hit { position: absolute; inset: 0; z-index: 1; border: 0; padding: 0; margin: 0; background: transparent; border-radius: inherit; cursor: zoom-in; }
+.cs-focus .ct-hit { cursor: zoom-out; }
+.ct-hit:focus-visible { outline: 2.5px solid var(--acc); outline-offset: -3px; }
+.ct > .ct-tag, .ct > .ct-muted, .ct > .ct-see, .ct > .ct-screen-tag, .ct > .ct-own { z-index: 2; }
+.ct > .av, .ct > video { pointer-events: none; }
+.ct-own { position: relative; padding: 18px; gap: 10px; }
+.ct-own b { font-size: 16px; }
+.ct-own-ic { width: 48px; height: 48px; border-radius: 16px; margin-bottom: 0; }
+.ct-stop { margin-top: 2px; height: 38px; font-size: 13.5px; }
+.ct-thumb { border: 0; padding: 0; font: inherit; color: #fff; background: #1A1B20; cursor: pointer; }
+.ct-thumb-ic { display: flex; color: rgba(255, 255, 255, .8); }
+.ct-thumb:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
+.call[data-call-root]:fullscreen { background: var(--chat-bg); padding: 24px 24px 104px; }
+.csurf[data-call-root]:fullscreen { margin: 0; height: 100%; border-radius: 0; }

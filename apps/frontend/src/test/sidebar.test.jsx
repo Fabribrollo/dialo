@@ -10,26 +10,26 @@ vi.mock('../context/ConversationsContext.jsx', () => ({
 }));
 vi.mock('../context/CommunitiesContext.jsx', () => ({ useCommunities: () => ({ items: [{ id: 3, nombre: 'Taller de Redes' }] }) }));
 
-it('filtra entre personas y comunidades, y muestra la fila de Amigos en Personas', () => {
+it('filtra entre amigos y comunidades, y muestra la fila de Amigos en Amigos', () => {
   render(<MemoryRouter initialEntries={['/conversaciones/7']}><Sidebar /></MemoryRouter>);
   expect(screen.getByRole('link', { name: /Cande Ríos/ })).toHaveAttribute('href', '/conversaciones/7');
   expect(screen.getByRole('link', { name: /Taller de Redes/ })).toBeInTheDocument();
-  expect(screen.queryByText('Amigos')).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /Amigos/ })).not.toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole('tab', { name: 'Personas' }));
-  expect(screen.getByText('Amigos')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('tab', { name: 'Amigos' }));
+  expect(screen.getByRole('link', { name: /Amigos/ })).toBeInTheDocument();
   expect(screen.getByText('2 solicitudes nuevas')).toBeInTheDocument();
   expect(screen.queryByText('Taller de Redes')).not.toBeInTheDocument();
 
   fireEvent.change(screen.getByLabelText('Buscar'), { target: { value: 'zzz' } });
   expect(screen.queryByText('Cande Ríos')).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /Amigos/ })).not.toBeInTheDocument();
 });
 
-it('en /amigos marca Personas y muestra Amigos', () => {
-  render(<MemoryRouter initialEntries={['/amigos']}><Sidebar /></MemoryRouter>);
-  expect(screen.getByRole('tab', { name: 'Personas' })).toHaveAttribute('aria-selected', 'true');
-  expect(screen.getByText('Amigos')).toBeInTheDocument();
-  expect(screen.queryByRole('link', { name: /^Comunidades/ })).not.toBeInTheDocument();
+it('abrir /amigos o una comunidad no cambia el filtro Todo', () => {
+  render(<MemoryRouter initialEntries={['/comunidades/3']}><Sidebar /></MemoryRouter>);
+  expect(screen.getByRole('tab', { name: 'Todo' })).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('link', { name: /Cande Ríos/ })).toBeInTheDocument();
 });
 
 it('el filtro Comunidades filtra el lateral y suma la fila Comunidades', () => {

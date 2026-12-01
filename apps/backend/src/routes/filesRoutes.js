@@ -107,7 +107,7 @@ router.get('/shared/:tipo/:id',async(req,res)=>{
     await authorize(db,tipo,id,req.user.id);
     return db.mensaje.findMany({
       where:{[tipo==='canal'?'idCanal':'idConversacion']:id,fechaEliminacion:null,adjunto:{isNot:null}},
-      select:{id:true,fechaCreacion:true,adjunto:{select:{id:true,nombre:true,tipo:true}}},
+      select:{id:true,idAutor:true,fechaCreacion:true,adjunto:{select:{id:true,nombre:true,tipo:true}}},
       orderBy:{id:'desc'},take:30,
     });
   };

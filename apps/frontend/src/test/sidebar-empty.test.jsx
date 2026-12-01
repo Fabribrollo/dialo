@@ -15,7 +15,7 @@ it('muestra el cartel vacío debajo de cada fila fija', () => {
   const fila = screen.getByRole('link', { name: /^Comunidades/ });
   const cartel = screen.getByText('No tenés comunidades');
   expect(fila.compareDocumentPosition(cartel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  fireEvent.click(screen.getByRole('tab', { name: 'Personas' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Amigos' }));
   const amigos = screen.getByRole('link', { name: /Amigos/ });
   expect(amigos.compareDocumentPosition(screen.getByText('No tenés conversaciones')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });

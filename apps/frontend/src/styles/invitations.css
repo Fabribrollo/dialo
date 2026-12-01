@@ -15,3 +15,6 @@
 /* Si no entra al lado del enlace, los botones bajan a la línea de abajo en vez de apretar el texto. */
 .ci-text { flex: 1 1 180px; min-width: 0; }
 .ci-code { overflow-wrap: anywhere; }
+
+.ci-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ci-head .page-h2 { margin: 0; }

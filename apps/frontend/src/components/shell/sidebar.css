@@ -73,3 +73,8 @@
 .side .side-archive-toggle:hover{background:light-dark(rgba(19,19,22,.05),rgba(255,255,255,.06))}
 .side .side-archive-toggle .side-archive-count{background:light-dark(rgba(19,19,22,.07),rgba(255,255,255,.1));color:inherit}
 .side .side-archive-toggle[aria-pressed='true']{background:transparent;color:var(--acc-text)}
+.side .side-archive-head{flex:none;display:flex;align-items:center;gap:10px;margin:2px 4px 6px;padding:6px 8px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;border-radius:16px;text-align:left}
+.side .side-archive-head .dsp{font-size:18px}
+.side .side-archive-back{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;background:light-dark(rgba(19,19,22,.05),rgba(255,255,255,.07))}
+.side .side-archive-head:hover .side-archive-back{background:light-dark(rgba(19,19,22,.09),rgba(255,255,255,.12))}
+.side .side-archive-head:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}

@@ -40,7 +40,8 @@ function show(path = '/comunidades/4/canales/1') {
   </Route></Routes></MemoryRouter>);
 }
 const panel = () => screen.getByRole('region', { name: 'Detalle del canal' });
-async function openAccess() { fireEvent.click(await screen.findByRole('button', { name: 'Ajustes' })); fireEvent.click(screen.getByRole('tab', {name:'Permisos'})); return screen.findByRole('button', { name: 'Guardar permisos' }); }
+async function abrirAjustes(nombre = 'general') { fireEvent.click(await screen.findByRole('link', { name: 'Volver' })); fireEvent.click(await screen.findByRole('button', { name: `Editar «${nombre}»` })); }
+async function openAccess() { await abrirAjustes(); fireEvent.click(screen.getByRole('tab', {name:'Permisos'})); return screen.findByRole('button', { name: 'Guardar permisos' }); }
 beforeEach(() => {
   leerAvisos().forEach(a=>cerrarAviso(a.key));
   chatMock.mockClear();
@@ -135,7 +136,7 @@ it('si la IA no está disponible ofrece completar a mano', async () => {
 });
 it('edita solo el nombre, el tipo queda fijo y un error no pierde los cambios', async () => {
   channels.updateChannel.mockRejectedValue(fail(400, 'VALIDATION_ERROR', 'Datos inválidos')); show();
-  fireEvent.click(await screen.findByRole('button', { name: 'Ajustes' }));
+  await abrirAjustes();
   expect(screen.queryByLabelText('Tipo de canal')).not.toBeInTheDocument();
   expect(screen.getByText('Canal de texto')).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('Nombre del canal'), { target: { value: 'avisos' } });
@@ -145,7 +146,7 @@ it('edita solo el nombre, el tipo queda fijo y un error no pierde los cambios', 
   expect(screen.getByLabelText('Nombre del canal')).toHaveValue('avisos');
 });
 it('adentro del canal no hay botón de eliminar', async () => {
-  show(); await screen.findByRole('button', { name: 'Ajustes' });
+  show(); await screen.findByRole('region', { name: 'Detalle del canal' });
   expect(screen.queryByRole('button', { name: 'Eliminar canal' })).not.toBeInTheDocument();
 });
 it('eliminar desde editar exige confirmar, cancelar devuelve el foco y confirmar retira el canal', async () => {
@@ -190,7 +191,7 @@ it('un fallo al guardar acceso conserva el borrador y no duplica solicitudes', a
 });
 it('un fallo al cargar permisos admite reintento sin enviar un reemplazo vacío', async () => {
   channels.getChannelAccess.mockRejectedValueOnce(fail(0, 'NETWORK_ERROR', 'Sin conexión')); show();
-  fireEvent.click(await screen.findByRole('button', { name: 'Ajustes' })); fireEvent.click(screen.getByRole('tab',{name:'Permisos'}));
+  await abrirAjustes(); fireEvent.click(screen.getByRole('tab',{name:'Permisos'}));
   expect(await screen.findByRole('alert')).toHaveTextContent('Sin conexión'); expect(channels.replaceChannelAccess).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Reintentar permisos' })); await screen.findByRole('button', { name: 'Guardar permisos' });
 });
@@ -208,7 +209,7 @@ it('una actualización de otro canal no invalida el formulario actual', async ()
   await waitFor(() => expect(screen.getByRole('button', { name: 'Guardar permisos' })).toBeEnabled());
 });
 it.each(['channel:access-lost', 'channel:deleted'])('%s retira inmediatamente el canal abierto y permite navegar', async (event) => {
-  show(); await screen.findByRole('button', { name: 'Ajustes' }); items = [voice, video];
+  show(); await screen.findByRole('region', { name: 'Detalle del canal' }); items = [voice, video];
   emit(event, { idComunidad: 4, idCanal: 1 });
   await screen.findByText('El canal se eliminó o ya no tenés acceso.');
   expect(screen.queryByRole('link', { name: /Texto general/ })).not.toBeInTheDocument();
@@ -217,7 +218,7 @@ it.each(['channel:access-lost', 'channel:deleted'])('%s retira inmediatamente el
   expect(await within(nextPanel).findByRole('heading', { name: 'charla' })).toBeInTheDocument();
 });
 it('una respuesta anterior a perder acceso no restaura el canal', async () => {
-  show(); await screen.findByRole('button', { name: 'Ajustes' }); const old = deferred(); const current = deferred();
+  show(); await screen.findByRole('region', { name: 'Detalle del canal' }); const old = deferred(); const current = deferred();
   channels.getChannels.mockReturnValueOnce(old.promise).mockReturnValueOnce(current.promise);
   emit('connect');
   items = [voice, video]; emit('channel:access-lost', { idComunidad: 4, idCanal: 1 });
@@ -226,12 +227,12 @@ it('una respuesta anterior a perder acceso no restaura el canal', async () => {
   await act(async () => current.resolve({ items }));
 });
 it('ignora eventos de otra comunidad y recupera canales al reconectar', async () => {
-  show(); await screen.findByRole('button', { name: 'Ajustes' }); const before = channels.getChannels.mock.calls.length;
+  show(); await screen.findByRole('region', { name: 'Detalle del canal' }); const before = channels.getChannels.mock.calls.length;
   emit('channel:access-lost', { idComunidad: 99, idCanal: 1 }); expect(channels.getChannels).toHaveBeenCalledTimes(before);
   items = [text, voice]; emit('connect'); await waitFor(() => expect(screen.queryByRole('link', { name: /Voz reunión/ })).not.toBeInTheDocument());
 });
 it('salir de la comunidad cierra la administración y vuelve al listado', async () => {
-  show(); await screen.findByRole('button', { name: 'Ajustes' }); communities.getCommunities.mockResolvedValue({ items: [] });
+  show(); await screen.findByRole('region', { name: 'Detalle del canal' }); communities.getCommunities.mockResolvedValue({ items: [] });
   emit('community:left', { idComunidad: 4 }); await screen.findByRole('heading', { name: 'Comunidades' });
   expect(screen.queryByRole('button', { name: 'Ajustes' })).not.toBeInTheDocument();
 });
@@ -244,9 +245,9 @@ it('un cambio remoto durante un envío fallido exige recargar antes de reintenta
   expect(screen.getByRole('button', { name: 'Recargar formulario' })).toBeInTheDocument();
 });
 it('cancelar la edición restituye el foco al control que la abrió', async () => {
-  show(); fireEvent.click(await screen.findByRole('button', { name: 'Ajustes' }));
+  show(); await abrirAjustes();
   fireEvent.click(screen.getByRole('button', { name: 'Volver al canal' }));
-  await screen.findByRole('button', { name: 'Ajustes' });
+  await screen.findByRole('region', { name: 'Detalle del canal' });
 });
 it('un integrante que desaparece exige renovar los permisos antes de otro reemplazo', async () => {
   channels.replaceChannelAccess.mockRejectedValue(fail(404, 'MEMBER_NOT_FOUND')); show(); await openAccess();
@@ -256,7 +257,7 @@ it('un integrante que desaparece exige renovar los permisos antes de otro reempl
 });
 it('cambiar de canal descarta la respuesta tardía de un formulario anterior', async () => {
   const pending = deferred(); channels.updateChannel.mockReturnValue(pending.promise); show();
-  fireEvent.click(await screen.findByRole('button', { name: 'Ajustes' })); fireEvent.click(screen.getByRole('button', { name: 'Guardar canal' }));
+  await abrirAjustes(); fireEvent.click(screen.getByRole('button', { name: 'Guardar canal' }));
   fireEvent.click(screen.getByRole('button', {name:'Volver al canal'})); fireEvent.click(screen.getByRole('link', { name: /Voz charla/ })); await within(panel()).findByRole('heading', { name: 'charla' });
   await act(async () => pending.resolve({ canal: { ...text, nombre: 'nuevo' } }));
   expect(within(panel()).getByRole('heading', { name: 'charla' })).toBeInTheDocument();
@@ -269,8 +270,7 @@ it('una desconexión invalida el borrador hasta actualizar la configuración', a
 
 it('solo ofrece Texto y Voz al crear; un canal VIDEO existente se muestra como Voz y no cambia de tipo', async () => {
   show('/comunidades/4/canales/3');
-  expect(await screen.findByText('Voz · Privado')).toBeInTheDocument();
-  fireEvent.click(await screen.findByRole('button', { name: 'Ajustes' }));
+  await abrirAjustes();
   expect(screen.queryByLabelText('Tipo de canal')).not.toBeInTheDocument();
   expect(screen.getByText('Canal de voz')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Guardar canal' }));

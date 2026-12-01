@@ -5,6 +5,7 @@ import CommunityModerationPage from '../pages/CommunityModerationPage.jsx';
 import { getCommunityModeration, replaceCommunityModeration } from '../services/communityModerationService.js';
 import CommunityLayout from '../components/communities/CommunityLayout.jsx';
 
+vi.mock('../hooks/useChannels.js', () => ({ useChannels: () => ({ items: [] }) }));
 vi.mock('../services/api.js',()=>({api:{get:async()=>({items:[]})}}));
 const detail = vi.hoisted(() => ({ current: null }));
 vi.mock('../hooks/useCommunity.js', () => ({ useCommunity: () => detail.current }));

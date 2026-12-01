@@ -13,7 +13,7 @@
 .pf-cover-actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .pf-identity { display: flex; align-items: flex-end; gap: 18px; padding: 0 24px 22px; margin-top: -48px; flex-wrap: wrap; }
 .pf-av { border: 5px solid light-dark(#fbfaff, #3f3d47); box-sizing: content-box; box-shadow: 0 10px 24px -14px light-dark(rgba(19, 19, 22, .45), rgba(0,0,0,0.76)); }
-.pf-av .pres { width: 18px; height: 18px; right: 8px; bottom: 8px; border: 4px solid light-dark(#fbfaff, #3f3d47); }
+.pf-av .pres { --pres-ring: light-dark(#fbfaff, #3f3d47); }
 .pf-names { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 180px; padding-bottom: 6px; }
 .pf-name { margin: 0; font-size: 28px; line-height: 1.05; letter-spacing: -.03em; overflow-wrap: anywhere; }
 .pf-user { font-size: 14px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
@@ -42,8 +42,8 @@
 .pf-dot.pres-EN_LINEA { background: #1FAE5B; }
 .pf-dot.pres-AUSENTE { background: transparent; border: 3px solid #F2B01E; }
 .pf-dot.pres-NO_MOLESTAR { background: #D7263D; }
-.pf-dot.pres-NO_MOLESTAR::after { content: ''; position: absolute; left: 3px; right: 3px; top: 5.75px; height: 2.5px; border-radius: 2px; background: light-dark(#fff, #2a2931); }
-.pf-dot.pres-INVISIBLE { background: transparent; border: 3px dashed light-dark(#9A9CA5, #65636e); }
+.pf-dot.pres-NO_MOLESTAR::after { content: ''; position: absolute; left: 3px; right: 3px; top: 5.75px; height: 2.5px; transform: none; border-radius: 2px; background: light-dark(#fff, #2a2931); }
+.pf-dot.pres-INVISIBLE { background: transparent; border: 3px solid #9A9CA5; }
 
 /* Apariencia */
 .theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }

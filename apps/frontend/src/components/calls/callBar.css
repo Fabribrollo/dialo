@@ -1,1 +1,25 @@
-.active-call-bar{flex:none;padding:12px 14px 0;min-width:0;z-index:8}.call-top-inner{display:flex;align-items:center;gap:8px;min-height:58px;border-radius:30px;padding:6px;min-width:0;background:light-dark(rgba(32,32,38,.94), rgba(65,65,71,0.94));color:white;box-shadow:0 8px 22px -12px light-dark(#18142588, rgba(0,0,0,0.893))}.call-top-icon{flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 45%,transparent);width:40px;height:40px;border-radius:50%}.call-top-text{display:flex;flex-direction:column;flex:1;min-width:45px;gap:3px}.call-top-text>b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.call-top-text>span{font-size:11px;color:#fff9;white-space:nowrap}.call-top-people{display:flex;flex:none;align-items:center;padding-left:5px}.call-top-people .av+.av{margin-left:-9px;box-shadow:0 0 0 2px light-dark(#303036, #000000)}.call-top-controls{display:flex;gap:3px}.active-call-bar .call-ctl{width:34px;height:34px;flex:none}.call-top-back{display:flex;align-items:center;gap:3px;color:white;text-decoration:none;border-radius:22px;background:light-dark(#ffffff20, rgba(42,41,49,0.125));min-width:36px;min-height:38px;justify-content:center;padding:0 8px;font-size:12px}.call-top-end{flex:none;background:#d7263d;color:white;width:40px;height:40px}.active-call-bar button:focus-visible,.active-call-bar a:focus-visible{outline:2px solid #c2adff;outline-offset:2px}@media(max-width:560px){.active-call-bar{padding:8px 8px 0}.call-top-inner{gap:5px}.call-top-icon{display:none}.call-top-back span{display:none}.call-top-text{padding-left:8px}.active-call-bar .call-ctl{width:29px;height:32px}.call-top-people .av{--av:23px!important}.call-top-end{width:35px;height:35px}}@media(max-width:350px){.call-top-people{display:none}}
+.active-call-bar { flex: none; padding: 12px 14px 0; min-width: 0; z-index: 30; display: flex; justify-content: center; }
+.call-top-inner { height: 62px; border-radius: 31px; box-sizing: border-box; padding: 0 8px 0 10px; display: flex; align-items: center; gap: 8px; white-space: nowrap; max-width: 100%; min-width: 0; color: #fff; -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+.call-top-icon { width: 44px; height: 44px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--acc) 34%, transparent); color: #fff; }
+.call-top-text { display: flex; flex-direction: column; gap: 1px; margin-right: 10px; min-width: 0; }
+.call-top-text > b { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+.call-top-text > span { font-size: 12px; color: rgba(255, 255, 255, .6); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+.call-top-controls { display: flex; gap: 8px; flex: none; }
+.active-call-bar .call-ctl { width: 44px; height: 44px; flex: none; }
+.call-top-back { flex: none; height: 44px; border-radius: 22px; padding: 0 16px; display: flex; align-items: center; font-weight: 600; font-size: 13.5px; background: rgba(255, 255, 255, .12); color: #fff; text-decoration: none; }
+.call-top-back:hover { text-decoration: none; background: rgba(255, 255, 255, .18); }
+.call-top-end { flex: none; width: 44px; height: 44px; border: 0; background: #D7263D; color: #fff; cursor: pointer; }
+.call-top-end[disabled] { opacity: .5; cursor: not-allowed; }
+.active-call-bar button:focus-visible, .active-call-bar a:focus-visible { outline: 2px solid #c2adff; outline-offset: 2px; }
+.call-bar-slot { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 30; max-width: calc(100% - 28px); }
+.call-bar-slot:empty { display: none; }
+.call-bar-slot > .active-call-bar { padding: 0; }
+@media (max-width: 560px) {
+  .active-call-bar { padding: 8px 8px 0; }
+  .call-top-inner { gap: 6px; padding-left: 8px; }
+  .call-top-icon { display: none; }
+  .call-top-text { margin-right: 2px; }
+  .active-call-bar .call-ctl, .call-top-back, .call-top-end { height: 38px; }
+  .active-call-bar .call-ctl, .call-top-end { width: 38px; }
+  .call-top-back { padding: 0 12px; font-size: 12.5px; }
+}
