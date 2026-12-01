@@ -27,7 +27,7 @@ import './sidebar.css';
 
 const filtros = [
   { value: 'todo', label: 'Todo', weight: 3 },
-  { value: 'personas', label: 'Personas', weight: 4 },
+  { value: 'personas', label: 'Amigos', weight: 4 },
   { value: 'comunidades', label: 'Comunidades', weight: 5 },
 ];
 
@@ -74,10 +74,6 @@ export default function Sidebar() {
   const {activity,activeCalls}=useCommunityActivity(communities.items,socket,invitarALlamadas);
   const { recibidas } = useFriends();
   const [filtro, setFiltro] = useState('todo');
-  useEffect(() => {
-    if (pathname.startsWith('/amigos')) setFiltro('personas');
-    else if (pathname.startsWith('/comunidades')) setFiltro('comunidades');
-  }, [pathname]);
   const [busqueda, setBusqueda] = useState('');
   const coincide = (texto) => texto.toLowerCase().includes(busqueda.trim().toLowerCase());
 
@@ -85,7 +81,7 @@ export default function Sidebar() {
   useEffect(()=>{if(!hasArchived)setArchivados(false);},[hasArchived]);
   useEffect(()=>setMenuKey(null),[pathname,filtro,busqueda,archivados,activityOpen]);
   const filas = [];
-  if (filtro === 'personas'&&!archivados) {
+  if (filtro === 'personas'&&!archivados&&!busqueda.trim()) {
     filas.push({
       key: 'amigos', to: '/amigos', nombre: 'Amigos', fija: 'amigos',
       preview: recibidas.length ? `${recibidas.length} ${recibidas.length === 1 ? 'solicitud nueva' : 'solicitudes nuevas'}` : '',
@@ -103,7 +99,7 @@ export default function Sidebar() {
       });
     }
   }
-  if (filtro === 'comunidades') {
+  if (filtro === 'comunidades'&&!archivados&&!busqueda.trim()) {
     filas.push({ key: 'comunidades', to: '/comunidades', nombre: 'Comunidades', fija: 'comunidades', exact: true });
   }
   if (filtro !== 'personas') {
@@ -151,6 +147,7 @@ export default function Sidebar() {
         <EmptyState icon="mensajes" title="No encontramos esa conversación">Probá con otro nombre.</EmptyState>
       )}
 
+      {archivados&&<button type="button" className="side-archive-head pr" onClick={()=>setArchivados(false)}><span className="side-archive-back" aria-hidden="true"><Icon name="atras" size={17} stroke={2.2}/></span><span className="dsp">Archivados</span></button>}
       <nav className="side-list" aria-label="Lista de conversaciones">
 
         {filas.map((f) => f.fija ? (
@@ -168,7 +165,7 @@ export default function Sidebar() {
         ))}
         {vacio&&<EmptyState icon={filtro==='comunidades'?'comunidades':'mensajes'} title={vacio}/>}
       </nav>
-      {hasArchived&&<button type="button" className="side-archive-toggle pr" aria-pressed={archivados} onClick={()=>setArchivados(v=>!v)}><Icon name="mensajes" size={17}/><span>{archivados?'Volver':'Chats archivados'}</span>{!archivados&&<span className="side-archive-count">{conversations.items.filter(c=>{const st=states.get('conversacion',c.id);return st.archivado&&!st.oculto;}).length+communities.items.filter(c=>states.get('comunidad',c.id).archivado).length}</span>}</button>}
+      {hasArchived&&!archivados&&<button type="button" className="side-archive-toggle pr" onClick={()=>setArchivados(true)}><Icon name="mensajes" size={17}/><span>Chats archivados</span><span className="side-archive-count">{conversations.items.filter(c=>{const st=states.get('conversacion',c.id);return st.archivado&&!st.oculto;}).length+communities.items.filter(c=>states.get('comunidad',c.id).archivado).length}</span></button>}
       </div>
 
       {deleting&&<CommunityActionDialog title={deleting.community?'¿Salir de esta comunidad?':'¿Eliminar esta conversación de tu lista?'} description={deleting.community?'Perderás la membresía y tus permisos en esta comunidad.':'La amistad y los mensajes se conservan. Podés volver a abrirla desde Amigos.'} confirmLabel={deleting.community?'Salir':'Eliminar'} returnFocusRef={menuTrigger} onClose={()=>setDeleting(null)} onConfirm={async()=>{if(deleting.community){await leaveCommunity(deleting.id);communities.forget?.(deleting.id);}else await states.change('conversacion',deleting.id,{oculto:true});states.reload();conversations.reload();if(pathname.startsWith(deleting.to))navigate('/');avisar({texto:deleting.community?'Saliste de la comunidad.':'Conversación retirada de tu lista.'});}}/>}

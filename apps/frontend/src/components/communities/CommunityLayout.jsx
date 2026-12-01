@@ -15,13 +15,13 @@ export default function CommunityLayout() {
   const { id: param, canalId } = useParams();
   const id = /^\d+$/.test(param ?? '') ? Number(param) : NaN;
   const detail = useCommunity(id);
-  const collapsible = /^\d+$/.test(canalId ?? '');
+  const enCanal = /^\d+$/.test(canalId ?? '');
   useLostCommunity(detail.lost);
   if (!detail.comunidad) return <div className="page"><div className="page-body"><CommunityState {...detail} /></div></div>;
   return (
     <div className="page">
-      <CommunityHeader key={String(collapsible)} comunidad={detail.comunidad} collapsible={collapsible} />
-      <div className="page-body cn-body">
+      {!enCanal && <CommunityHeader comunidad={detail.comunidad} />}
+      <div className={`page-body cn-body ${enCanal ? 'cn-body-canal' : ''}`}>
         <Suspense fallback={<SkeletonRows rows={4} avatar={36} label="Cargando sección…" />}>
           <Outlet context={detail} />
         </Suspense>

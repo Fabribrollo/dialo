@@ -6,12 +6,12 @@ import Notice from '../ui/Notice.jsx';
 import { SkeletonRows } from '../ui/Skeleton.jsx';
 import '../channels/channelPlan.css';
 const labels={PENDIENTE:'Pendiente',DESCARTADO:'Descartado',SIN_SANCION:'Cerrado sin sanción',CON_MEDIDA:'Medida confirmada'};
-export default function ContentReviewInbox({id}){
+export default function ContentReviewInbox({id,onCount}){
  const [active,setActive]=useState(false),[tab,setTab]=useState('PENDIENTE'),[items,setItems]=useState([]),[cursor,setCursor]=useState(null),[detail,setDetail]=useState(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[reason,setReason]=useState(''),[measure,setMeasure]=useState(''),[duration,setDuration]=useState('30_MIN'),[scope,setScope]=useState('TEXTO'),[silenceDuration,setSilenceDuration]=useState('1_HORA'),[ack,setAck]=useState(false);
  const sequence=useRef(0),alive=useRef(true),pending=useRef(false);
  async function load(more=false){const seq=++sequence.current;setLoading(true);setError('');try{
   const [settings,list]=await Promise.all([api.get(`/communities/${id}/review/settings`),api.get(`/communities/${id}/review/cases?estado=${tab}${more&&cursor?'&cursor='+cursor:''}`)]);
-  if(alive.current&&seq===sequence.current){setActive(settings.revisionActiva);setItems(old=>more?[...old,...list.items]:list.items);setCursor(list.nextCursor);}
+  if(alive.current&&seq===sequence.current){setActive(settings.revisionActiva);setItems(old=>more?[...old,...list.items]:list.items);setCursor(list.nextCursor);if(tab==='PENDIENTE'&&!more)onCount?.(list.items.length);}
  }catch(e){if(alive.current&&seq===sequence.current){setError(e.message);if([401,403,404].includes(e.status)){setItems([]);setDetail(null);setCursor(null);}}}finally{if(alive.current&&seq===sequence.current)setLoading(false);}}
  useEffect(()=>{alive.current=true;setDetail(null);setItems([]);setCursor(null);load();return()=>{alive.current=false;sequence.current++;};},[id,tab]);
  async function act(operation){if(pending.current)return;pending.current=true;setBusy(true);setError('');try{await operation();}catch(e){if(alive.current){setError(e.message);if([401,403,404].includes(e.status)){setItems([]);setDetail(null);setCursor(null);}}}finally{pending.current=false;if(alive.current)setBusy(false);}}

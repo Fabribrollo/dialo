@@ -1,0 +1,14 @@
+.sic { display: flex; flex-direction: column; gap: 12px; }
+.public-profile-section h3.sic-title { font-size: 16px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--ink); margin: 0; }
+.sic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sic-thumb { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: light-dark(#e6e6ea, #2a2931); box-shadow: inset 0 0 0 .5px light-dark(rgba(255, 255, 255, .6), rgba(255, 255, 255, .06)), 0 4.8px 13.6px -5.6px light-dark(rgba(19, 19, 22, .144), rgba(0, 0, 0, .4)); }
+.sic-thumb img, .sic-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sic-play { position: absolute; left: 6px; bottom: 6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(19, 19, 22, .6); color: #fff; }
+.sic-file { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); border-radius: 14px; }
+.sic-file:hover { text-decoration: none; }
+.sic-file:hover .sic-file-text b { text-decoration: underline; }
+.sic-file-ic { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: var(--acc-text); background: light-dark(rgba(255, 255, 255, .8), rgba(255, 255, 255, .08)); box-shadow: inset 0 0 0 .5px light-dark(rgba(255, 255, 255, .6), rgba(255, 255, 255, .06)), 0 4.8px 13.6px -5.6px light-dark(rgba(19, 19, 22, .144), rgba(0, 0, 0, .4)); }
+.sic-file-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sic-file-text b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sic-file-text span { font-size: 12px; color: var(--ink-2); }
+.sic-thumb:focus-visible, .sic-file:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }

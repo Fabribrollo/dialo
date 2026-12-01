@@ -28,14 +28,11 @@
 .side-menu-trigger[aria-expanded='true'],.side-menu-trigger:hover{background:light-dark(#e9e2ff, #231e30)}
 .chat-row-menu{position:fixed;z-index:120;display:flex;flex-direction:column;gap:4px;padding:7px;border-radius:18px;background:light-dark(#fcfbff, #292730);box-shadow:0 10px 32px light-dark(#21183830, rgba(0,0,0,0.341));max-height:calc(100dvh - 24px);overflow:auto}
 .chat-row-menu>button{border:0;background:none;font:inherit;font-size:13px;line-height:1.4;text-align:left;padding:11px 12px;border-radius:12px;cursor:pointer}.chat-row-menu>button:hover,.chat-row-menu>button:focus-visible{background:light-dark(#ede7ff, #24202f)}.chat-row-menu>button:disabled{opacity:.5;cursor:not-allowed}
-.call.call-in{padding:16px 0 8px;gap:14px;min-height:350px;width:100%;max-width:100%}
 .call .call-top{gap:8px 16px;justify-content:space-between}
 .call .call-out{padding:20px 0;min-width:0;width:100%;box-sizing:border-box}
 .call .call-card{min-width:0;max-width:100%;padding:28px 22px}
 .call .call-card-title{font-size:clamp(22px,2.6vw,30px);line-height:1.18}
-.call .call-pill{position:relative;inset:auto;transform:none;align-self:center;flex:none;min-height:60px;height:auto;max-width:100%;padding:8px 10px;gap:8px;flex-wrap:wrap;justify-content:center}
-.call .call-pill-text{margin-right:4px;max-width:160px}.call .call-pill .call-ctl,.call .call-leave{height:42px;min-height:42px}.call .call-pill .call-ctl{width:42px;flex:none}
-.call .cs-grid{grid-auto-rows:minmax(170px,1fr);min-height:220px}.call .ct{min-width:0}
+.call .ct{min-width:0}
 
 .ccw-access-summary{display:flex;flex-direction:column;gap:14px;padding:24px;border-radius:26px;background:light-dark(#f4f0ff, #26242d);max-width:600px}.ccw-access-summary h3,.ccw-access-summary p{margin:0;line-height:1.5}.ccw-access-summary p{font-size:14px;color:light-dark(#5f586b, #d3cbe1)}
 .dlg{max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
@@ -50,8 +47,8 @@
  .shell .page-body,.shell .cn-body,.shell .form-body{padding:16px;min-height:0;overflow:auto}
  .shell.shell-chat .cn-body{padding:0;display:flex;flex-direction:column;overflow:hidden}
  .shell .cn-body:has(.channel-settings){overflow:auto;padding:16px}
- .shell .page-tabs,.shell .cn-tabs{padding:0 16px 14px;min-width:0;flex:none}
- .shell .cn-seg{min-width:0;width:100%}.shell .page-tabs>.segm{width:100%}
+ .shell .page-tabs{padding:0 16px 14px;min-width:0;flex:none}
+ .shell .page-tabs>.segm{width:100%}
  .shell .dm-head,.shell.shell-chat .chd-head{padding:max(12px,env(safe-area-inset-top)) 12px 12px;gap:8px;min-width:0}
  .shell .dm-head .dm-av{display:none}.shell .dm-who h1{font-size:22px}.shell .dm-who>span{font-size:12px}
  .shell .dm-head-tools{gap:4px;margin-left:auto}.shell .dm-call{width:34px;height:36px}.shell .dm-back{width:32px;height:36px}
@@ -71,7 +68,6 @@
 @media(max-width:380px){.shell .dm-head-tools{gap:2px}.shell .dm-call{width:30px}.shell .segm>.seg{padding-inline:10px;font-size:12px}.shell .dm-who h1{font-size:20px}}
 /* Las acciones conservan palabras completas; en pantallas estrechas cambian de fila. */
 .shell button{overflow-wrap:normal;word-break:normal}.shell .btn{flex-shrink:0;white-space:nowrap}.shell .chf-actions{flex-wrap:wrap;justify-content:flex-end}.shell .chf-delete{flex:none;white-space:nowrap;min-width:max-content}.shell .cn-title h1{white-space:normal;text-overflow:clip;overflow:visible;line-height:1.15}
-.shell .call .cs-grid{grid-auto-rows:auto;align-content:center;align-items:stretch;gap:12px}.shell .call .cs-grid>.ct{height:auto;aspect-ratio:16/10;min-height:120px;max-height:380px}
 @media(max-width:600px){.shell .chf-actions{gap:10px}.shell .chf-delete{flex-basis:100%;justify-content:flex-start}.shell .chf-actions>.chf-spacer{display:none}.shell .chf-actions>.btn{flex:1;justify-content:center;padding-inline:12px}.shell .call .cs-grid{min-height:150px;grid-auto-rows:auto}.shell .call .cs-grid>.ct{aspect-ratio:4/3;min-height:110px}}
 @media(max-width:1023px) and (max-height:550px){.shell .m-bell{display:flex}.shell.shell-activity .m-bell{display:none}.shell .call .cs-grid{min-height:100px}.shell .call .cs-grid>.ct{min-height:90px}.shell .page-head h1{font-size:26px}.dlg.ccw-dialog{height:calc(100dvh - 16px)}}
 

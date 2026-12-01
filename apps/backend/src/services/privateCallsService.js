@@ -111,11 +111,12 @@ onSessionEnded(async({idSesion,idUsuario})=>{
 });
 onMediaEvent(async(e)=>{
   if(!e.sala?.startsWith('privada-')||!e.idUsuario)return;
+  if(e.tipo!=='participant_joined'&&e.tipo!=='participant_left')return;
   const id=e.sala.slice(8);
   if(!/^[\da-f-]{36}$/i.test(id))return;
   const c=await prisma.llamadaPrivada.findUnique({where:{id}});
+  if(e.tipo==='participant_left'){if(c&&own(c,e.idUsuario))await finishPrivateCall(c.id,e.idUsuario);return;}
   const session=c&&(c.idEmisor===e.idUsuario?c.sesionEmisor:c.sesionReceptor);
   const valid=c&&own(c,e.idUsuario)&&c.estado==='ACEPTADA'&&e.ingreso===c.id&&(!session||await findAuthUserBySessionId(session))&&await areFriends(c.idEmisor,c.idReceptor);
-  if(!valid){await media.retirarPrivada(e.sala,e.idUsuario).catch(()=>{});return;}
-  if(e.tipo==='participant_left')await finishPrivateCall(c.id,e.idUsuario);
+  if(!valid)await media.retirarPrivada(e.sala,e.idUsuario).catch(()=>{});
 });

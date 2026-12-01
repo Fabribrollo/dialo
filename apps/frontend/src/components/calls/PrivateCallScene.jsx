@@ -5,7 +5,7 @@ import CallRing from '../ui/CallRing.jsx';
 import CallSurface from '../ui/CallSurface.jsx';
 import Icon from '../ui/Icon.jsx';
 import CallStage from './CallStage.jsx';
-import { CameraButton, MicrophoneButton, ScreenButton } from './CallPanel.jsx';
+import { CameraButton, FullscreenButton, MicrophoneButton, ScreenButton } from './CallPanel.jsx';
 import './privateCallScene.css';
 
 export default function PrivateCallScene({ idConversacion }) {
@@ -33,6 +33,7 @@ export default function PrivateCallScene({ idConversacion }) {
             <MicrophoneButton call={c.adapter} dark />
             <CameraButton call={c.adapter} dark />
             {c.canShare && <ScreenButton call={c.adapter} dark />}
+            <FullscreenButton />
             <span className="pcs-sep" aria-hidden="true" />
             {cortar}
           </div>

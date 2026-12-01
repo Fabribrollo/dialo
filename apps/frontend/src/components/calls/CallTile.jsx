@@ -21,39 +21,39 @@ function Video({ track, label, contain = false }) {
   return <video ref={ref} className={contain ? 'ct-contain' : ''} autoPlay playsInline muted aria-label={label} />;
 }
 
-export function ScreenTile({ persona, otras = [], onElegir, onGrid, onStop }) {
+export function ScreenTile({ persona, onStop, onClick }) {
   const propia = persona.local;
   return (
     <figure className={`ct ct-screen ${propia ? 'ct-screen-own' : ''}`}>
+      {onClick && <button type="button" className="ct-hit" aria-label="Achicar pantalla compartida" onClick={onClick} />}
       {propia ? (
         <div className="ct-own">
-          <span className="ct-own-ic" aria-hidden="true"><Icon name="pantalla" size={26} stroke={1.9} /></span>
+          <span className="ct-own-ic" aria-hidden="true"><Icon name="pantalla" size={24} stroke={1.9} /></span>
           <b>Estás compartiendo tu pantalla</b>
-          <span>Los demás la ven en grande. Acá no la mostramos para que no se repita en espejo.</span>
           {onStop && <button type="button" className="pr ct-stop" onClick={onStop}>Dejar de compartir pantalla</button>}
         </div>
       ) : (
         <Video track={persona.videoPantalla} label={`Pantalla de ${persona.nombre}`} contain />
       )}
       <figcaption className="ct-screen-tag"><Icon name="pantalla" size={15} stroke={2} />{propia ? 'Tu pantalla' : `Pantalla de ${persona.nombre}`}</figcaption>
-      <div className="ct-screen-tools"><button type="button" className="pr ct-float" aria-label="Ampliar pantalla compartida" onClick={e=>{e.currentTarget.closest('figure')?.requestFullscreen?.().catch(()=>{});}}>Pantalla completa</button>
-        {otras.map((p) => (
-          <button key={p.idUsuario} type="button" className="pr ct-float" onClick={() => onElegir?.(p)}>
-            <Icon name="pantalla" size={15} stroke={2.2} />{p.local ? 'Ver la tuya' : `Ver la de ${p.nombre}`}
-          </button>
-        ))}
-        <button type="button" className="pr ct-float" onClick={onGrid}><Icon name="grilla" size={15} stroke={2.2} />Ver cámaras</button>
-      </div>
     </figure>
   );
 }
 
-export default function CallTile({ persona, big = false, onScreen }) {
+export function ScreenThumb({ persona, onClick }) {
+  return (
+    <button type="button" className="pr ct ct-thumb" aria-label={persona.local ? 'Ver tu pantalla' : `Ver pantalla de ${persona.nombre}`} onClick={onClick}>
+      {persona.local ? <span className="ct-thumb-ic" aria-hidden="true"><Icon name="pantalla" size={22} stroke={1.9} /></span> : <Video track={persona.videoPantalla} label="" contain />}
+      <span className="ct-tag"><Icon name="pantalla" size={13} stroke={2.2} />{persona.local ? 'Tu pantalla' : persona.nombre}</span>
+    </button>
+  );
+}
+
+export default function CallTile({ persona, big = false, onClick, onScreen }) {
   const nombre = `${persona.nombre}${persona.local ? ' (vos)' : ''}`;
   return (
     <figure className={`ct ${persona.hablando ? 'is-speaking' : ''}`}>
-
-      <button type="button" className="ct-expand" aria-label={`Ampliar cámara de ${persona.nombre}`} onClick={e=>{const el=e.currentTarget.closest('figure');el?.requestFullscreen?.().catch(()=>{});}}>⛶</button>
+      {onClick && <button type="button" className="ct-hit" aria-label={`Ver a ${persona.nombre} en grande`} onClick={onClick} />}
       {persona.video
         ? <Video track={persona.video} label={`Cámara de ${persona.nombre}`} />
         : <Avatar nombre={persona.nombre} foto={persona.foto} size={big ? 64 : 44} dark={persona.local} />}

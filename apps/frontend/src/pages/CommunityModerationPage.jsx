@@ -4,7 +4,9 @@ import AdministrationLog from '../components/communities/AdministrationLog.jsx';
 import {useUnsavedChanges} from '../context/UnsavedChangesContext.jsx';
 import { hasCommunityPermission } from '../utils/permissionCatalog.js';
 import BlockedMessages from '../components/communities/BlockedMessages.jsx';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { api } from '../services/api.js';
+import Segmented from '../components/ui/Segmented.jsx';
 import { useParams } from 'react-router';
 import { useCommunityDetail } from '../components/communities/CommunityLayout.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -112,12 +114,34 @@ export default function CommunityModerationPage() {
   const { id: param } = useParams();
   const id = /^\d+$/.test(param ?? '') ? Number(param) : NaN;
   const detail = useCommunityDetail();
-  return <>
-    <div className="mod-stack">
-      <ModerationSettings key={`settings-${id}`} detail={detail} />
-      {hasCommunityPermission(detail.comunidad,'GESTIONAR_MODERACION')&&<ContentReviewInbox key={`review-${id}`} id={id}/>}
-      {hasCommunityPermission(detail.comunidad,'GESTIONAR_MODERACION') && <BlockedMessages key={`blocked-${id}`} id={id} />}
-      {['ADMIN','PROPIETARIO'].includes(detail.comunidad.miRol)&&<AdministrationLog id={id}/>}
-    </div>
-  </>;
+  const modera = hasCommunityPermission(detail.comunidad, 'GESTIONAR_MODERACION');
+  const registro = ['ADMIN', 'PROPIETARIO'].includes(detail.comunidad.miRol);
+  const [tab, setTab] = useState(null);
+  const [pendientes, setPendientes] = useState(modera ? undefined : 0);
+  useEffect(() => {
+    setTab(null);
+    if (!modera) { setPendientes(0); return; }
+    let vivo = true;
+    setPendientes(undefined);
+    api.get(`/communities/${id}/review/cases?estado=PENDIENTE`).then((r) => { if (vivo) setPendientes(r.items.length); }).catch(() => { if (vivo) setPendientes(0); });
+    return () => { vivo = false; };
+  }, [id, modera]);
+  if (!modera && !registro) return <ModerationSettings detail={detail} />;
+  const opciones = [
+    ...(modera ? [
+      { value: 'pendientes', label: <>Pendientes{pendientes > 0 && <span className="mod-count">{pendientes}</span>}</> },
+      { value: 'bloqueados', label: 'Bloqueados' },
+      { value: 'reglas', label: 'Reglas e IA' },
+    ] : []),
+    ...(registro ? [{ value: 'registro', label: 'Registro' }] : []),
+  ];
+  const actual = tab ?? (modera ? (pendientes > 0 ? 'pendientes' : 'reglas') : 'registro');
+  return <div className="mod-stack">
+    <Segmented options={opciones} value={actual} onChange={setTab} label="Secciones de moderación" className="mod-tabs" />
+    {modera && pendientes === undefined && tab === null ? <SkeletonRows rows={3} avatar={0} label="Cargando moderación…" />
+      : actual === 'pendientes' ? <ContentReviewInbox key={`review-${id}`} id={id} onCount={setPendientes} />
+      : actual === 'bloqueados' ? <BlockedMessages key={`blocked-${id}`} id={id} />
+      : actual === 'reglas' ? <ModerationSettings key={`settings-${id}`} detail={detail} />
+      : <AdministrationLog key={`log-${id}`} id={id} />}
+  </div>;
 }

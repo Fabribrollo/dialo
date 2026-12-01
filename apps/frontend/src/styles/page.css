@@ -25,8 +25,7 @@
   .page-head, .cn-head, .form-head { padding: 56px 16px 14px; }
   .page-head h1 { font-size: 38px; line-height: 1; }
   .cn-title h1 { font-size: 30px; }
-  .page-tabs, .cn-tabs { padding: 0 16px 14px; overflow-x: auto; }
+  .page-tabs { padding: 0 16px 14px; overflow-x: auto; }
   .page-body, .cn-body, .form-body { padding: 16px 16px 24px; }
-  .cn-seg { min-width: 560px; }
   .li { padding: 10px 12px; }
 }

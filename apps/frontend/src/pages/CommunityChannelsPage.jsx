@@ -9,6 +9,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useChannels } from '../hooks/useChannels.js';
 import CommunityActionDialog from '../components/communities/CommunityActionDialog.jsx';
 import { useCommunityDetail } from '../components/communities/CommunityLayout.jsx';
+import { CommunityMenu } from '../components/communities/CommunityNav.jsx';
 import ChannelForm, { CHANNEL_TYPES } from '../components/channels/ChannelForm.jsx';
 import ChannelRequests, {LockedChannel} from '../components/channels/ChannelRequests.jsx';
 import ChannelAccessForm from '../components/channels/ChannelAccessForm.jsx';
@@ -148,11 +149,10 @@ function ChannelsWorkspace({ comunidad, refreshCommunity }) {
       <header className="chd-head">
         <Link to={base} className="lg pr dm-back" aria-label="Volver"><span><Icon name="chevron" size={18} stroke={2} /></span></Link>
         <span className="chd-title">
+          <CommunityMenu comunidad={comunidad} />
           <h1 className="dsp"><Icon name={selected.tipo === 'TEXTO' ? 'canalTexto' : 'canalVoz'} size={26} stroke={2.2} />{selected.nombre}</h1>
-          <span className="chd-sub">{CHANNEL_TYPES[selected.tipo]} · {selected.privado ? 'Privado' : 'Público'}</span>
         </span>
         {selected.tipo === 'TEXTO' && !locked && !mode && <span className="chd-search"><ChatSearch key={selected.id} value={buscar} onChange={setBuscar} /></span>}
-        {!locked&&!mode&&(canManage||selected.misPermisos.some(p=>['SILENCIAR','EXPULSAR'].includes(p)))&&<Button ref={accessTrigger} size="sm" variant="secundario" onClick={()=>setMode('settings')}><Icon name="ajustes" size={16}/>Ajustes</Button>}
       </header>
 
       {locked && <LockedChannel key={selected.id} canal={selected} onChanged={list.reload}/>}

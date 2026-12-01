@@ -228,9 +228,9 @@ it('la barra de llamada aparece fuera del canal con salida visible', () => {
   expect(call.salir).toHaveBeenCalled();
 });
 
-it('la barra muestra como máximo tres avatares sin desplegable',()=>{
+it('la barra no muestra avatares ni desplegable',()=>{
  setCall({estado:'CONECTADO',canal,misPermisos:['VER'],participantes:Array.from({length:5},(_,i)=>({idUsuario:i+1,nombre:`Persona ${i}`}))});showBar('/amigos');
- const bar=screen.getByRole('complementary',{name:'Llamada activa'});expect(bar.querySelectorAll('.av')).toHaveLength(3);expect(bar.querySelector('[aria-expanded]')).toBeNull();expect(screen.queryByRole('list',{name:'En la llamada'})).not.toBeInTheDocument();
+ const bar=screen.getByRole('complementary',{name:'Llamada activa'});expect(bar.querySelectorAll('.av')).toHaveLength(0);expect(bar.querySelector('[aria-expanded]')).toBeNull();expect(screen.queryByRole('list',{name:'En la llamada'})).not.toBeInTheDocument();
 });
 
 it('la barra no se muestra sin llamada ni dentro del propio canal', () => {
@@ -344,7 +344,7 @@ it('con dos pantallas compartidas se puede elegir cuál ver', async () => {
   ] });
   show(transmite);
   expect(screen.getByLabelText('Pantalla de Ana')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Ver la de Beto' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Ver pantalla de Beto' }));
   expect(screen.getByLabelText('Pantalla de Beto')).toBeInTheDocument();
   await settle();
 });

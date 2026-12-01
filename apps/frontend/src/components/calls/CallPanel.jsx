@@ -2,11 +2,11 @@ import {useCallScene} from '../../context/CallOriginContext.jsx';
 import { useCall } from '../../hooks/useCall.js';
 import { useCallParticipants } from '../../hooks/useCallParticipants.js';
 import { useCallTime } from '../../hooks/useCallTime.js';
+import { useEffect, useState } from 'react';
 import { AvatarGroup } from '../ui/Avatar.jsx';
 import Button from '../ui/Button.jsx';
 import Icon, { Spinner } from '../ui/Icon.jsx';
 import Notice from '../ui/Notice.jsx';
-import { useRefraction } from '../ui/Refraction.jsx';
 import CallStage from './CallStage.jsx';
 import './calls.css';
 
@@ -69,11 +69,26 @@ export function ScreenButton({ call, dark = false }) {
   );
 }
 
+export function FullscreenButton() {
+  const [lleno, setLleno] = useState(false);
+  useEffect(() => {
+    const cambio = () => setLleno(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', cambio);
+    return () => document.removeEventListener('fullscreenchange', cambio);
+  }, []);
+  if (typeof document === 'undefined' || !document.fullscreenEnabled) return null;
+  return (
+    <button type="button" className="ib pr call-ctl call-ctl-dk" aria-label={lleno ? 'Salir de pantalla completa' : 'Pantalla completa'} title={lleno ? 'Salir de pantalla completa' : 'Pantalla completa'}
+      onClick={(e) => { const raiz = e.currentTarget.closest('[data-call-root]'); Promise.resolve(document.fullscreenElement ? document.exitFullscreen?.() : raiz?.requestFullscreen?.()).catch(() => {}); }}>
+      <Icon name={lleno ? 'contraer' : 'expandir'} size={18} stroke={2} />
+    </button>
+  );
+}
+
 function CallPill({ call, canal, puedeHablar, puedeCamara, puedePantalla }) {
   const tiempo = useCallTime(call.desde);
-  const [ref, filtro] = useRefraction({ scale: 26, backdrop: 'blur(6px) saturate(1.6)' });
   return (
-    <div ref={ref} className="lg dk call-pill">
+    <div className="lg dk call-pill">
       <span className="call-pill-text">
         <b>{PILL[call.estado]}</b>
         <span>{canal.nombre}{tiempo && ` · ${tiempo}`}</span>
@@ -81,11 +96,11 @@ function CallPill({ call, canal, puedeHablar, puedeCamara, puedePantalla }) {
       {puedeHablar && <MicrophoneButton call={call} dark />}
       {puedeCamara && <CameraButton call={call} dark />}
       {puedePantalla && call.puedeCompartirPantalla && <ScreenButton call={call} dark />}
+      <FullscreenButton />
       <span className="call-pill-sep" />
       <button type="button" className="pr call-leave" disabled={call.estado === 'SALIENDO'} aria-label="Salir de la llamada" onClick={call.salir}>
         <Icon name="cerrarSesion" size={17} stroke={2.2} />Salir
       </button>
-      {filtro}
     </div>
   );
 }
@@ -153,7 +168,7 @@ export default function CallPanel({ canal }) {
           </CallCard>
         ) : (
           <CallCard personas={personas} title="No estás en esta llamada" text={personasConectadas(personas.length)} note={canal.misPermisos.includes('HABLAR') ? 'Entrás con el micrófono activado y la cámara apagada.' : 'Entrás para escuchar y ver.'}>
-            <Button onClick={() => call.entrar(canal)}>Unirme a la llamada</Button>
+            <Button onClick={() => call.entrar(canal)}><Icon name="canalVoz" size={18} stroke={2} />Unirme a la llamada</Button>
           </CallCard>
         )}
       </section>
@@ -161,7 +176,7 @@ export default function CallPanel({ canal }) {
   }
 
   return (
-    <section className="call call-in" aria-label="Llamada de voz">
+    <section className="call call-in" aria-label="Llamada de voz" data-call-root>
       <div className="call-top">
         <b className="call-title">{hablando ? `${hablando.nombre} está hablando` : `${personas.length} en la llamada`}</b>
         <span className="call-state" role="status">{estado !== 'CONECTADO' && <Spinner size={13} />}{ESTADOS[estado]}</span>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import CallTile, { MoreTile, ScreenTile } from './CallTile.jsx';
+import Icon from '../ui/Icon.jsx';
+import CallTile, { MoreTile, ScreenThumb, ScreenTile } from './CallTile.jsx';
 
 const TIRA = 6;
 const GRILLA = 9;
@@ -11,38 +12,43 @@ function columnas(n) {
 }
 
 export default function CallStage({ personas, onStopShare }) {
-  const [grilla, setGrilla] = useState(false);
+  const [foco, setFoco] = useState(null);
   const [todos, setTodos] = useState(false);
-  const [elegida, setElegida] = useState(null);
+  const [grilla, setGrilla] = useState(false);
   const pantallas = personas.filter((p) => p.videoPantalla || (p.local && p.pantalla));
   const ids = pantallas.map((p) => p.idUsuario).join(',');
   const previas = useRef(ids);
 
-  // Si alguien empieza a compartir, la pantalla vuelve al frente aunque estuvieras viendo las cámaras.
   useEffect(() => {
     const antes = new Set(previas.current.split(',').filter(Boolean));
-    const nueva = ids.split(',').filter(Boolean).find((id) => !antes.has(id));
-    if (nueva) { setGrilla(false); setElegida(Number(nueva) || nueva); }
+    const nueva = pantallas.find((p) => !antes.has(String(p.idUsuario)));
+    if (nueva) { setGrilla(false); setFoco({ tipo: 'pantalla', id: nueva.idUsuario }); }
     previas.current = ids;
   }, [ids]);
 
-  const pantalla = pantallas.find((p) => p.idUsuario === elegida) ?? pantallas[0];
+  const buscada = foco && (foco.tipo === 'pantalla' ? pantallas : personas).find((p) => p.idUsuario === foco.id);
+  const actual = buscada ? foco : !grilla && pantallas[0] ? { tipo: 'pantalla', id: pantallas[0].idUsuario } : null;
+  const elegida = buscada ?? (actual ? pantallas[0] : null);
 
-  if (pantalla && !grilla) {
-    const visibles = personas.length > TIRA ? personas.slice(0, TIRA - 1) : personas;
-    const resto = personas.length - visibles.length;
+  if (elegida) {
+    const otrasPantallas = pantallas.filter((p) => actual.tipo !== 'pantalla' || p !== elegida);
+    const gente = personas.filter((p) => actual.tipo !== 'persona' || p !== elegida);
+    const lugar = Math.max(0, TIRA - otrasPantallas.length);
+    const visibles = gente.length > lugar ? gente.slice(0, Math.max(0, lugar - 1)) : gente;
+    const resto = gente.length - visibles.length;
+    const volver = () => { setFoco(null); setGrilla(true); };
     return (
       <div className="cs-stage" role="group" aria-label="Video de la llamada">
-        <ScreenTile
-          persona={pantalla}
-          otras={pantallas.filter((p) => p !== pantalla)}
-          onElegir={(p) => setElegida(p.idUsuario)}
-          onGrid={() => setGrilla(true)}
-          onStop={pantalla.local ? onStopShare : undefined}
-        />
+        <div className="cs-focus">
+          {actual.tipo === 'pantalla'
+            ? <ScreenTile persona={elegida} onStop={elegida.local ? onStopShare : undefined} onClick={volver} />
+            : <CallTile persona={elegida} big onClick={volver} />}
+          <button type="button" className="pr cs-grid-btn" aria-label="Ver cámaras" title="Ver cámaras" onClick={volver}><Icon name="grilla" size={17} stroke={2.1} /></button>
+        </div>
         <div className="cs-strip">
-          {visibles.map((p) => <CallTile key={p.idUsuario} persona={p} />)}
-          {resto > 0 && <MoreTile count={resto} onClick={() => { setGrilla(true); setTodos(true); }} />}
+          {otrasPantallas.map((p) => <ScreenThumb key={`p${p.idUsuario}`} persona={p} onClick={() => setFoco({ tipo: 'pantalla', id: p.idUsuario })} />)}
+          {visibles.map((p) => <CallTile key={p.idUsuario} persona={p} onClick={() => setFoco({ tipo: 'persona', id: p.idUsuario })} />)}
+          {resto > 0 && <MoreTile count={resto} onClick={() => { volver(); setTodos(true); }} />}
         </div>
       </div>
     );
@@ -53,7 +59,7 @@ export default function CallStage({ personas, onStopShare }) {
   return (
     <div className="cs-grid" role="group" aria-label="Video de la llamada" style={{ '--cols': columnas(corta ? GRILLA : personas.length) }}>
       {visibles.map((p) => (
-        <CallTile key={p.idUsuario} persona={p} big onScreen={() => { setElegida(p.idUsuario); setGrilla(false); }} />
+        <CallTile key={p.idUsuario} persona={p} big onClick={() => setFoco({ tipo: 'persona', id: p.idUsuario })} onScreen={() => setFoco({ tipo: 'pantalla', id: p.idUsuario })} />
       ))}
       {corta && <MoreTile count={personas.length - visibles.length} onClick={() => setTodos(true)} />}
     </div>

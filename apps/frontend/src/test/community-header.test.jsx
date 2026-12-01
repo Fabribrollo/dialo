@@ -1,25 +1,37 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router';
-import { CommunityHeader } from '../components/communities/CommunityNav.jsx';
+import { CommunityHeader, CommunityMenu } from '../components/communities/CommunityNav.jsx';
 
-const comunidad = { id: 4, nombre: 'Taller de Redes', tipo: 'PUBLICA', miRol: 'PROPIETARIO', imagenUrl: null };
-const show = (props) => render(<MemoryRouter initialEntries={['/comunidades/4/canales/2']}><CommunityHeader comunidad={comunidad} {...props} /></MemoryRouter>);
+vi.mock('../hooks/useChannels.js', () => ({ useChannels: () => ({ items: [{ id: 2, nombre: 'general', tipo: 'TEXTO', misPermisos: ['VER'] }] }) }));
+vi.mock('../hooks/useCallParticipants.js', () => ({ useCallParticipants: () => ({ items: [] }) }));
 
-it('fuera de un canal muestra las secciones siempre', () => {
-  show();
-  expect(screen.getByRole('tablist', { name: 'Secciones de la comunidad' })).toBeInTheDocument();
+const comunidad = { id: 4, nombre: 'Taller de Redes', tipo: 'PUBLICA', miRol: 'PROPIETARIO', imagenUrl: null, misPermisos: [] };
+
+it('en una sección muestra su título y la tira de canales', () => {
+  render(<MemoryRouter initialEntries={['/comunidades/4/integrantes']}><CommunityHeader comunidad={comunidad} /></MemoryRouter>);
+  expect(screen.getByRole('heading', { name: 'Integrantes' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Texto general' })).toHaveAttribute('href', '/comunidades/4/canales/2');
+  expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
 });
 
-it('dentro de un canal las secciones se abren tocando la comunidad', () => {
-  show({ collapsible: true });
-  expect(screen.queryByRole('tablist', { name: 'Secciones de la comunidad' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: /Editar comunidad/ })).not.toBeInTheDocument();
+it('el nombre de la comunidad abre el menú de secciones y marca la actual', () => {
+  render(<MemoryRouter initialEntries={['/comunidades/4/roles']}><CommunityMenu comunidad={comunidad} /></MemoryRouter>);
   const boton = screen.getByRole('button', { name: /Taller de Redes/ });
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   fireEvent.click(boton);
   expect(boton).toHaveAttribute('aria-expanded', 'true');
-  expect(screen.getByRole('tablist', { name: 'Secciones de la comunidad' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: /Editar comunidad/ })).toBeInTheDocument();
-  fireEvent.click(boton);
-  expect(screen.queryByRole('tablist', { name: 'Secciones de la comunidad' })).not.toBeInTheDocument();
+  expect(screen.getByRole('menuitem', { name: 'Roles' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('menuitem', { name: 'Resumen' })).toHaveAttribute('href', '/comunidades/4');
+  expect(screen.getByRole('menuitem', { name: 'Gestionar canales' })).toBeInTheDocument();
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+});
+
+it('un integrante no ve las secciones de gestión', () => {
+  render(<MemoryRouter initialEntries={['/comunidades/4']}><CommunityMenu comunidad={{ ...comunidad, miRol: 'INTEGRANTE' }} /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: /Taller de Redes/ }));
+  expect(screen.queryByRole('menuitem', { name: 'Gestionar canales' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('menuitem', { name: 'Editar comunidad' })).not.toBeInTheDocument();
+  expect(screen.getByRole('menuitem', { name: 'Integrantes' })).toBeInTheDocument();
 });

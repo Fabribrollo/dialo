@@ -4,3 +4,11 @@
 .boot-text { display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .boot-text b { font-size: 16px; }
 .boot-text span { font-size: 13px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); line-height: 1.45; }
+.boot-anim { width: 96px; overflow: visible; }
+.boot-l { fill: light-dark(#131316, #efedf6); animation: boot-l 2.4s cubic-bezier(.6,0,.3,1) infinite; }
+.boot-r { fill: var(--acc); animation: boot-r 2.4s cubic-bezier(.6,0,.3,1) infinite; }
+.boot-lens { fill: light-dark(#fff, #24222b); transform-origin: 110px 70px; animation: boot-lens 2.4s cubic-bezier(.6,0,.3,1) infinite; }
+@keyframes boot-l { 0%, 100% { transform: translateX(-22px); } 45%, 70% { transform: translateX(0); } }
+@keyframes boot-r { 0%, 100% { transform: translateX(22px); } 45%, 70% { transform: translateX(0); } }
+@keyframes boot-lens { 0%, 30%, 90%, 100% { opacity: 0; transform: scaleY(.2); } 45%, 72% { opacity: 1; transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .boot-l, .boot-r, .boot-lens { animation: none; } }
