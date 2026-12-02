@@ -1,0 +1,12 @@
+{
+  "name": "@dialo/desktop",
+  "private": true,
+  "version": "0.1.0",
+  "main": "main.js",
+  "scripts": {
+    "dev": "electron ."
+  },
+  "devDependencies": {
+    "electron": "44.11.5"
+  }
+}

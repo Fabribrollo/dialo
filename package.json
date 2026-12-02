@@ -13,7 +13,8 @@
     "build": "npm run build -w apps/frontend",
     "db:migrate": "npm run db:migrate -w apps/backend",
     "db:studio": "npm run db:studio -w apps/backend",
-    "db:seed": "npm run db:seed -w apps/backend"
+    "db:seed": "npm run db:seed -w apps/backend",
+    "dev:desktop": "npm run dev -w apps/desktop"
   },
   "devDependencies": {
     "concurrently": "^10.0.5",
@@ -25,6 +26,7 @@
   "allowScripts": {
     "@prisma/client@6.19.3": true,
     "@prisma/engines@6.19.3": true,
-    "prisma@6.19.3": true
+    "prisma@6.19.3": true,
+    "electron@44.11.5": true
   }
 }

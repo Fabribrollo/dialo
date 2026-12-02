@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+  <title>Prueba de captura</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; background: #111; color: #eee; }
+    #ventanas { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+    .ventana { background: #222; border: 0; color: inherit; padding: 8px; cursor: pointer; text-align: left; border-radius: 8px; }
+    .ventana img { width: 100%; display: block; margin-bottom: 6px; }
+    video { width: 100%; max-width: 1280px; background: #000; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <button id="actualizar">Actualizar ventanas</button>
+  <button id="cortar" hidden>Cortar captura</button>
+  <span id="estado"></span>
+  <div id="ventanas"></div>
+  <video id="video" autoplay muted hidden></video>
+  <script src="renderer.js"></script>
+</body>
+</html>
