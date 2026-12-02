@@ -2,7 +2,7 @@ import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import { SkeletonRows } from '../ui/Skeleton.jsx';
 import Notice from '../ui/Notice.jsx';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../../services/api.js';
 export default function BlockedMessages({ id }) {
   const [state, setState] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false);
@@ -13,8 +13,9 @@ export default function BlockedMessages({ id }) {
       setState((s) => ({ ...result, items: cursor ? [...s.items, ...result.items] : result.items }));
     } catch (e) { setState(null); setError(e.message); } finally { setBusy(false); }
   }
+  useEffect(() => { load(); }, [id]);
   return <section className="set-card blocked-log" aria-label="Mensajes bloqueados">
-    <div className="set-head-row"><header className="set-head"><h2>Registro de mensajes bloqueados</h2></header><Button size="sm" variant="secundario" disabled={busy} onClick={() => load()}><Icon name={state ? 'reintentar' : 'reloj'} size={15} />{state ? 'Actualizar' : 'Ver registro'}</Button></div>
+    <div className="set-head-row"><header className="set-head"><h2>Registro de mensajes bloqueados</h2></header>{(state || error) && <Button size="sm" variant="secundario" disabled={busy} onClick={() => load()}><Icon name="reintentar" size={15} />Actualizar</Button>}</div>
     {error && <Notice title={error}/>}
     {busy && <SkeletonRows rows={3} avatar={0} label="Cargando mensajes bloqueados…" />}
     {state && !state.items.length && <p className="set-empty">No hay mensajes bloqueados registrados.</p>}

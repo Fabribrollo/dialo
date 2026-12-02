@@ -9,8 +9,8 @@ import EmptyState from '../ui/EmptyState.jsx';
 import { ConfirmDialog } from '../ui/Dialog.jsx';
 import { BotonAccion } from './BotonAccion.jsx';
 import { UsuarioInfo } from './UsuarioInfo.jsx';
+import { presenciaDe, textoPresencia } from '../../utils/presence.js';
 
-const presencia = { EN_LINEA: 'En línea', AUSENTE: 'Ausente', NO_MOLESTAR: 'No molestar', INVISIBLE: 'Ausente' };
 
 export function AmigosLista({ friends }) {
   const navigate = useNavigate();
@@ -46,7 +46,7 @@ export function AmigosLista({ friends }) {
       <Card as="ul">
         {visibles.map(({ usuario }) => (
           <ListRow as="li" key={usuario.id}>
-            <UsuarioInfo usuario={usuario} presencia>{usuario.disponibilidad === 'EN_LINEA' && usuario.enLinea === false ? 'Desconectado' : presencia[usuario.disponibilidad]}</UsuarioInfo>
+            <UsuarioInfo usuario={usuario} presencia>{textoPresencia[presenciaDe(usuario)]}</UsuarioInfo>
             <BotonAccion accion={async () => {
               const { conversacion } = await openConversation(usuario.id);
               remember(conversacion);

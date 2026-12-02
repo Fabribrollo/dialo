@@ -8,6 +8,7 @@ import CommunityFormPage from '../pages/CommunityFormPage.jsx';
 import * as service from '../services/communitiesService.js';
 import { useSocket } from '../hooks/useSocket.js';
 import CommunityLayout from '../components/communities/CommunityLayout.jsx';
+import CommunityEditPage from '../pages/CommunityEditPage.jsx';
 
 vi.mock('../components/communities/CommunityDashboard.jsx', async () => { const { Link } = await import('react-router'); return { default: ({ comunidad, onLeave }) => <>{onLeave && <button type="button" onClick={onLeave}>Abandonar comunidad</button>}<Link to={`/comunidades/${comunidad.id}/canales`}>Ver canales</Link><Link to={`/comunidades/${comunidad.id}/integrantes`}>Ver integrantes</Link></> }; });
 vi.mock('../hooks/useSocket.js', () => ({ useSocket: vi.fn() }));
@@ -24,8 +25,7 @@ function show(path = '/comunidades') {
     <Route path="/comunidades" element={<CommunitiesLayout />}>
       <Route index element={<CommunitiesPage />} />
       <Route path="nueva" element={<CommunityFormPage />} />
-      <Route path=":id" element={<CommunityLayout />}><Route index element={<CommunityPage />} /></Route>
-      <Route path=":id/editar" element={<CommunityFormPage />} />
+      <Route path=":id" element={<CommunityLayout />}><Route index element={<CommunityPage />} /><Route path="editar" element={<CommunityEditPage />} /></Route>
     </Route>
   </Routes></MemoryRouter>);
 }

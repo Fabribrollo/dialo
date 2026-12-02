@@ -36,7 +36,10 @@ export default function SharedFiles({tipo,id,canWrite=true,onSent}){
  },[open]);
  function pick(type){kind.current=type;input.current.accept=type==='media'?MEDIA.join(','):type==='audio'?'audio/webm,audio/ogg,audio/mp4':'application/pdf';setOpen(false);input.current.click();}
  function choose(e){
-  const incoming=[...e.target.files];e.target.value='';if(!incoming.length)return;
+  const incoming=[...e.target.files];e.target.value='';addFiles(incoming);
+ }
+ function addFiles(incoming){
+  if(!incoming.length)return;
   if(incoming.length+draft.current.length>MAX_FILES){avisar({tipo:'error',texto:'Podés enviar hasta 6 archivos juntos.'});return;}
   for(const file of incoming){
    if(!(kind.current==='media'?MEDIA.includes(file.type):kind.current==='audio'?['audio/webm','audio/ogg','audio/mp4'].includes(file.type):file.type==='application/pdf'||/\.pdf$/i.test(file.name))){avisar({tipo:'error',texto:kind.current==='media'?'Elegí imágenes JPG, PNG, WebP o videos MP4/WebM.':kind.current==='audio'?'Elegí audio WebM, Ogg o M4A.':'Elegí documentos PDF.'});return;}
@@ -57,6 +60,13 @@ export default function SharedFiles({tipo,id,canWrite=true,onSent}){
   finally{pending.current=false;if(alive.current)setBusy(false);}
  }
  sendRef.current=send;
+ const addRef=useRef(null);addRef.current=addFiles;
+ useEffect(()=>{
+  if(!canWrite)return;
+  const paste=e=>{const pasted=[...(e.clipboardData?.files??[])].filter(f=>MEDIA.includes(f.type));if(!pasted.length)return;e.preventDefault();kind.current='media';addRef.current(pasted);};
+  document.addEventListener('paste',paste);
+  return()=>document.removeEventListener('paste',paste);
+ },[canWrite]);
  if(!canWrite)return null;const selected=files[active];
  return <>
  <button ref={trigger} type="button" className="media-upload pr" aria-label="Adjuntar recurso" aria-haspopup="menu" aria-expanded={open} disabled={busy} onClick={()=>setOpen(v=>!v)}><Icon name="mas" size={20}/></button>

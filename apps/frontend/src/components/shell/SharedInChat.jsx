@@ -13,7 +13,7 @@ const cuando = (fecha) => {
   return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }).replace('.', '');
 };
 
-export default function SharedInChat({ idConversacion, miId, otro }) {
+export default function SharedInChat({ idConversacion, miId, otro, siempre = false }) {
   const socket = useSocket();
   const [items, setItems] = useState(null);
   useEffect(() => {
@@ -25,7 +25,12 @@ export default function SharedInChat({ idConversacion, miId, otro }) {
     socket?.on('message:deleted', cambio);
     return () => { vivo = false; socket?.off('message:new', cambio); socket?.off('message:deleted', cambio); };
   }, [idConversacion, socket]);
-  if (!items?.length) return null;
+  if (!items?.length) return siempre && items ? (
+    <section className="public-profile-section sic" aria-labelledby="sic-titulo">
+      <h3 id="sic-titulo" className="sic-title">Compartido</h3>
+      <p className="sic-empty">Todavía no compartieron archivos</p>
+    </section>
+  ) : null;
   const medios = items.filter((m) => /^(image|video)\//.test(m.adjunto.tipo)).slice(0, 6);
   const archivos = items.filter((m) => !/^(image|video)\//.test(m.adjunto.tipo)).slice(0, 5);
   const autor = (m) => (m.idAutor === miId ? 'Vos' : otro?.nombreVisible?.split(' ')[0] ?? '');

@@ -138,3 +138,6 @@
 .ct-thumb:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
 .call[data-call-root]:fullscreen { background: var(--chat-bg); padding: 24px 24px 104px; }
 .csurf[data-call-root]:fullscreen { margin: 0; height: 100%; border-radius: 0; }
+.cs-grid-btn { padding: 0; line-height: 0; }
+.cs-grid-btn svg { display: block; }
+.cs-focus > .ct video { object-fit: contain; background: #1A1B20; }

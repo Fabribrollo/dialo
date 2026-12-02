@@ -21,6 +21,7 @@ import CommunitiesPage from "./pages/CommunitiesPage.jsx";
 import CommunityPage from "./pages/CommunityPage.jsx";
 import CommunityLayout from "./components/communities/CommunityLayout.jsx";
 const CommunityFormPage = lazy(() => import("./pages/CommunityFormPage.jsx"));
+const CommunityEditPage = lazy(() => import("./pages/CommunityEditPage.jsx"));
 const CommunityRolesPage = lazy(() => import("./pages/CommunityRolesPage.jsx"));
 const CommunityMembersPage = lazy(() => import("./pages/CommunityMembersPage.jsx"));
 const CommunityInvitationsPage = lazy(() => import("./pages/CommunityInvitationsPage.jsx"));
@@ -67,13 +68,13 @@ export default function App() {
             <Route path="/comunidades" element={<CommunitiesLayout />}>
               <Route index element={<CommunitiesPage />} />
               <Route path="nueva" element={<CommunityFormPage />} />
-              <Route path=":id/editar" element={<CommunityFormPage />} />
               <Route path=":id" element={<CommunityLayout />}>
                 <Route index element={<CommunityPage />} />
                 <Route path="roles" element={<CommunityRolesPage />} />
                 <Route path="integrantes" element={<CommunityMembersPage />} />
                 <Route path="invitaciones" element={<CommunityInvitationsPage />} />
                 <Route path="moderacion" element={<CommunityModerationPage />} />
+                <Route path="editar" element={<CommunityEditPage />} />
                 <Route path="canales" element={<CommunityChannelsPage />} />
                 <Route path="canales/:canalId" element={<CommunityChannelsPage />} />
               </Route>

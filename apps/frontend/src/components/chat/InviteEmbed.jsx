@@ -7,6 +7,7 @@ import Icon from '../ui/Icon.jsx';
 import { initials } from '../ui/Avatar.jsx';
 import './inviteEmbed.css';
 
+const URL_LINK = /((?:https?:\/\/|www\.)[^\s<]+)/gi;
 export const INVITE_LINK = /(?:https?:\/\/)?[^\s]*\/invitacion\/([A-Za-z0-9_-]+)/g;
 
 export function linkify(texto) {
@@ -18,10 +19,16 @@ export function linkify(texto) {
     ultimo = m.index + m[0].length;
   }
   partes.push(texto.slice(ultimo));
+  const menciones = (part, key) => part.split(/(@[a-z0-9_.]{3,32})/g).map((text, i) =>
+    /^@[a-z0-9_.]{3,32}$/.test(text) ? <mark className="chat-mention" key={`mention-${key}-${i}`}>{text}</mark> : text);
   return partes.flatMap((part, index) => {
     if (typeof part !== 'string') return [part];
-    return part.split(/(@[a-z0-9_.]{3,32})/g).map((text, i) =>
-      /^@[a-z0-9_.]{3,32}$/.test(text) ? <mark className="chat-mention" key={`mention-${index}-${i}`}>{text}</mark> : text);
+    return part.split(URL_LINK).flatMap((text, i) => {
+      if (i % 2 === 0) return menciones(text, `${index}-${i}`);
+      const [, url, cola] = /^(.*?)([.,;:!?)\]]*)$/.exec(text);
+      const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+      return [<a key={`link-${index}-${i}`} className="msg-link" href={href} target="_blank" rel="noopener noreferrer">{url}</a>, cola];
+    });
   });
 }
 

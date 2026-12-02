@@ -147,7 +147,6 @@ export default function Sidebar() {
         <EmptyState icon="mensajes" title="No encontramos esa conversación">Probá con otro nombre.</EmptyState>
       )}
 
-      {archivados&&<button type="button" className="side-archive-head pr" onClick={()=>setArchivados(false)}><span className="side-archive-back" aria-hidden="true"><Icon name="atras" size={17} stroke={2.2}/></span><span className="dsp">Archivados</span></button>}
       <nav className="side-list" aria-label="Lista de conversaciones">
 
         {filas.map((f) => f.fija ? (
@@ -165,7 +164,7 @@ export default function Sidebar() {
         ))}
         {vacio&&<EmptyState icon={filtro==='comunidades'?'comunidades':'mensajes'} title={vacio}/>}
       </nav>
-      {hasArchived&&!archivados&&<button type="button" className="side-archive-toggle pr" onClick={()=>setArchivados(true)}><Icon name="mensajes" size={17}/><span>Chats archivados</span><span className="side-archive-count">{conversations.items.filter(c=>{const st=states.get('conversacion',c.id);return st.archivado&&!st.oculto;}).length+communities.items.filter(c=>states.get('comunidad',c.id).archivado).length}</span></button>}
+      {hasArchived&&(archivados?<button type="button" className="side-archive-toggle is-back pr" aria-pressed="true" onClick={()=>setArchivados(false)}><Icon name="atras" size={17} stroke={2.2}/><span>Volver a los chats</span></button>:<button type="button" className="side-archive-toggle pr" onClick={()=>setArchivados(true)}><Icon name="mensajes" size={17}/><span>Chats archivados</span><span className="side-archive-count">{conversations.items.filter(c=>{const st=states.get('conversacion',c.id);return st.archivado&&!st.oculto;}).length+communities.items.filter(c=>states.get('comunidad',c.id).archivado).length}</span></button>)}
       </div>
 
       {deleting&&<CommunityActionDialog title={deleting.community?'¿Salir de esta comunidad?':'¿Eliminar esta conversación de tu lista?'} description={deleting.community?'Perderás la membresía y tus permisos en esta comunidad.':'La amistad y los mensajes se conservan. Podés volver a abrirla desde Amigos.'} confirmLabel={deleting.community?'Salir':'Eliminar'} returnFocusRef={menuTrigger} onClose={()=>setDeleting(null)} onConfirm={async()=>{if(deleting.community){await leaveCommunity(deleting.id);communities.forget?.(deleting.id);}else await states.change('conversacion',deleting.id,{oculto:true});states.reload();conversations.reload();if(pathname.startsWith(deleting.to))navigate('/');avisar({texto:deleting.community?'Saliste de la comunidad.':'Conversación retirada de tu lista.'});}}/>}

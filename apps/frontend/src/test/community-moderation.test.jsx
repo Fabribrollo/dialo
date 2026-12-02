@@ -38,7 +38,7 @@ it('agrega una regla, activa la moderación y guarda la lista completa', async (
   await screen.findByText('spam');
   fireEvent.click(screen.getByLabelText('Moderar mensajes con IA'));
   fireEvent.change(screen.getByLabelText('Nueva regla'), { target: { value: '  política  ' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Agregar' }));
+  fireEvent.keyDown(screen.getByLabelText('Nueva regla'), { key: 'Enter' });
   fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
   await waitFor(() => expect(replaceCommunityModeration).toHaveBeenCalledWith(7, { activa: true, reglas: ['spam', 'política'] }));
   expect(await screen.findByText('Moderación guardada')).toBeInTheDocument();
@@ -48,7 +48,7 @@ it('no permite reglas repetidas y permite quitarlas', async () => {
   renderPage();
   await screen.findByText('spam');
   fireEvent.change(screen.getByLabelText('Nueva regla'), { target: { value: 'SPAM' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Agregar' }));
+  fireEvent.keyDown(screen.getByLabelText('Nueva regla'), { key: 'Enter' });
   expect(screen.getByRole('alert')).toHaveTextContent('Esa regla ya está en la lista.');
   fireEvent.click(screen.getByRole('button', { name: 'Quitar spam' }));
   expect(screen.queryByRole('button', { name: 'Quitar spam' })).not.toBeInTheDocument();

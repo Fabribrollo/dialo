@@ -18,11 +18,6 @@ const CARACTERES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnñopqrstuvwxyz012345
 const FIN_INICIO = 0.105;
 const EMPEZA = WORDS[WORDS.length - 1];
 const HERO = ['Donde se junta', 'tu gente'];
-const VOCES = [
-  { nombre: 'Cande', inicial: 'C', color: '#A0522D' },
-  { nombre: 'Tomi', inicial: 'T', color: '#131316' },
-  { nombre: 'Lu', inicial: 'L', color: '#3D5FC4' },
-];
 
 function reducido() {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -61,13 +56,6 @@ export default function LandingPage() {
   const [finalVisible, setFinalVisible] = useState(false);
   const [palabraFinal, setPalabraFinal] = useState(EMPEZA);
   const [explosion, setExplosion] = useState(null);
-  const [habla, setHabla] = useState(2);
-  // Quién habla en la llamada de ejemplo va rotando, como en un canal de voz real.
-  useEffect(() => {
-    if (reducido()) return undefined;
-    const id = setInterval(() => setHabla((h) => (h + 1) % VOCES.length), 3400);
-    return () => clearInterval(id);
-  }, []);
 
   useEffect(() => {
     escena.current.noGL = () => setSinGL(true);
@@ -172,8 +160,6 @@ export default function LandingPage() {
   // El registro arranca con los íconos ya ubicados y el fondo igual al del final de la animación.
   const irAlRegistro = useCallback(() => navigate('/register', { state: { desdeInicio: true } }), [navigate]);
 
-  const personas = VOCES.map((v, i) => ({ ...v, estado: i === habla ? 'Hablando' : 'Escuchando', activo: i === habla }));
-
   return (
     <main className={`landing${explosion ? ' bloqueada' : ''}`} ref={raiz} style={{ '--acc': ACENTO }}>
       <div className="landing-scroll" tabIndex={0} role="region" aria-label="Recorrido de Dialo" aria-describedby="landing-scroll-ayuda" onScroll={alScrollear} onPointerMove={alMoverPuntero}>
@@ -242,18 +228,9 @@ export default function LandingPage() {
                     <button type="button" className="landing-boton claro pr" onClick={verRecorrido}>Ver cómo es</button>
                   </div>
                 </div>
-
-                <div className="landing-personas">
-                  {personas.map((p) => (
-                    <span key={p.nombre} className={`landing-persona${p.activo ? ' activa' : ''}`}>
-                      <span className="landing-avatar" style={{ background: p.color }}>{p.inicial}</span>
-                      <span className="landing-persona-datos"><b>{p.nombre}</b><span>{p.estado}</span></span>
-                    </span>
-                  ))}
-                </div>
               </div>
 
-              <span className="landing-bajar" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+              <span className="landing-bajar" aria-hidden="true"><i /></span>
             </section>
           </div>
         </div>

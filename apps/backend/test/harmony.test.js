@@ -213,7 +213,7 @@ test('envío múltiple guarda texto y recursos juntos; un archivo inválido o fa
  await prisma.comunidad.update({where:{id:c.id},data:{moderacionActiva:true}});const rule=await prisma.reglaModeracion.create({data:{idComunidad:c.id,descripcion:'violencia'}});
  const {env}=await import('../src/config/env.js');const originalFetch=globalThis.fetch,previousKey=env.openaiApiKey;env.openaiApiKey='fake-local-test';
  globalThis.fetch=async(url,options)=>url==='https://api.openai.com/v1/decisions'?{ok:true,json:async()=>({answers:[{name:'regla_'+rule.id,probability:0.99}]})}:originalFetch(url,options);
- try{const blocked=await batch([png],ana,'violencia');assert.equal(blocked.status,422);assert.equal(await prisma.mensaje.count({where:{idCanal:ch.id}}),total);}
+ try{const blocked=await batch([png],ana,'esto es violencia explícita');assert.equal(blocked.status,422);assert.equal(await prisma.mensaje.count({where:{idCanal:ch.id}}),total);}
  finally{globalThis.fetch=originalFetch;env.openaiApiKey=previousKey;}
 });
 

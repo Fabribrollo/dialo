@@ -64,3 +64,7 @@
 .mod-stack .mod-tabs { align-self: flex-start; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .mod-stack .mod-tabs .seg { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .mod-count { min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; background: var(--acc); color: #fff; font-size: 11px; font-weight: 600; display: inline-grid; place-items: center; }
+.md-tags { height: auto; min-height: 54px; flex-wrap: wrap; gap: 8px; padding: 8px 10px; cursor: text; }
+.md-tags .md-rule { height: 34px; }
+.md-tags input { flex: 1 1 140px; height: 34px; padding: 0 4px; }
+.md-tags .md-count { margin-left: auto; padding-right: 4px; }

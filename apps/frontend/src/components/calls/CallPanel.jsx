@@ -136,7 +136,6 @@ export default function CallPanel({ canal }) {
   const puedeCamara=allowed('CAMARA'),puedePantalla=allowed('PANTALLA');
   const otraLlamada = call.canal && !enEste && call.estado !== 'ERROR' ? call.canal : null;
   const personas = unirParticipantes(participantes.items, enEste && estado === 'CONECTADO' ? call.participantes : []);
-  const hablando = personas.find((p) => p.hablando);
   const dispositivo = enEste && DISPOSITIVOS[call.error?.code];
 
   if (estado === 'ERROR') {
@@ -177,10 +176,9 @@ export default function CallPanel({ canal }) {
 
   return (
     <section className="call call-in" aria-label="Llamada de voz" data-call-root>
-      <div className="call-top">
-        <b className="call-title">{hablando ? `${hablando.nombre} está hablando` : `${personas.length} en la llamada`}</b>
-        <span className="call-state" role="status">{estado !== 'CONECTADO' && <Spinner size={13} />}{ESTADOS[estado]}</span>
-      </div>
+      {estado !== 'CONECTADO' && <div className="call-top">
+        <span className="call-state" role="status"><Spinner size={13} />{ESTADOS[estado]}</span>
+      </div>}
 
       <div className="call-notices">
         {!canal.misPermisos.includes('HABLAR') && <Notice tone="conflicto" title="Podés escuchar y ver, pero no hablar">En este canal no tenés permiso para usar el micrófono.</Notice>}

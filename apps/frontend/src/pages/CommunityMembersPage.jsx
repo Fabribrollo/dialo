@@ -21,6 +21,7 @@ import MemberRolesDialog, { canManageMember } from '../components/communities/Me
 import CommunityBans, { BanMemberDialog, canBanMember, canManageBans } from '../components/communities/CommunityBans.jsx';
 import { EVENTS } from '../constants/events.js';
 import { COMMUNITY_ROLES } from './CommunitiesPage.jsx';
+import { presenciaDe } from '../utils/presence.js';
 
 export default function CommunityMembersPage() {
   const { id: param } = useParams();
@@ -64,7 +65,7 @@ export default function CommunityMembersPage() {
           </span>
         </div>
         {visibles.length > 0 && <Card as="ul" className="member-list">{visibles.map((member) => <ListRow as="li" key={member.usuario.id}>
-          <Avatar idUsuario={member.usuario.id} nombre={member.usuario.nombreVisible} foto={member.usuario.fotoUrl} color={member.usuario.colorAvatar} presence={member.usuario.disponibilidad === 'INVISIBLE' ? 'AUSENTE' : member.usuario.disponibilidad} dark={member.usuario.id === usuario.id} />
+          <Avatar idUsuario={member.usuario.id} nombre={member.usuario.nombreVisible} foto={member.usuario.fotoUrl} color={member.usuario.colorAvatar} presence={presenciaDe(member.usuario)} dark={member.usuario.id === usuario.id} />
           <span className="cm-who"><span className="li-title">{member.usuario.nombreVisible}{member.usuario.id === usuario.id ? ' (vos)' : ''}</span><span className="li-sub">@{member.usuario.nombreUsuario}</span></span>
           <span className="cm-roles">
             <span className="bdg bdg-base">{['PROPIETARIO', 'ADMIN'].includes(member.rol) && <Icon name="corona" size={12} stroke={2} />}{COMMUNITY_ROLES[member.rol]}</span>

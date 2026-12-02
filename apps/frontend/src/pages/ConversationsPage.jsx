@@ -37,8 +37,8 @@ import ChatMessage from '../components/chat/ChatMessage.jsx';
 import Composer from '../components/chat/Composer.jsx';
 import ChatSearch, { filterMessages } from '../components/chat/ChatSearch.jsx';
 import '../styles/dm.css';
+import { presenciaDe, textoPresencia } from '../utils/presence.js';
 
-const presencia = { EN_LINEA: 'En línea', AUSENTE: 'Ausente', NO_MOLESTAR: 'No molestar', INVISIBLE: 'Ausente' };
 
 function sendError(e) {
   if (e.code === 'ACK_TIMEOUT') return { tone: 'error', title: 'No pudimos confirmar la operación', text: 'Revisá el historial antes de reintentar.' };
@@ -182,10 +182,10 @@ function Chat({ id, draft, setDraft }) {
     <MessageInteractionContext.Provider value={interactions}><section className="dm" aria-label={`Chat con ${nombre}`}>
       <header className="dm-head">
         <Link to="/" className="lg pr dm-back" aria-label="Volver"><span><Icon name="chevron" size={18} stroke={2} /></span></Link>
-        <Avatar nombre={nombre} foto={otro.fotoUrl} color={otro.colorAvatar} size={56} presence={otro.disponibilidad === 'EN_LINEA' && otro.enLinea === false ? 'DESCONECTADO' : otro.disponibilidad} className="dm-av" />
+        <Avatar nombre={nombre} foto={otro.fotoUrl} color={otro.colorAvatar} size={56} presence={presenciaDe(otro)} className="dm-av" />
         <span className="dm-who">
           <h1 className="dsp"><button className="profile-name" type="button" onClick={()=>openProfile(otro.id)}>{nombre}</button></h1>
-          <span>{otro.disponibilidad === 'EN_LINEA' && otro.enLinea === false ? 'Desconectado' : presencia[otro.disponibilidad] ?? ''}</span>
+          <span>{textoPresencia[presenciaDe(otro)] ?? ''}</span>
         </span>
         <span className="dm-head-tools">
           {privateCall && chat.puedeEscribir && <>

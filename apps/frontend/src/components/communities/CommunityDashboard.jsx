@@ -18,6 +18,7 @@ import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import Notice from '../ui/Notice.jsx';
 import './communityDashboard.css';
+import { presenciaDe } from '../../utils/presence.js';
 
 const PREVIEW = 6;
 
@@ -89,7 +90,7 @@ export default function CommunityDashboard({ comunidad, onLeave }) {
         {!members.loading && !members.error && members.items.length > 0 && (
           <div className="cd-mem-row">
             <span className="cd-stack">
-              {(online.length ? online : members.items).slice(0, 4).map(({ usuario }) => <Avatar key={usuario.id} nombre={usuario.nombreVisible} foto={usuario.fotoUrl} color={usuario.colorAvatar} size={38} presence={usuario.disponibilidad === 'INVISIBLE' ? 'AUSENTE' : usuario.disponibilidad} />)}
+              {(online.length ? online : members.items).slice(0, 4).map(({ usuario }) => <Avatar key={usuario.id} nombre={usuario.nombreVisible} foto={usuario.fotoUrl} color={usuario.colorAvatar} size={38} presence={presenciaDe(usuario)} />)}
               {resto > 0 && <span className="av av-dk" style={{ '--av': '38px' }}>+{resto}</span>}
             </span>
             <span className="cd-mem-count"><span className="dsp">{members.items.length}</span><span>integrantes, {online.length} en línea</span></span>
@@ -105,7 +106,7 @@ export default function CommunityDashboard({ comunidad, onLeave }) {
       </BentoCard>
 
       {admin && <BentoCard span={canModerate || canInvite ? 1 : 3} className="cd-card cd-act">
-        <CardHead title="Actividad reciente" to={canModerate ? `${base}/moderacion` : undefined} label="Ver todo" />
+        <CardHead title="Actividad reciente" to={canModerate ? `${base}/moderacion?seccion=registro` : undefined} label="Ver todo" />
         {activity.loading && <SkeletonRows rows={2} avatar={28} label="Cargando actividad…" />}
         {activity.error && <span className="cd-state">No se pudo cargar la actividad.</span>}
         {!activity.loading && !activity.error && !activity.items.length && <span className="cd-state">Todavía no hay actividad.</span>}

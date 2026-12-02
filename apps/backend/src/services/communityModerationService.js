@@ -5,8 +5,7 @@ import { prisma } from '../prisma/client.js';
 import { requireRole } from './communitiesService.js';
 import { askDecisions } from '../utils/decisions.js';
 import { AppError } from '../utils/AppError.js';
-
-const UMBRAL = 0.8;
+import { isTrivialMessage, ruleQuestions, brokenRules } from '../utils/messageModeration.js';
 
 const moderacionSelect = {
   moderacionActiva: true,
@@ -45,15 +44,12 @@ export async function moderateChannelMessage(idCanal, contenido, idAutor) {
   const comunidad = canal?.comunidad;
   if (!comunidad?.moderacionActiva || comunidad.reglasModeracion.length === 0) return;
 
-  const questions = comunidad.reglasModeracion.map((regla) => ({
-    type: 'predicate',
-    name: `regla_${regla.id}`,
-    instructions: `¿El mensaje contiene ${regla.descripcion}?`,
-  }));
-  const resultado = await askDecisions(contenido, questions);
+  if (isTrivialMessage(contenido)) return;
+
+  const resultado = await askDecisions(contenido, ruleQuestions(comunidad.reglasModeracion));
   if (!resultado) return;
 
-  const bloqueada = comunidad.reglasModeracion.find((regla) => resultado[`regla_${regla.id}`] >= UMBRAL);
+  const [bloqueada] = brokenRules(comunidad.reglasModeracion, resultado);
   if (bloqueada && idAutor) await prisma.bloqueoMensaje.create({
     data: { idComunidad: canal.idComunidad, idCanal, idAutor, contenido, motivo: bloqueada.descripcion },
   });

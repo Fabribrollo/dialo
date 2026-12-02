@@ -138,8 +138,9 @@ void main() {
   float b = dot(oc, rd), cc = dot(oc, oc) - 0.92 * 0.92 * uS * uS, h = b * b - cc;
   vec3 col;
   float near = step(length(qp - CEN), 2.8);
+  vec3 bg = backdrop(qp, near);
   if (h < 0.0) {
-    col = backdrop(qp, near);
+    col = bg;
   } else {
     float t = -b - sqrt(h), tmax = -b + sqrt(h), hit = 0.0;
     for (int i = 0; i < 90; i++) {
@@ -149,7 +150,7 @@ void main() {
       if (t > tmax) break;
     }
     if (hit < 0.5) {
-      col = backdrop(qp, near);
+      col = bg;
     } else {
       vec3 p = ro + rd * t, n = nor(p);
       float fre = 0.04 + 0.96 * pow(1.0 - max(dot(-rd, n), 0.0), 5.0);
