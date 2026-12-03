@@ -60,7 +60,7 @@ export function crearAdaptadorMedia({ url, apiUrl, apiKey, apiSecret, roomServic
     async crearTokenPrivado({ sala, idUsuario, nombre, ingreso, video }) {
       exigir();
       const token = new AccessToken(apiKey, apiSecret, { identity: identidadDeUsuario(idUsuario), name: nombre, ttl: TOKEN_TTL_SEGUNDOS, metadata: JSON.stringify({ ingreso }) });
-      token.addGrant({ room: sala, roomJoin: true, ...permisosDe(['microfono','camara','pantalla']) });
+      token.addGrant({ room: sala, roomJoin: true, ...permisosDe(['microfono','camara','pantalla']), canPublishData: true });
       return { token: await token.toJwt(), url, sala };
     },
     async listarPrivadas() {

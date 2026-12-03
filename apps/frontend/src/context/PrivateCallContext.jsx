@@ -6,6 +6,8 @@ import { useSocket } from '../hooks/useSocket.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { useCall } from '../hooks/useCall.js';
 import { api } from '../services/api.js';
+import { useRemotePlayGuest } from '../hooks/useRemotePlayGuest.js';
+import { useRemotePlayHost } from '../hooks/useRemotePlayHost.js';
 
 export const PrivateCallContext=createContext(null);
 const states={LLAMANDO:'Llamando…',ACEPTADA:'Llamada en curso',RECHAZADA:'Llamada rechazada',CANCELADA:'Llamada cancelada',PERDIDA:'Sin respuesta',FINALIZADA:'Llamada finalizada'};
@@ -13,14 +15,14 @@ export function PrivateCallProvider({children}) {
   const chatStates=useChatStates();
   const socket=useSocket(),{usuario}=useAuth(),channelCall=useCall();
   const [desde,setDesde]=useState(null),[audioBlocked,setAudioBlocked]=useState(false);
-  const [call,setCall]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[connected,setConnected]=useState(false),[people,setPeople]=useState([]),[mic,setMic]=useState(true),[silencedCall,setSilencedCall]=useState(null),[camera,setCamera]=useState(false),[screen,setScreen]=useState(false);
+  const [call,setCall]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[connected,setConnected]=useState(false),[people,setPeople]=useState([]),[mic,setMic]=useState(true),[silencedCall,setSilencedCall]=useState(null),[camera,setCamera]=useState(false),[screen,setScreen]=useState(false),[sala,setSala]=useState(null);
   const room=useRef(null),audios=useRef(null),intent=useRef(null),callRef=useRef(null),generation=useRef(0),pending=useRef(false),syncPeople=useRef(()=>{}),audioOnly=useRef(false),alive=useRef(true),updates=useRef(0);
   callRef.current=call;
   function release() {
     generation.current++;
     room.current?.removeAllListeners();
     room.current?.disconnect();
-    room.current=null;
+    room.current=null;setSala(null);
     audios.current?.replaceChildren();
     syncPeople.current=()=>{};setScreen(false);setConnected(false);setPeople([]);setDesde(null);setAudioBlocked(false);
   }
@@ -82,7 +84,7 @@ export function PrivateCallProvider({children}) {
         });
         await r.connect(credentials.url,credentials.token);
         if(seq!==generation.current){r.disconnect();return;}
-        setConnected(true);setDesde(Date.now());
+        setConnected(true);setDesde(Date.now());setSala(r);
         for (const [kind, key] of [['audioinput','audioInput'], ['audiooutput','audioOutput'], ['videoinput','videoInput']]) {
           const selected = usuario.preferencias?.[key];
           if (selected) await r.switchActiveDevice(kind, selected).catch(() => setError('Un dispositivo guardado no está disponible. Revisá tus preferencias.'));
@@ -148,11 +150,13 @@ export function PrivateCallProvider({children}) {
     return ()=>{clearInterval(id);ctx.close?.().catch(()=>{});};
   },[alertable]);
   const canShare=typeof navigator!=='undefined'&&Boolean(navigator.mediaDevices?.getDisplayMedia);
-  async function toggleScreen(){
-    try{const r=room.current;if(!r||!connected)return;await r.localParticipant.setScreenShareEnabled(!r.localParticipant.isScreenShareEnabled);syncPeople.current();}
+  async function toggleScreen(opciones){
+    try{const r=room.current;if(!r||!connected)return;await r.localParticipant.setScreenShareEnabled(!r.localParticipant.isScreenShareEnabled,{audio:opciones?.audio===true});syncPeople.current();}
     catch(e){if(e?.name!=='NotAllowedError')setError('No se pudo compartir la pantalla.');}
   }
   const other=call&&(incoming?call.emisor:call.receptor);
+  const identidadOtro=call?`usuario-${incoming?call.idEmisor:call.idReceptor}`:null;
+  const juego=useRemotePlayHost({room:sala,identidadOtro}),invitado=useRemotePlayGuest({room:sala,identidadOtro});
   const adapter={estado:connected?'CONECTADO':'CONECTANDO',audioBloqueado:audioBlocked,activarAudio:async()=>{try{await room.current?.startAudio();setAudioBlocked(false);}catch{setError('No se pudo habilitar el audio. Volvé a intentar.');}},microfono:mic,camara:camera,pantalla:screen,
     alternarMicrofono:async()=>{try{await room.current?.localParticipant.setMicrophoneEnabled(!mic);setMic(!mic);}catch(e){setError(e.message);}},
     alternarCamara:async()=>{try{await room.current?.localParticipant.setCameraEnabled(!camera);setCamera(!camera);syncPeople.current();}catch(e){setError(e.message);}},alternarPantalla:toggleScreen};
@@ -166,7 +170,7 @@ export function PrivateCallProvider({children}) {
   },[alertable,call?.id]);
   useEffect(()=>{if(error)avisar({id:'llamada-privada-error',tipo:'error',titulo:'Llamada privada',texto:error});},[error]);
   useEffect(()=>{if(call&&!active)avisar({id:`llamada-privada-${call.id}`,titulo:states[call.estado],texto:other?.nombreVisible??''});},[call?.id,call?.estado]);
-  return <PrivateCallContext.Provider value={{start,busy,active,call,other,acceptedElsewhere:call?.estado==='ACEPTADA'&&intent.current!==call.id,connected,people,adapter,canShare,end,accept,incoming,desde,elegirDispositivo:async(kind,id)=>{if(room.current)await room.current.switchActiveDevice(kind,id);}}}>
+  return <PrivateCallContext.Provider value={{room:sala,identidadOtro,juego,invitado,start,busy,active,call,other,acceptedElsewhere:call?.estado==='ACEPTADA'&&intent.current!==call.id,connected,people,adapter,canShare,end,accept,incoming,desde,elegirDispositivo:async(kind,id)=>{if(room.current)await room.current.switchActiveDevice(kind,id);}}}>
     {children}<div ref={audios} hidden/>
   </PrivateCallContext.Provider>;
 }

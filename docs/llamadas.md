@@ -103,6 +103,10 @@ Un participante queda registrado en `participante_llamada` (una fila por usuario
 
 LiveKit avisa a `POST /api/media/webhook` cuando alguien entra o sale. El backend verifica la firma con la clave antes de usar el evento y lo pasa a los oyentes registrados con `onMediaEvent` (T-35 los usa para mantener los participantes reales).
 
+### Llamadas privadas
+
+El token de una llamada privada permite publicar datos (`canPublishData: true`) para que el invitado del remote play le mande el joystick al host. Los tokens de canales de comunidad siguen sin poder publicar datos.
+
 ---
 
 ## Revocacion
