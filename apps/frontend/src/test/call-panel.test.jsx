@@ -303,7 +303,7 @@ it('la grilla muestra 8 y +N con 10 o más, y Ver todos los muestra', async () =
   expect(tiles()).toHaveLength(12);
 });
 
-it('la pantalla compartida va primero y Ver cámaras pasa a la grilla', async () => {
+it('la pantalla compartida va primero y en la grilla queda como una celda más', async () => {
   const deAna = pista();
   setCall({ estado: 'CONECTADO', canal: transmite, misPermisos: transmite.misPermisos, participantes: [
     { idUsuario: 1, nombre: 'Fabri', local: true, microfono: true },
@@ -317,21 +317,26 @@ it('la pantalla compartida va primero y Ver cámaras pasa a la grilla', async ()
   expect(screen.getByRole('button', { name: 'Activar micrófono' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Encender cámara' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Ver cámaras' }));
-  expect(screen.queryByLabelText('Pantalla de Ana')).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Ver pantalla de Ana' }));
   expect(screen.getByLabelText('Pantalla de Ana')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Ver cámaras' })).not.toBeInTheDocument();
+  expect(screen.queryByText('Ver pantalla')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Ver pantalla de Ana en grande' }));
+  expect(screen.getByRole('button', { name: 'Ver cámaras' })).toBeInTheDocument();
   await settle();
 });
 
-it('quien comparte no ve su propia pantalla en espejo y puede cortarla desde ahí', async () => {
+it('quien comparte ve su propia pantalla marcada sin textos', async () => {
+  const propia = pista();
   setCall({ estado: 'CONECTADO', canal: transmite, misPermisos: transmite.misPermisos, pantalla: true, participantes: [
-    { idUsuario: 1, nombre: 'Fabri', local: true, microfono: true, pantalla: true, videoPantalla: pista() },
+    { idUsuario: 1, nombre: 'Fabri', local: true, microfono: true, pantalla: true, videoPantalla: propia },
     { idUsuario: 7, nombre: 'Ana', microfono: false },
   ] });
   show(transmite);
-  expect(screen.getByText('Estás compartiendo tu pantalla')).toBeInTheDocument();
-  expect(screen.queryByLabelText('Pantalla de Fabri')).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Dejar de compartir pantalla' }));
+  expect(propia.attach).toHaveBeenCalled();
+  expect(screen.getByRole('img', { name: 'Tu pantalla' })).toBeInTheDocument();
+  expect(screen.queryByText('Tu pantalla')).not.toBeInTheDocument();
+  expect(screen.queryByText('Estás compartiendo tu pantalla')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Dejar de compartir' }));
   expect(call.alternarPantalla).toHaveBeenCalled();
   await settle();
 });

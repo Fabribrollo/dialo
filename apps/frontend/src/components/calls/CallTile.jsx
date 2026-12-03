@@ -21,35 +21,36 @@ function Video({ track, label, contain = false }) {
   return <video ref={ref} className={contain ? 'ct-contain' : ''} autoPlay playsInline muted aria-label={label} />;
 }
 
-export function ScreenTile({ persona, onStop, onClick }) {
+function VistaPantalla({ persona }) {
+  if (!persona.videoPantalla) return <span className="ct-thumb-ic" aria-hidden="true"><Icon name="pantalla" size={22} stroke={1.9} /></span>;
+  return <Video track={persona.videoPantalla} label={persona.local ? 'Tu pantalla' : `Pantalla de ${persona.nombre}`} contain />;
+}
+
+function MarcaPropia() {
+  return <span className="ct-own-mark" role="img" aria-label="Tu pantalla"><Icon name="pantalla" size={15} stroke={2} /></span>;
+}
+
+export function ScreenTile({ persona, onClick, etiqueta = 'Achicar pantalla compartida' }) {
   const propia = persona.local;
   return (
     <figure className={`ct ct-screen ${propia ? 'ct-screen-own' : ''}`}>
-      {onClick && <button type="button" className="ct-hit" aria-label="Achicar pantalla compartida" onClick={onClick} />}
-      {propia ? (
-        <div className="ct-own">
-          <span className="ct-own-ic" aria-hidden="true"><Icon name="pantalla" size={24} stroke={1.9} /></span>
-          <b>Estás compartiendo tu pantalla</b>
-          {onStop && <button type="button" className="pr ct-stop" onClick={onStop}>Dejar de compartir pantalla</button>}
-        </div>
-      ) : (
-        <Video track={persona.videoPantalla} label={`Pantalla de ${persona.nombre}`} contain />
-      )}
-      <figcaption className="ct-screen-tag"><Icon name="pantalla" size={15} stroke={2} />{propia ? 'Tu pantalla' : `Pantalla de ${persona.nombre}`}</figcaption>
+      {onClick && <button type="button" className="ct-hit" aria-label={etiqueta} onClick={onClick} />}
+      <VistaPantalla persona={persona} />
+      {propia ? <MarcaPropia /> : <figcaption className="ct-screen-tag"><Icon name="pantalla" size={15} stroke={2} />Pantalla de {persona.nombre}</figcaption>}
     </figure>
   );
 }
 
 export function ScreenThumb({ persona, onClick }) {
   return (
-    <button type="button" className="pr ct ct-thumb" aria-label={persona.local ? 'Ver tu pantalla' : `Ver pantalla de ${persona.nombre}`} onClick={onClick}>
-      {persona.local ? <span className="ct-thumb-ic" aria-hidden="true"><Icon name="pantalla" size={22} stroke={1.9} /></span> : <Video track={persona.videoPantalla} label="" contain />}
-      <span className="ct-tag"><Icon name="pantalla" size={13} stroke={2.2} />{persona.local ? 'Tu pantalla' : persona.nombre}</span>
+    <button type="button" className={`pr ct ct-thumb ${persona.local ? 'ct-screen-own' : ''}`} aria-label={persona.local ? 'Ver tu pantalla' : `Ver pantalla de ${persona.nombre}`} onClick={onClick}>
+      <VistaPantalla persona={persona} />
+      {persona.local ? <MarcaPropia /> : <span className="ct-tag"><Icon name="pantalla" size={13} stroke={2.2} />{persona.nombre}</span>}
     </button>
   );
 }
 
-export default function CallTile({ persona, big = false, onClick, onScreen }) {
+export default function CallTile({ persona, big = false, onClick }) {
   const nombre = `${persona.nombre}${persona.local ? ' (vos)' : ''}`;
   return (
     <figure className={`ct ${persona.hablando ? 'is-speaking' : ''}`}>
@@ -62,9 +63,6 @@ export default function CallTile({ persona, big = false, onClick, onScreen }) {
         {nombre}
       </figcaption>
       {persona.microfono === false && <span className="ct-muted" role="img" aria-label="Silenciado"><Icon name="silenciado" size={14} stroke={2.1} /></span>}
-      {(persona.videoPantalla || (persona.local && persona.pantalla)) && onScreen && (
-        <button type="button" className="pr ct-see" onClick={onScreen} aria-label={`Ver pantalla de ${persona.nombre}`}><Icon name="pantalla" size={13} stroke={2.2} />Ver pantalla</button>
-      )}
     </figure>
   );
 }

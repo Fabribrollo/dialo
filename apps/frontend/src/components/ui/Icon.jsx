@@ -1,5 +1,5 @@
 const shapes = {
-  notificacionesSilenciadas: <><path d="M3 3l18 18M6 7a6 6 0 0 0 0 4v5l-2 2h14M10 21h4M10 5a6 6 0 0 1 8 6v3"/></>,
+  notificacionesSilenciadas: <><path d="M4 2.2l18 18M7 6.2a6 6 0 0 0 0 4v5l-2 2h14M11 20.2h4M11 4.2a6 6 0 0 1 8 6v3"/></>,
   pin: <><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4-1-6zM12 15v6"/></>,
   menu: <><path d="M5 6h14M5 12h14M5 18h14"/></>,
   comunidades: <><rect x="3.5" y="3.5" width="7" height="7" rx="2.2" /><rect x="13.5" y="3.5" width="7" height="7" rx="2.2" /><rect x="3.5" y="13.5" width="7" height="7" rx="2.2" /><circle cx="17" cy="17" r="3.6" /></>,
@@ -41,8 +41,8 @@ const shapes = {
   reintentar: <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" />,
   chevron: <path d="M6 9l6 6 6-6" />,
   subir: <path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19.5h14" />,
-  telefono: <path d="M6.6 3.5h2.8l1.4 3.9-1.9 1.3a11.5 11.5 0 0 0 6.4 6.4l1.3-1.9 3.9 1.4v2.8a2 2 0 0 1-2.1 2A16.5 16.5 0 0 1 4.6 5.6a2 2 0 0 1 2-2.1z" />,
-  colgar: <path d="M3.2 13.6c4.9-4.3 12.7-4.3 17.6 0l-1.3 2.9-3.5-.9-.4-2.5a9.8 9.8 0 0 0-7.2 0l-.4 2.5-3.5.9z" />,
+  telefono: <path d="M6.05 4.05h2.8l1.4 3.9-1.9 1.3a11.5 11.5 0 0 0 6.4 6.4l1.3-1.9 3.9 1.4v2.8a2 2 0 0 1-2.1 2A16.5 16.5 0 0 1 4.05 6.15a2 2 0 0 1 2-2.1z" />,
+  colgar: <path d="M3.2 12.16c4.9-4.3 12.7-4.3 17.6 0l-1.3 2.9-3.5-.9-.4-2.5a9.8 9.8 0 0 0-7.2 0l-.4 2.5-3.5.9z" />,
   puntos: <><circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none" /><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none" /></>,
   pausa: <><rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none" /><rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none" /></>,
   play: <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" stroke="none" />,

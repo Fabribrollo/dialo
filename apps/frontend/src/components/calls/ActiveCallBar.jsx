@@ -6,6 +6,7 @@ import {useCall} from '../../hooks/useCall.js';
 import {usePrivateCall} from '../../context/PrivateCallContext.jsx';
 import {createPortal} from 'react-dom';
 import CallBar from './CallBar.jsx';
+import {TransmisionChip} from './RemotePlayPanel.jsx';
 import {useCallBarSlot} from './CallBarSlot.jsx';
 import {useCommunities} from '../../context/CommunitiesContext.jsx';
 import {CameraButton,MicrophoneButton,ScreenButton} from './CallPanel.jsx';
@@ -19,7 +20,7 @@ function Bar(){
   if(privateCall.incoming&&privateCall.call.estado==='LLAMANDO')return null;
   const to=`/conversaciones/${privateCall.call.idConversacion}`;if(atOrigin(to))return null;
   const adapter=privateCall.adapter;
-  return <CallBar title={privateCall.other?.nombreVisible??'Llamada privada'} subtitle={privateCall.call.video?'Videollamada':'Llamada privada'} status={privateCall.connected?'En la llamada':'Conectando…'} desde={privateCall.desde} to={to} backLabel="Volver al chat" onEnd={privateCall.end} busy={privateCall.busy} controls={privateCall.connected&&<>{adapter.audioBloqueado&&<button type="button" className="ib call-ctl" aria-label="Activar audio" onClick={adapter.activarAudio}><Icon name="canalVoz" size={17}/></button>}<MicrophoneButton call={adapter} dark/><CameraButton call={adapter} dark/>{adapter.pantalla&&<ScreenButton call={adapter} dark/>}</>}/>;
+  return <CallBar title={privateCall.other?.nombreVisible??'Llamada privada'} subtitle={privateCall.call.video?'Videollamada':'Llamada privada'} status={privateCall.connected?'En la llamada':'Conectando…'} desde={privateCall.desde} to={to} backLabel="Volver al chat" onEnd={privateCall.end} busy={privateCall.busy} controls={privateCall.connected&&<><TransmisionChip juego={privateCall.juego}/>{adapter.audioBloqueado&&<button type="button" className="ib call-ctl call-ctl-dk" aria-label="Activar audio" onClick={adapter.activarAudio}><Icon name="canalVoz" size={20} stroke={2.1}/></button>}<MicrophoneButton call={adapter} dark/><CameraButton call={adapter} dark/>{adapter.pantalla&&<ScreenButton call={adapter} dark/>}</>}/>;
  }
  if(call?.canal&&call.estado==='ERROR'&&pathname!==`/comunidades/${call.canal.idComunidad}/canales/${call.canal.id}`)return <Notice title={call.error?.message??'Llamada interrumpida'}/>;
  if(!call?.canal||!['CONECTANDO','CONECTADO','RECONECTANDO','SALIENDO'].includes(call.estado))return null;

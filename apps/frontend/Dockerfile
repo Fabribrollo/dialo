@@ -5,6 +5,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/backend/package.json apps/backend/package.json
 COPY apps/frontend/package.json apps/frontend/package.json
+COPY apps/desktop/package.json apps/desktop/package.json
 RUN npm ci --workspace @dialo/frontend --include-workspace-root=false --no-audit --no-fund
 COPY apps/frontend apps/frontend
 RUN npm run build --workspace @dialo/frontend
