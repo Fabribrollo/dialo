@@ -83,7 +83,9 @@ describe('useGameStream', () => {
     expect(room.localParticipant.publishTrack).toHaveBeenNthCalledWith(1, pistaVideo, {
       source: Track.Source.ScreenShare,
       name: 'juego',
-      videoEncoding: { maxBitrate: 4_500_000, maxFramerate: 60 },
+      videoCodec: 'h264',
+      backupCodec: { codec: 'vp8', encoding: { maxBitrate: 3_000_000, maxFramerate: 60 } },
+      videoEncoding: { maxBitrate: 3_000_000, maxFramerate: 60 },
       simulcast: false,
       degradationPreference: 'maintain-framerate',
     });

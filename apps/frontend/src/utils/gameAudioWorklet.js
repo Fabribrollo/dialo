@@ -8,7 +8,7 @@ class ReproductorCaptura extends AudioWorkletProcessor {
     this.esperando = true;
     this.port.onmessage = (evento) => {
       this.cola.push(evento.data);
-      while (this.cola.length > 30) this.cola.shift();
+      while (this.cola.length > 4) this.cola.shift();
     };
   }
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { esPistaDeJuego, minimizarBuffer } from '../utils/gameLatency.js';
 import { enviarJuego, escucharJuego } from '../utils/gameProtocol.js';
 import { useGamepadSender } from './useGamepadSender.js';
 
@@ -20,6 +21,17 @@ export function useRemotePlayGuest({ room, identidadOtro }) {
     return escucharJuego(room, identidadOtro, (mensaje) => {
       if (mensaje.tipo === 'estado') setRemoto({ estado: mensaje.estado, control: mensaje.control });
     });
+  }, [room, identidadOtro]);
+
+  useEffect(() => {
+    if (!room || !identidadOtro) return undefined;
+    const ajustar = (track, publicacion, participante) => {
+      if (esPistaDeJuego(publicacion, participante, identidadOtro)) minimizarBuffer(track?.receiver);
+    };
+    const otro = room.remoteParticipants?.get(identidadOtro);
+    otro?.trackPublications?.forEach((publicacion) => ajustar(publicacion.track, publicacion, otro));
+    room.on('trackSubscribed', ajustar);
+    return () => room.off('trackSubscribed', ajustar);
   }, [room, identidadOtro]);
 
   useEffect(() => {

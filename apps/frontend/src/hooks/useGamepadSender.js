@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { REPOSO, encode, estadoDeGamepad } from '../utils/gamepadPacket.js';
 
-export const MS_POR_ENVIO = 1000 / 60;
+export const MS_LECTURA = 4;
+export const MS_ENTRE_ENVIOS = 9;
 export const KEEPALIVE_MS = 100;
 
 const mismoContenido = (a, b) => a !== null && a.every((byte, indice) => byte === b[indice]);
@@ -23,14 +24,13 @@ export function useGamepadSender({ room, identidadHost, activo }) {
     let ultimoEnvio = -Infinity;
     let ultimaRanura = null;
     let ultimoContenido = null;
-    let cuadro = null;
 
     const enviar = (estado, ahora) => {
       secuencia = (secuencia + 1) >>> 0;
       const bytes = encode(estado, secuencia);
       ultimoContenido = bytes.slice(4);
       ultimoEnvio = ahora;
-      ultimaRanura = Math.floor(ahora / MS_POR_ENVIO);
+      ultimaRanura = Math.floor(ahora / MS_ENTRE_ENVIOS);
       try {
         room.localParticipant.publishData(bytes, opciones)?.catch?.(() => {});
       } catch {
@@ -38,20 +38,20 @@ export function useGamepadSender({ room, identidadHost, activo }) {
       }
     };
 
-    const leer = (ahora) => {
+    const leer = () => {
+      const ahora = performance.now();
       const fisico = Array.from(navigator.getGamepads?.() ?? []).find((item) => item?.mapping === 'standard');
       setGamepad(fisico ? fisico.id : null);
-      if (fisico && Math.floor(ahora / MS_POR_ENVIO) !== ultimaRanura) {
-        const estado = estadoDeGamepad(fisico);
-        const cambio = !mismoContenido(ultimoContenido, encode(estado, 0).subarray(4));
-        if (cambio || ahora - ultimoEnvio >= KEEPALIVE_MS) enviar(estado, ahora);
-      }
-      cuadro = requestAnimationFrame(leer);
+      if (!fisico || Math.floor(ahora / MS_ENTRE_ENVIOS) === ultimaRanura) return;
+      const estado = estadoDeGamepad(fisico);
+      const cambio = !mismoContenido(ultimoContenido, encode(estado, 0).subarray(4));
+      if (cambio || ahora - ultimoEnvio >= KEEPALIVE_MS) enviar(estado, ahora);
     };
-    cuadro = requestAnimationFrame(leer);
+    const intervalo = setInterval(leer, MS_LECTURA);
+    leer();
 
     return () => {
-      cancelAnimationFrame(cuadro);
+      clearInterval(intervalo);
       enviar(REPOSO, performance.now());
       setGamepad(null);
     };
