@@ -9,16 +9,25 @@ import { useChannels } from '../../hooks/useChannels.js';
 import '../../styles/page.css';
 import './communityNav.css';
 
+export function moderationSections(comunidad) {
+  const modera = hasCommunityPermission(comunidad, 'GESTIONAR_MODERACION');
+  const registro = ['ADMIN', 'PROPIETARIO'].includes(comunidad.miRol);
+  return [
+    ...(modera ? [{ value: 'reglas', label: 'Reglas e IA' }, { value: 'pendientes', label: 'Pendientes' }, { value: 'bloqueados', label: 'Bloqueados' }] : []),
+    ...(registro ? [{ value: 'registro', label: 'Registro' }] : []),
+  ];
+}
+
 export function communitySections(comunidad) {
   const base = `/comunidades/${comunidad.id}`;
   const canales = ['PROPIETARIO', 'ADMIN'].includes(comunidad.miRol) || hasCommunityPermission(comunidad, 'GESTIONAR_CANALES');
   return [
     { to: base, label: 'Resumen', icon: 'grilla', exact: true },
+    ...(canales ? [{ to: `${base}/canales`, label: 'Gestionar canales', title: 'Canales', icon: 'canalTexto', exact: true }] : []),
     { to: `${base}/integrantes`, label: 'Integrantes', icon: 'amigos' },
     { to: `${base}/roles`, label: 'Roles', icon: 'corona' },
     ...(hasCommunityPermission(comunidad, 'GESTIONAR_INVITACIONES') ? [{ to: `${base}/invitaciones`, label: 'Invitaciones', icon: 'enlace' }] : []),
-    ...(hasCommunityPermission(comunidad, 'GESTIONAR_MODERACION') ? [{ to: `${base}/moderacion`, label: 'Moderación', icon: 'moderacion' }] : []),
-    ...(canales ? [{ to: `${base}/canales`, label: 'Gestionar canales', title: 'Canales', icon: 'canalTexto', exact: true }] : []),
+    ...(hasCommunityPermission(comunidad, 'GESTIONAR_MODERACION') ? [{ to: `${base}/moderacion`, label: 'Moderación', icon: 'moderacion', hijos: moderationSections(comunidad) }] : []),
     ...(hasCommunityPermission(comunidad, 'EDITAR_COMUNIDAD') ? [{ to: `${base}/editar`, label: 'Editar comunidad', icon: 'lapiz', separado: true }] : []),
   ];
 }
@@ -51,8 +60,7 @@ export function CommunityMenu({ comunidad }) {
 
 export function CommunityHeader({ comunidad }) {
   const { pathname } = useLocation();
-  const gestion = pathname.replace(/\/$/, '') === `/comunidades/${comunidad.id}/canales`;
-  const canales = useChannels(comunidad.id, !gestion);
+  const canales = useChannels(comunidad.id, true);
   const seccion = [...communitySections(comunidad)].reverse().find((s) => (s.exact ? pathname === s.to : pathname.startsWith(s.to)));
   const titulo = seccion?.title ?? seccion?.label ?? 'Resumen';
   return (
@@ -61,7 +69,7 @@ export function CommunityHeader({ comunidad }) {
         <CommunityMenu comunidad={comunidad} />
         <h1 className="dsp">{titulo}</h1>
       </div>
-      {!gestion && <ChannelRail items={canales.items} base={`/comunidades/${comunidad.id}/canales`} selectedId={null} />}
+      <ChannelRail items={canales.items} base={`/comunidades/${comunidad.id}/canales`} selectedId={null} />
     </header>
   );
 }

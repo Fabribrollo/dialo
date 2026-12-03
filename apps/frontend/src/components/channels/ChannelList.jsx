@@ -24,7 +24,7 @@ export default function ChannelList({ items, base, canManage, disabled, onReorde
   }
 
   return (
-    <nav aria-label="Canales de la comunidad"><Card as="ul" className="chl">
+    <nav aria-label="Lista de canales"><Card as="ul" className="chl">
       {shown.map((canal) => (
         <li
           key={canal.id}

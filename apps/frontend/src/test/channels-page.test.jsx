@@ -64,7 +64,7 @@ beforeEach(() => {
 it('integra navegación desde la comunidad y lista tipos en orden', async () => {
   items = [video, text, voice]; show('/comunidades/4');
   fireEvent.click(await screen.findByRole('link', { name: 'Ver canales' }));
-  const nav = await screen.findByRole('navigation', { name: 'Canales de la comunidad' });
+  const nav = await screen.findByRole('navigation', { name: 'Lista de canales' });
   await within(nav).findByRole('link', { name: /Texto general/ });
   expect(within(nav).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/comunidades/4/canales/1', '/comunidades/4/canales/2', '/comunidades/4/canales/3']);
 });
@@ -93,7 +93,7 @@ it('una comunidad inválida no solicita sus canales', async () => {
   expect(channels.getChannels).not.toHaveBeenCalled();
 });
 it('muestra vacío y permite recuperarse de un error de listado', async () => {
-  channels.getChannels.mockRejectedValueOnce(fail(0, 'NETWORK_ERROR', 'Sin conexión')); items = []; show('/comunidades/4/canales');
+  channels.getChannels.mockRejectedValueOnce(fail(0, 'NETWORK_ERROR', 'Sin conexión')).mockRejectedValueOnce(fail(0, 'NETWORK_ERROR', 'Sin conexión')); items = []; show('/comunidades/4/canales');
   fireEvent.click(await screen.findByRole('button', { name: 'Reintentar canales' }));
   expect(await screen.findByText('No hay canales disponibles para tu cuenta.')).toBeInTheDocument();
 });
@@ -155,7 +155,7 @@ it('eliminar desde editar exige confirmar, cancelar devuelve el foco y confirmar
   fireEvent.click(within(screen.getAllByRole('dialog').at(-1)).getByRole('button', { name: 'Cancelar' })); expect(button).toHaveFocus(); expect(channels.deleteChannel).not.toHaveBeenCalled();
   fireEvent.click(button); fireEvent.click(within(screen.getAllByRole('dialog').at(-1)).getByRole('button', { name: 'Eliminar canal' }));
   await waitFor(() => expect(channels.deleteChannel).toHaveBeenCalledExactlyOnceWith(1));
-  await waitFor(() => expect(screen.queryByRole('link', { name: /Texto general/ })).not.toBeInTheDocument());
+  await waitFor(() => { const lista = screen.queryByRole('navigation', { name: 'Lista de canales' }); expect(lista && within(lista).queryByRole('link', { name: /Texto general/ })).toBeFalsy(); });
 });
 it('un error al eliminar mantiene la confirmación disponible', async () => {
   channels.deleteChannel.mockRejectedValue(fail(0, 'NETWORK_ERROR', 'Sin conexión')); show('/comunidades/4/canales');
@@ -164,21 +164,21 @@ it('un error al eliminar mantiene la confirmación disponible', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Sin conexión'); expect(screen.getAllByRole('dialog').length).toBeGreaterThan(0);
 });
 function dragRow(from, to) {
-  const row = (name) => screen.getByRole('link', { name }).closest('li');
+  const row = (name) => screen.getAllByRole('link', { name }).at(-1).closest('li');
   fireEvent.dragStart(row(from)); fireEvent.dragEnter(row(to)); fireEvent.drop(row(to)); fireEvent.dragEnd(row(from));
 }
 it('ordena arrastrando, envía el conjunto completo y bloquea repeticiones', async () => {
   const pending = deferred(); channels.orderChannels.mockReturnValue(pending.promise); show('/comunidades/4/canales');
-  await screen.findByRole('link', { name: 'Texto general' });
+  await screen.findAllByRole('link', { name: 'Texto general' });
   dragRow('Texto general', 'Voz charla'); dragRow('Texto general', 'Voz charla');
   expect(channels.orderChannels).toHaveBeenCalledExactlyOnceWith(4, [2, 1, 3]);
   items = [{ ...voice, posicion: 0 }, { ...text, posicion: 1 }, video]; await act(async () => pending.resolve());
   await screen.findByText('Orden de canales guardado.');
-  await waitFor(() => expect(within(screen.getByRole('navigation', { name: 'Canales de la comunidad' })).getAllByRole('link')[0]).toHaveTextContent('charla'));
+  await waitFor(() => expect(within(screen.getByRole('navigation', { name: 'Lista de canales' })).getAllByRole('link')[0]).toHaveTextContent('charla'));
 });
 it('un orden obsoleto informa el conflicto y reconsulta', async () => {
   channels.orderChannels.mockRejectedValue(fail(400, 'INVALID_ORDER')); show('/comunidades/4/canales');
-  await screen.findByRole('link', { name: 'Texto general' }); dragRow('Texto general', 'Voz charla');
+  await screen.findAllByRole('link', { name: 'Texto general' }); dragRow('Texto general', 'Voz charla');
   expect(await screen.findByRole('alert')).toHaveTextContent('La lista de canales cambió');
   await waitFor(() => expect(channels.getChannels.mock.calls.length).toBeGreaterThan(1));
 });
@@ -212,8 +212,8 @@ it.each(['channel:access-lost', 'channel:deleted'])('%s retira inmediatamente el
   show(); await screen.findByRole('region', { name: 'Detalle del canal' }); items = [voice, video];
   emit(event, { idComunidad: 4, idCanal: 1 });
   await screen.findByText('El canal se eliminó o ya no tenés acceso.');
-  expect(screen.queryByRole('link', { name: /Texto general/ })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('link', { name: /Voz charla/ }));
+  expect(screen.queryAllByRole('link', { name: /Texto general/ })).toHaveLength(0);
+  fireEvent.click(screen.getAllByRole('link', { name: /Voz charla/ })[0]);
   const nextPanel=await screen.findByRole('region',{name:'Detalle del canal'});
   expect(await within(nextPanel).findByRole('heading', { name: 'charla' })).toBeInTheDocument();
 });
@@ -223,7 +223,7 @@ it('una respuesta anterior a perder acceso no restaura el canal', async () => {
   emit('connect');
   items = [voice, video]; emit('channel:access-lost', { idComunidad: 4, idCanal: 1 });
   await act(async () => old.resolve({ items: [text, voice, video] }));
-  expect(screen.queryByRole('link', { name: /Texto general/ })).not.toBeInTheDocument();
+  expect(screen.queryAllByRole('link', { name: /Texto general/ })).toHaveLength(0);
   await act(async () => current.resolve({ items }));
 });
 it('ignora eventos de otra comunidad y recupera canales al reconectar', async () => {
@@ -247,7 +247,7 @@ it('un cambio remoto durante un envío fallido exige recargar antes de reintenta
 it('cancelar la edición restituye el foco al control que la abrió', async () => {
   show(); await abrirAjustes();
   fireEvent.click(screen.getByRole('button', { name: 'Volver al canal' }));
-  await screen.findByRole('region', { name: 'Detalle del canal' });
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Editar «general»' })).toHaveFocus());
 });
 it('un integrante que desaparece exige renovar los permisos antes de otro reemplazo', async () => {
   channels.replaceChannelAccess.mockRejectedValue(fail(404, 'MEMBER_NOT_FOUND')); show(); await openAccess();
@@ -258,7 +258,7 @@ it('un integrante que desaparece exige renovar los permisos antes de otro reempl
 it('cambiar de canal descarta la respuesta tardía de un formulario anterior', async () => {
   const pending = deferred(); channels.updateChannel.mockReturnValue(pending.promise); show();
   await abrirAjustes(); fireEvent.click(screen.getByRole('button', { name: 'Guardar canal' }));
-  fireEvent.click(screen.getByRole('button', {name:'Volver al canal'})); fireEvent.click(screen.getByRole('link', { name: /Voz charla/ })); await within(panel()).findByRole('heading', { name: 'charla' });
+  fireEvent.click(screen.getByRole('button', {name:'Volver al canal'})); fireEvent.click(screen.getAllByRole('link', { name: /Voz charla/ })[0]); await within(panel()).findByRole('heading', { name: 'charla' });
   await act(async () => pending.resolve({ canal: { ...text, nombre: 'nuevo' } }));
   expect(within(panel()).getByRole('heading', { name: 'charla' })).toBeInTheDocument();
   expect(screen.queryByText('Canal actualizado.')).not.toBeInTheDocument();
@@ -270,7 +270,7 @@ it('una desconexión invalida el borrador hasta actualizar la configuración', a
 
 it('solo ofrece Texto y Voz al crear; un canal VIDEO existente se muestra como Voz y no cambia de tipo', async () => {
   show('/comunidades/4/canales/3');
-  await abrirAjustes();
+  await abrirAjustes('reunión');
   expect(screen.queryByLabelText('Tipo de canal')).not.toBeInTheDocument();
   expect(screen.getByText('Canal de voz')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Guardar canal' }));

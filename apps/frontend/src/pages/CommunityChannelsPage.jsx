@@ -59,7 +59,7 @@ function ChannelsWorkspace({ comunidad, refreshCommunity }) {
   const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const alive = useRef(false), pending = useRef(false), seen = useRef(null), currentSelection = useRef(null), trigger = useRef(null);
-  const editTrigger = useRef(null), accessTrigger = useRef(null), previousMode = useRef(null);
+  const editTrigger = useRef(null), previousMode = useRef(null);
   currentSelection.current = selectedId;
   const navigate = useNavigate();
   const locked = selected && (selected.bloqueado === true || !selected.misPermisos.includes('VER'));
@@ -68,7 +68,7 @@ function ChannelsWorkspace({ comunidad, refreshCommunity }) {
   useEffect(() => { setMode(null);setSettingsTab('general'); setConfirm(false); setError(''); setBuscar(''); }, [param]);
   useEffect(()=>{if(search.has('solicitudes')&&canManage&&selected?.privado)setMode('settings-requests');},[param,search,canManage,selected?.privado]);
   useEffect(() => {
-    if (!mode && previousMode.current) (previousMode.current === 'edit' ? editTrigger : accessTrigger).current?.focus();
+    if (!mode && previousMode.current) (()=>{const el=editTrigger.current;if(el?.isConnected)return el.focus();const label=el?.getAttribute('aria-label');[...document.querySelectorAll('button[aria-label]')].find(b=>b.getAttribute('aria-label')===label)?.focus();})();
     previousMode.current = mode;
   }, [mode]);
   useEffect(() => {

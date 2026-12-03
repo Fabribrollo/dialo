@@ -4,12 +4,11 @@ import AdministrationLog from '../components/communities/AdministrationLog.jsx';
 import {useUnsavedChanges} from '../context/UnsavedChangesContext.jsx';
 import { hasCommunityPermission } from '../utils/permissionCatalog.js';
 import BlockedMessages from '../components/communities/BlockedMessages.jsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../services/api.js';
-import Segmented from '../components/ui/Segmented.jsx';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { useCommunityDetail } from '../components/communities/CommunityLayout.jsx';
-import Button from '../components/ui/Button.jsx';
+import { moderationSections } from '../components/communities/CommunityNav.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import Notice from '../components/ui/Notice.jsx';
 import '../styles/members.css';
@@ -24,6 +23,7 @@ function ModerationForm({ moderacion, onSave }) {
   const [reglas, setReglas] = useState(moderacion.reglas);
   const [guardada, setGuardada] = useState(moderacion);
   const [nueva, setNueva] = useState('');
+  const campo = useRef(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [ok, setOk] = useState(false), [saveError, setSaveError] = useState('');
   const dirty = activa !== guardada.activa || reglas.join('\n') !== guardada.reglas.join('\n');
   const {markSaved}=useUnsavedChanges(dirty,'Moderación',JSON.stringify([activa,reglas]));
@@ -63,25 +63,24 @@ function ModerationForm({ moderacion, onSave }) {
           onClick={() => { setActiva(!activa); setOk(false); }}><span /></button>
       </div>
       <div className={`mod-section md-rules ${activa ? '' : 'md-off'}`}>
-        <div className="md-rules-head"><h3>Bloquear el mensaje si contiene…</h3><span className="bdg bdg-base md-count">{reglas.length} de {MAX_REGLAS}</span></div>
-      {reglas.length > 0 && <div className="md-list">{reglas.map((regla) => <span key={regla} className="md-rule">{regla}
-          <button type="button" className="pr" onClick={() => remove(regla)} aria-label={`Quitar ${regla}`}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button></span>)}</div>}
-        {reglas.length < MAX_REGLAS ? <>
-          <div className="md-new">
-            <label className="fl" htmlFor="nueva-regla">Nueva regla</label>
-            <div className="md-new-row">
-              <span className={`inp md-inp ${error || nueva.length > MAX_LARGO ? 'inp-error' : ''}`}>
-                <input id="nueva-regla" type="text" maxLength={120} placeholder="acoso o violencia" value={nueva} disabled={busy}
-                  onChange={(e) => { setNueva(e.target.value); setError(''); }}
-                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add(); } }} />
-                <span className="md-len">{nueva.length}/{MAX_LARGO}</span>
-              </span>
-              <Button variant="secundario" onClick={() => add()} disabled={!nueva.trim() || busy}><Icon name="mas" size={17} stroke={2.4} />Agregar</Button>
-            </div>
-            {error && <span className="fld-error" role="alert"><Icon name="error" size={15} stroke={2} />{error}</span>}
+        <div className="md-rules-head"><h3 id="temas-prohibidos">Temas prohibidos</h3></div>
+        <div className="md-new">
+          <div className={`inp md-tags ${error ? 'inp-error' : ''}`} role="group" aria-labelledby="temas-prohibidos" onClick={(e) => { if (e.target === e.currentTarget) campo.current?.focus(); }}>
+            {reglas.map((regla) => <span key={regla} className="md-rule">{regla}
+              <button type="button" className="pr" onClick={() => remove(regla)} aria-label={`Quitar ${regla}`}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button></span>)}
+            {reglas.length < MAX_REGLAS && <input ref={campo} id="nueva-regla" type="text" aria-label="Nueva regla" maxLength={MAX_LARGO} placeholder={reglas.length ? '' : 'Escribí un tema'} value={nueva} disabled={busy}
+              onChange={(e) => { setNueva(e.target.value); setError(''); }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add(); }
+                if (e.key === 'Backspace' && !nueva && reglas.length) remove(reglas.at(-1));
+              }} />}
+            <span className="md-len md-count">{reglas.length} de {MAX_REGLAS}</span>
           </div>
+          {error && <span className="fld-error" role="alert"><Icon name="error" size={15} stroke={2} />{error}</span>}
+        </div>
+        {reglas.length < MAX_REGLAS ? <>
           {sugeridas.length > 0 && <div className="md-sug-wrap"><span className="li-sub">Sugeridas</span><div className="md-list">
             {sugeridas.map((g) => <button key={g} type="button" className="md-sug pr" onClick={() => add(g)}><Icon name="mas" size={14} stroke={2.4} />{g}</button>)}
           </div></div>}
@@ -115,30 +114,26 @@ export default function CommunityModerationPage() {
   const id = /^\d+$/.test(param ?? '') ? Number(param) : NaN;
   const detail = useCommunityDetail();
   const modera = hasCommunityPermission(detail.comunidad, 'GESTIONAR_MODERACION');
-  const registro = ['ADMIN', 'PROPIETARIO'].includes(detail.comunidad.miRol);
-  const [tab, setTab] = useState(null);
+  const opciones = moderationSections(detail.comunidad);
+  const [search, setSearch] = useSearchParams();
+  const pedida = search.get('seccion');
+  const valida = opciones.some((o) => o.value === pedida);
   const [pendientes, setPendientes] = useState(modera ? undefined : 0);
   useEffect(() => {
-    setTab(null);
     if (!modera) { setPendientes(0); return; }
     let vivo = true;
     setPendientes(undefined);
     api.get(`/communities/${id}/review/cases?estado=PENDIENTE`).then((r) => { if (vivo) setPendientes(r.items.length); }).catch(() => { if (vivo) setPendientes(0); });
     return () => { vivo = false; };
   }, [id, modera]);
-  if (!modera && !registro) return <ModerationSettings detail={detail} />;
-  const opciones = [
-    ...(modera ? [
-      { value: 'pendientes', label: <>Pendientes{pendientes > 0 && <span className="mod-count">{pendientes}</span>}</> },
-      { value: 'bloqueados', label: 'Bloqueados' },
-      { value: 'reglas', label: 'Reglas e IA' },
-    ] : []),
-    ...(registro ? [{ value: 'registro', label: 'Registro' }] : []),
-  ];
-  const actual = tab ?? (modera ? (pendientes > 0 ? 'pendientes' : 'reglas') : 'registro');
+  const cargando = modera && pendientes === undefined && !valida;
+  const actual = valida ? pedida : modera ? (pendientes > 0 ? 'pendientes' : 'reglas') : 'registro';
+  useEffect(() => {
+    if (opciones.length && !valida && !cargando) setSearch({ seccion: actual }, { replace: true });
+  }, [opciones.length, valida, cargando, actual, setSearch]);
+  if (!opciones.length) return <ModerationSettings detail={detail} />;
   return <div className="mod-stack">
-    <Segmented options={opciones} value={actual} onChange={setTab} label="Secciones de moderación" className="mod-tabs" />
-    {modera && pendientes === undefined && tab === null ? <SkeletonRows rows={3} avatar={0} label="Cargando moderación…" />
+    {cargando ? <SkeletonRows rows={3} avatar={0} label="Cargando moderación…" />
       : actual === 'pendientes' ? <ContentReviewInbox key={`review-${id}`} id={id} onCount={setPendientes} />
       : actual === 'bloqueados' ? <BlockedMessages key={`blocked-${id}`} id={id} />
       : actual === 'reglas' ? <ModerationSettings key={`settings-${id}`} detail={detail} />

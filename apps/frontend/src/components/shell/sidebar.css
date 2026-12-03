@@ -78,3 +78,5 @@
 .side .side-archive-back{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;background:light-dark(rgba(19,19,22,.05),rgba(255,255,255,.07))}
 .side .side-archive-head:hover .side-archive-back{background:light-dark(rgba(19,19,22,.09),rgba(255,255,255,.12))}
 .side .side-archive-head:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
+.side .side-archive-toggle.is-back{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc-text)}
+.side .side-archive-toggle.is-back:hover{background:color-mix(in srgb,var(--acc) 22%,transparent)}

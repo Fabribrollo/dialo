@@ -1,0 +1,25 @@
+.cn-config { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+.cn-config-main { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.csn { position: sticky; top: 0; display: flex; flex-direction: column; gap: 2px; }
+.csn-group { display: flex; flex-direction: column; gap: 2px; }
+.csn-item { height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 500; color: light-dark(rgba(19, 19, 22, .7), rgba(239,237,246,0.7)); text-decoration: none; white-space: nowrap; transition: background .2s; }
+a.csn-item:hover { background: light-dark(rgba(19, 19, 22, .05), rgba(242,241,245,0.057)); color: light-dark(#131316, #efedf6); text-decoration: none; }
+.csn-item.is-on { background: light-dark(rgba(19, 19, 22, .07), rgba(255, 255, 255, .08)); color: light-dark(#131316, #efedf6); font-weight: 600; }
+.csn-item:focus-visible { outline: 2.5px solid var(--acc); outline-offset: -2px; }
+.csn-head { width: 100%; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+.csn-head:hover { background: light-dark(rgba(19, 19, 22, .05), rgba(242,241,245,0.057)); color: light-dark(#131316, #efedf6); }
+.csn-head.is-parent { color: light-dark(#131316, #efedf6); font-weight: 600; }
+.csn-chev { margin-left: auto; display: flex; transform: rotate(-90deg); transition: transform .2s; }
+.csn-group.is-open .csn-chev { transform: rotate(0deg); }
+.csn-subs { display: none; flex-direction: column; gap: 2px; margin: 2px 0 4px 20px; padding-left: 10px; border-left: 1.5px solid light-dark(rgba(19, 19, 22, .1), rgba(255, 255, 255, .1)); }
+.csn-group.is-open .csn-subs { display: flex; }
+.csn-sub { height: 32px; padding: 0 10px; font-size: 13px; }
+.csn-sep { height: 1px; margin: 6px 8px; background: light-dark(rgba(19, 19, 22, .08), rgba(255, 255, 255, .08)); }
+@media (max-width: 767px) {
+  .cn-config { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .csn { position: static; flex-direction: row; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+  .csn-group, .csn-group .csn-subs { display: flex; flex-direction: row; gap: 6px; margin: 0; padding: 0; border: 0; }
+  .csn-head, .csn-sep { display: none; }
+  .csn-item, .csn-sub { flex: none; height: 34px; padding: 0 12px; font-size: 13.5px; }
+}
+.cn-config.is-plain, .cn-config.is-plain > .cn-config-main { display: contents; }

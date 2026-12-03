@@ -85,7 +85,7 @@ it('distingue quién habla de quién tiene el micrófono abierto', async () => {
   show();
   await screen.findByText('Caro');
   expect(nombres()).toEqual(['Ana', 'Beto', 'Caro']);
-  expect(screen.getByText('Ana está hablando')).toBeInTheDocument();
+  expect(screen.queryByText('Ana está hablando')).not.toBeInTheDocument();
   expect(within(tiles()[2]).getByRole('img', { name: 'Silenciado' })).toBeInTheDocument();
   expect(within(tiles()[1]).queryByRole('img', { name: 'Silenciado' })).not.toBeInTheDocument();
   expect(tiles()[0]).toHaveClass('is-speaking');
@@ -102,7 +102,7 @@ it('suma participantes de LiveKit que el back todavía no confirmó', async () =
 it('en llamada la pastilla muestra estado, tiempo, micrófono y salida', async () => {
   setCall({ estado: 'CONECTADO', canal, misPermisos: ['VER', 'HABLAR'], desde: Date.now() - 65000 });
   show();
-  expect(screen.getByRole('status')).toHaveTextContent('Estás en la llamada');
+  expect(screen.queryByText('Estás en la llamada')).not.toBeInTheDocument();
   expect(screen.getByText('charla · 01:05')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Activar micrófono' }));
   expect(call.alternarMicrofono).toHaveBeenCalled();

@@ -59,7 +59,7 @@
 
 .landing-subtitulos { position: absolute; left: 16px; right: 16px; bottom: 48px; height: 40px; pointer-events: none; }
 .landing-subtitulo {
-  --v: calc(clamp(0, calc((var(--p) - var(--a)) / 0.03), 1) * (1 - clamp(0, calc((var(--p) - var(--b)) / 0.05), 1)));
+  --v: calc(clamp(0, calc((var(--p) - var(--a)) / 0.03), 1) * (1 - clamp(0, calc((var(--p) - var(--b)) / 0.025), 1)));
   position: absolute; inset: 0 0 auto; margin: 0; text-align: center;
   font-size: 22px; line-height: 1.45; color: rgba(19, 19, 22, .64);
   opacity: var(--v); transform: translateY(calc((1 - var(--v)) * 14px));
@@ -229,3 +229,8 @@
   .landing-inicio .landing-texto { bottom: 92px; }
   .landing-inicio .landing-personas, .landing-inicio .landing-bajar { display: none; }
 }
+
+.landing-inicio .landing-bajar { left: auto; right: 56px; bottom: 40px; transform: none; width: 26px; height: 40px; border-radius: 13px; box-shadow: inset 0 0 0 2px rgba(19, 19, 22, .25); display: block; gap: 0; }
+.landing-inicio .landing-bajar i { position: absolute; left: 11px; top: 8px; width: 4px; height: 8px; border-radius: 2px; background: #131316; transform: none; animation: landing-raton 1.6s ease-in-out infinite; }
+@keyframes landing-raton { 0%, 100% { transform: translateY(0); opacity: .35; } 50% { transform: translateY(8px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .landing-inicio .landing-bajar i { animation: none; transform: none; opacity: 1; } }

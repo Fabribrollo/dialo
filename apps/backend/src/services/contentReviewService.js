@@ -7,6 +7,7 @@ import { askDecisions } from '../utils/decisions.js';
 import { AppError } from '../utils/AppError.js';
 import { banMember } from './communityBansService.js';
 import { kickMember } from './memberActionsService.js';
+import { isTrivialMessage, ruleQuestions, brokenRules } from '../utils/messageModeration.js';
 
 const selection={id:true,idCanal:true,idAutor:true,contenido:true,fechaEdicion:true,fechaCreacion:true,fechaEliminacion:true,idHilo:true,registroLlamada:true,adjunto:{select:{id:true}},canal:{select:{idComunidad:true,comunidad:{select:{revisionActiva:true,reglasModeracion:{select:{id:true,descripcion:true}}}}}}};
 export async function reviewPublishedMessage(messageId,evaluate=askDecisions){
@@ -15,8 +16,8 @@ export async function reviewPublishedMessage(messageId,evaluate=askDecisions){
  if(original.adjunto&&original.contenido==='Archivo adjunto')return;
  const rules=original.canal.comunidad.reglasModeracion;
  let scores=null;
- try {if(rules.length)scores=await evaluate(original.contenido,rules.map(r=>({type:'predicate',name:`regla_${r.id}`,instructions:`¿El mensaje contiene ${r.descripcion}?`})));}catch{ /* El proveedor no bloquea la publicación. */ }
- const reasons=rules.filter(r=>typeof scores?.[`regla_${r.id}`]==='number'&&scores[`regla_${r.id}`]>=.8).map(r=>r.descripcion);
+ try {if(rules.length&&!isTrivialMessage(original.contenido))scores=await evaluate(original.contenido,ruleQuestions(rules));}catch{ /* El proveedor no bloquea la publicación. */ }
+ const reasons=brokenRules(rules,scores).map(r=>r.descripcion);
  return withCommunityChannelsLock(original.canal.idComunidad,async tx=>{
   const current=await tx.mensaje.findUnique({where:{id:messageId},select:selection});
   if(!current?.canal?.comunidad.revisionActiva||current.fechaEliminacion||current.contenido!==original.contenido||String(current.fechaEdicion)!==String(original.fechaEdicion))return;
