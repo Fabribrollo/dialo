@@ -11,7 +11,7 @@ function columnas(n) {
   return 3;
 }
 
-export default function CallStage({ personas, onStopShare }) {
+export default function CallStage({ personas }) {
   const [foco, setFoco] = useState(null);
   const [todos, setTodos] = useState(false);
   const [grilla, setGrilla] = useState(false);
@@ -41,7 +41,7 @@ export default function CallStage({ personas, onStopShare }) {
       <div className="cs-stage" role="group" aria-label="Video de la llamada">
         <div className="cs-focus">
           {actual.tipo === 'pantalla'
-            ? <ScreenTile persona={elegida} onStop={elegida.local ? onStopShare : undefined} onClick={volver} />
+            ? <ScreenTile persona={elegida} onClick={volver} />
             : <CallTile persona={elegida} big onClick={volver} />}
           <button type="button" className="pr cs-grid-btn" aria-label="Ver cámaras" title="Ver cámaras" onClick={volver}><Icon name="grilla" size={17} stroke={2.1} /></button>
         </div>
@@ -54,12 +54,16 @@ export default function CallStage({ personas, onStopShare }) {
     );
   }
 
-  const corta = !todos && personas.length > GRILLA;
-  const visibles = corta ? personas.slice(0, GRILLA - 1) : personas;
+  const total = pantallas.length + personas.length;
+  const corta = !todos && total > GRILLA;
+  const visibles = corta ? personas.slice(0, Math.max(0, GRILLA - 1 - pantallas.length)) : personas;
   return (
-    <div className="cs-grid" role="group" aria-label="Video de la llamada" style={{ '--cols': columnas(corta ? GRILLA : personas.length) }}>
+    <div className="cs-grid" role="group" aria-label="Video de la llamada" style={{ '--cols': columnas(corta ? GRILLA : total) }}>
+      {pantallas.map((p) => (
+        <ScreenTile key={`p${p.idUsuario}`} persona={p} etiqueta={p.local ? 'Ver tu pantalla en grande' : `Ver pantalla de ${p.nombre} en grande`} onClick={() => setFoco({ tipo: 'pantalla', id: p.idUsuario })} />
+      ))}
       {visibles.map((p) => (
-        <CallTile key={p.idUsuario} persona={p} big onClick={() => setFoco({ tipo: 'persona', id: p.idUsuario })} onScreen={() => setFoco({ tipo: 'pantalla', id: p.idUsuario })} />
+        <CallTile key={p.idUsuario} persona={p} big onClick={() => setFoco({ tipo: 'persona', id: p.idUsuario })} />
       ))}
       {corta && <MoreTile count={personas.length - visibles.length} onClick={() => setTodos(true)} />}
     </div>

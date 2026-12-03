@@ -28,5 +28,8 @@
     "@prisma/engines@6.19.3": true,
     "prisma@6.19.3": true,
     "electron@44.11.5": true
+  },
+  "dependencies": {
+    "koffi": "^3.3.8"
   }
 }

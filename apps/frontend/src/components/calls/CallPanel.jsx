@@ -8,6 +8,7 @@ import Button from '../ui/Button.jsx';
 import Icon, { Spinner } from '../ui/Icon.jsx';
 import Notice from '../ui/Notice.jsx';
 import CallStage from './CallStage.jsx';
+import { SelectorPantalla } from './RemotePlayPanel.jsx';
 import './calls.css';
 
 const ESTADOS = {
@@ -46,7 +47,7 @@ export function MicrophoneButton({ call, dark = false }) {
   return (
     <button type="button" className={`ib pr call-ctl ${dark ? 'call-ctl-dk' : 'lg'} ${call.microfono ? '' : 'call-ctl-off'}`} disabled={call.estado !== 'CONECTADO'} onClick={call.alternarMicrofono}
       aria-label={call.microfono ? 'Silenciar micrófono' : 'Activar micrófono'}>
-      <Icon name={call.microfono ? 'microfono' : 'silenciado'} size={18} stroke={2} />
+      <Icon name={call.microfono ? 'microfono' : 'silenciado'} size={20} stroke={2.1} />
     </button>
   );
 }
@@ -55,17 +56,22 @@ export function CameraButton({ call, dark = false }) {
   return (
     <button type="button" className={`ib pr call-ctl ${dark ? 'call-ctl-dk' : 'lg'} ${call.camara ? 'call-ctl-white' : ''}`} disabled={call.estado !== 'CONECTADO'} onClick={call.alternarCamara}
       aria-label={call.camara ? 'Apagar cámara' : 'Encender cámara'}>
-      <Icon name="camara" size={18} stroke={2} />
+      <Icon name="camara" size={20} stroke={2.1} />
     </button>
   );
 }
 
 export function ScreenButton({ call, dark = false }) {
+  const [elegir, setElegir] = useState(false);
+  const escritorio = Boolean(window.dialoDesktop?.elegirPantalla);
   return (
-    <button type="button" className={`ib pr call-ctl ${dark ? 'call-ctl-dk' : 'lg'} ${call.pantalla ? 'call-ctl-on' : ''}`} disabled={call.estado !== 'CONECTADO'} onClick={call.alternarPantalla}
-      aria-label={call.pantalla ? 'Dejar de compartir' : 'Compartir pantalla'}>
-      <Icon name="pantalla" size={18} stroke={2} />
-    </button>
+    <>
+      <button type="button" className={`ib pr call-ctl ${dark ? 'call-ctl-dk' : 'lg'} ${call.pantalla ? 'call-ctl-on' : ''}`} disabled={call.estado !== 'CONECTADO'} onClick={() => (escritorio && !call.pantalla ? setElegir(true) : call.alternarPantalla())}
+        aria-label={call.pantalla ? 'Dejar de compartir' : 'Compartir pantalla'}>
+        <Icon name="pantalla" size={20} stroke={2.1} />
+      </button>
+      {escritorio && <SelectorPantalla open={elegir} onCerrar={() => setElegir(false)} onElegir={(fuente) => call.alternarPantalla({ audio: fuente.pantalla })} />}
+    </>
   );
 }
 
@@ -80,7 +86,7 @@ export function FullscreenButton() {
   return (
     <button type="button" className="ib pr call-ctl call-ctl-dk" aria-label={lleno ? 'Salir de pantalla completa' : 'Pantalla completa'} title={lleno ? 'Salir de pantalla completa' : 'Pantalla completa'}
       onClick={(e) => { const raiz = e.currentTarget.closest('[data-call-root]'); Promise.resolve(document.fullscreenElement ? document.exitFullscreen?.() : raiz?.requestFullscreen?.()).catch(() => {}); }}>
-      <Icon name={lleno ? 'contraer' : 'expandir'} size={18} stroke={2} />
+      <Icon name={lleno ? 'contraer' : 'expandir'} size={20} stroke={2.1} />
     </button>
   );
 }
@@ -188,7 +194,7 @@ export default function CallPanel({ canal }) {
         {participantes.error && <Notice tone="error" title={participantes.error} />}
       </div>
 
-      <CallStage personas={personas} onStopShare={call.alternarPantalla} />
+      <CallStage personas={personas} />
       <CallPill call={call} canal={canal} puedeHablar={puedeHablar} puedeCamara={puedeCamara} puedePantalla={puedePantalla} />
     </section>
   );

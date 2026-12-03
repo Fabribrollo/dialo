@@ -8,6 +8,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/backend/package.json apps/backend/package.json
 COPY apps/frontend/package.json apps/frontend/package.json
+COPY apps/desktop/package.json apps/desktop/package.json
 # Incluye prisma (CLI) para generar el cliente y aplicar migraciones con el mismo contenedor.
 RUN npm ci --workspace @dialo/backend --include-workspace-root=false --no-audit --no-fund
 
