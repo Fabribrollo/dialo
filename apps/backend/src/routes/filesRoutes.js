@@ -103,16 +103,18 @@ router.get('/shared/:tipo/:id',async(req,res)=>{
   const parsed=destination.safeParse(req.params);
   if(!parsed.success)throw new AppError(400,'VALIDATION_ERROR','Destino inválido');
   const {tipo,id}=parsed.data;
+  const antes=z.coerce.number().int().positive().optional().safeParse(req.query.antes);
+  if(!antes.success)throw new AppError(400,'VALIDATION_ERROR','Cursor inválido');
   const list = async(db) => {
     await authorize(db,tipo,id,req.user.id);
     return db.mensaje.findMany({
-      where:{[tipo==='canal'?'idCanal':'idConversacion']:id,fechaEliminacion:null,adjunto:{isNot:null}},
+      where:{[tipo==='canal'?'idCanal':'idConversacion']:id,fechaEliminacion:null,adjunto:{isNot:null},...(antes.data?{id:{lt:antes.data}}:{})},
       select:{id:true,idAutor:true,fechaCreacion:true,adjunto:{select:{id:true,nombre:true,tipo:true}}},
       orderBy:{id:'desc'},take:30,
     });
   };
   const items = tipo === 'canal' ? await withChannelPermission(id,req.user.id,'VER',list) : await list(prisma);
-  res.json({items});
+  res.json({items,siguiente:items.length===30?items[items.length-1].id:null});
 });
 router.get('/:id',async(req,res)=>{
   const id=z.coerce.number().int().positive().safeParse(req.params.id);

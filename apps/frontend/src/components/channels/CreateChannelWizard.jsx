@@ -89,7 +89,7 @@ export default function CreateChannelWizard({ idComunidad, onCreated, onCancel, 
         {PASOS.map((label, i) => (
           <button key={label} type="button" className={`ccw-step pr ${paso === i ? 'ccw-step-on' : ''}`} aria-current={paso === i ? 'step' : undefined}
             disabled={i > paso || paso === 4 || busy} onClick={() => setPaso(i)}>
-            <span className={`ccw-num ${i < paso ? 'ccw-num-done' : paso === i ? 'ccw-num-on' : ''}`}>{i < paso ? '✓' : i + 1}</span>{label}
+            <span className={`ccw-num ${i < paso ? 'ccw-num-done' : paso === i ? 'ccw-num-on' : ''}`}>{i < paso ? <Icon name="check" size={14} stroke={3} /> : i + 1}</span>{label}
           </button>
         ))}
       </nav>

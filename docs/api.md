@@ -656,7 +656,7 @@ Los archivos de `/files` y `/files/batch` se guardan en Cloudinary (carpeta `dia
 
 `GET /api/files/:id` valida permisos y responde 302 a una URL firmada de Cloudinary, con `Cache-Control: private, no-store`. Con `?download=1` el back reenvía el archivo con `Content-Disposition: attachment` y el nombre original. Eliminar un mensaje con adjunto borra el archivo de Cloudinary. En los mensajes, `adjunto` trae `{ id, nombre, tipo, tamano }` (`tamano` en bytes, `null` en adjuntos viejos). Si falla la transacción del envío o es un reintento ya confirmado, los archivos recién subidos se descartan.
 
-`GET /api/files/shared/:tipo/:id` (`tipo` = `conversacion` o `canal`) devuelve los últimos 30 mensajes con adjunto: `{ items: [{ id, idAutor, fechaCreacion, adjunto: { id, nombre, tipo } }] }`. En canales exige VER.
+`GET /api/files/shared/:tipo/:id` (`tipo` = `conversacion` o `canal`) devuelve de a 30 mensajes con adjunto, del más nuevo al más viejo: `{ items: [{ id, idAutor, fechaCreacion, adjunto: { id, nombre, tipo } }], siguiente }`. Con `?antes=<idMensaje>` trae la página siguiente; `siguiente` es `null` cuando no hay más. En canales exige VER.
 
 Requiere `20261130220000_adjuntos_cloudinary`. Los adjuntos guardados antes en la base se pasan con `npm run adjuntos:migrar -w apps/backend`; después una segunda migración elimina la columna `datos`.
 

@@ -226,7 +226,7 @@ export default function CommunityForm({ comunidad }) {
             <span className="cf-badges">
               <span className="bdg bdg-base">{tipo === 'PUBLICA' && <Icon name="publica" size={13} stroke={2} />}{tipo === 'PUBLICA' ? 'Pública' : 'Privada'}</span>
               <span className="bdg bdg-base">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 18h16M5 15l-1-8 4.5 3.5L12 5l3.5 5.5L20 7l-1 8z" /></svg>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path transform="translate(0 .5)" d="M4 18h16M5 15l-1-8 4.5 3.5L12 5l3.5 5.5L20 7l-1 8z" /></svg>
                 Tu rol: {COMMUNITY_ROLES[comunidad?.miRol ?? 'PROPIETARIO']}
               </span>
             </span>
