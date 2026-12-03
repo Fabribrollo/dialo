@@ -3,7 +3,9 @@ import URL_WORKLET from '../utils/gameAudioWorklet.js?url&no-inline';
 
 export const FORMATO_AUDIO = { frecuencia: 44100, canales: 2 };
 export const OPCIONES_VIDEO = { width: 1280, height: 720, frameRate: 60 };
-export const CODIFICACION_VIDEO = { maxBitrate: 4_500_000, maxFramerate: 60 };
+export const CODIFICACION_VIDEO = { maxBitrate: 3_000_000, maxFramerate: 60 };
+export const CODEC_VIDEO = 'h264';
+export const CODEC_RESPALDO = 'vp8';
 const BYTES_POR_CUADRO = FORMATO_AUDIO.canales * 2;
 
 export function pcmAFloat(resto, datos) {
@@ -110,6 +112,8 @@ export function useGameStream({ room }) {
       actual.publicacion = await room.localParticipant.publishTrack(actual.video, {
         source: Track.Source.ScreenShare,
         name: 'juego',
+        videoCodec: CODEC_VIDEO,
+        backupCodec: { codec: CODEC_RESPALDO, encoding: CODIFICACION_VIDEO },
         videoEncoding: CODIFICACION_VIDEO,
         simulcast: false,
         degradationPreference: 'maintain-framerate',

@@ -61,7 +61,8 @@ describe('gamepadPacket', () => {
 });
 
 describe('useGamepadSender', () => {
-  let cuadroPendiente;
+  let lectura;
+  let reloj;
   let pad;
   let room;
 
@@ -71,30 +72,35 @@ describe('useGamepadSender', () => {
     axes: [0, 0, 0, 0],
     buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })),
   });
-  const cuadro = (ahora) => act(() => cuadroPendiente(ahora));
+  const cuadro = (ahora) => act(() => {
+    reloj = ahora;
+    lectura();
+  });
   const enviados = () => room.localParticipant.publishData.mock.calls.map(([bytes, opciones]) => ({ estado: decode(bytes), opciones }));
 
   beforeEach(() => {
-    cuadroPendiente = undefined;
+    lectura = undefined;
+    reloj = 0;
     pad = crearPad();
     room = { localParticipant: { publishData: vi.fn(async () => {}) } };
-    vi.stubGlobal('requestAnimationFrame', (callback) => {
-      cuadroPendiente = callback;
+    vi.spyOn(performance, 'now').mockImplementation(() => reloj);
+    vi.stubGlobal('setInterval', (callback) => {
+      lectura = callback;
       return 1;
     });
-    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    vi.stubGlobal('clearInterval', vi.fn());
     Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [null, pad] });
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     delete navigator.getGamepads;
   });
 
   test('manda solo al host, sin confirmación y con el tópico gamepad', () => {
-    const { result } = renderHook(() => useGamepadSender({ room, identidadHost: 'usuario-1', activo: true }));
     pad.buttons[0] = { pressed: true, value: 1 };
-    cuadro(1000);
+    const { result } = renderHook(() => useGamepadSender({ room, identidadHost: 'usuario-1', activo: true }));
     expect(result.current.gamepad).toBe('Joystick de prueba');
     const [{ estado, opciones }] = enviados();
     expect(opciones).toEqual({ reliable: false, topic: 'gamepad', destinationIdentities: ['usuario-1'] });
@@ -102,20 +108,28 @@ describe('useGamepadSender', () => {
     expect(estado.secuencia).toBe(1);
   });
 
-  test('no supera 60 paquetes por segundo aunque cambie en cada cuadro', () => {
+  test('manda el cambio en la misma lectura sin esperar al próximo cuadro', () => {
     renderHook(() => useGamepadSender({ room, identidadHost: 'usuario-1', activo: true }));
-    for (let ahora = 0; ahora < 1000; ahora += 4) {
+    cuadro(20);
+    pad.buttons[0] = { pressed: true, value: 1 };
+    cuadro(24);
+    expect(enviados().at(-1).estado.botones).toBe(1);
+  });
+
+  test('no supera el tope del receptor aunque cambie en cada lectura', () => {
+    renderHook(() => useGamepadSender({ room, identidadHost: 'usuario-1', activo: true }));
+    for (let ahora = 4; ahora < 1000; ahora += 4) {
       pad.axes[0] = pad.axes[0] === 1 ? -1 : 1;
       cuadro(ahora);
     }
     const cantidad = enviados().length;
-    expect(cantidad).toBeGreaterThan(50);
-    expect(cantidad).toBeLessThanOrEqual(60);
+    expect(cantidad).toBeGreaterThan(100);
+    expect(cantidad).toBeLessThan(120);
   });
 
   test('sin cambios solo manda el keepalive cada 100 ms', () => {
     renderHook(() => useGamepadSender({ room, identidadHost: 'usuario-1', activo: true }));
-    for (let ahora = 0; ahora <= 1000; ahora += 10) cuadro(ahora);
+    for (let ahora = 10; ahora <= 1000; ahora += 10) cuadro(ahora);
     expect(enviados()).toHaveLength(11);
     expect(enviados().map(({ estado }) => estado.secuencia)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
   });
@@ -124,16 +138,16 @@ describe('useGamepadSender', () => {
     const { rerender } = renderHook((props) => useGamepadSender(props), { initialProps: { room, identidadHost: 'usuario-1', activo: true } });
     pad.buttons[1] = { pressed: true, value: 1 };
     pad.axes[0] = 0.9;
-    cuadro(0);
+    cuadro(20);
     rerender({ room, identidadHost: 'usuario-1', activo: false });
     const ultimo = enviados().at(-1).estado;
     expect(ultimo).toMatchObject({ botones: 0, ejes: [0, 0, 0, 0], gatillos: [0, 0] });
-    expect(ultimo.secuencia).toBe(2);
+    expect(ultimo.secuencia).toBe(3);
   });
 
   test('sin host o inactivo no lee ni manda nada', () => {
     renderHook(() => useGamepadSender({ room, identidadHost: null, activo: true }));
-    expect(cuadroPendiente).toBeUndefined();
+    expect(lectura).toBeUndefined();
     expect(room.localParticipant.publishData).not.toHaveBeenCalled();
   });
 

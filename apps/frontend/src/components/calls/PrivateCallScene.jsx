@@ -7,6 +7,7 @@ import Icon from '../ui/Icon.jsx';
 import CallStage from './CallStage.jsx';
 import RemotePlayBanner from './RemotePlayBanner.jsx';
 import RemotePlayPanel, { SelectorVentanas } from './RemotePlayPanel.jsx';
+import RemotePlayStats from './RemotePlayStats.jsx';
 import { CameraButton, FullscreenButton, MicrophoneButton, ScreenButton } from './CallPanel.jsx';
 import './privateCallScene.css';
 
@@ -19,6 +20,7 @@ export default function PrivateCallScene({ idConversacion }) {
   if (!visible) return null;
   const { juego, invitado } = c;
   const video = c.call.video;
+  const rolJuego = juego.puedeHostear && juego.estado !== 'inactivo' ? 'host' : invitado.estado !== 'inactivo' ? 'invitado' : null;
   const llamando = c.call.estado === 'LLAMANDO';
   const estado = c.acceptedElsewhere ? 'En otro dispositivo' : llamando ? (video ? 'Videollamando…' : 'Llamando…') : 'Conectando…';
   const cortar = (
@@ -32,6 +34,7 @@ export default function PrivateCallScene({ idConversacion }) {
         <>
           <RemotePlayBanner invitado={invitado} nombreOtro={c.other?.nombreVisible ?? 'Tu amigo'} />
           <CallStage personas={c.people} />
+          {rolJuego && <RemotePlayStats room={c.room} identidadOtro={c.identidadOtro} rol={rolJuego} />}
           {panelJuego && juego.puedeHostear && juego.estado !== 'inactivo' && <RemotePlayPanel juego={juego} nombreOtro={c.other?.nombreVisible ?? 'Tu amigo'} onCerrar={() => setPanelJuego(false)} onCambiarVentana={() => setSelectorJuego(true)} />}
           {juego.puedeHostear && <SelectorVentanas open={selectorJuego} juego={juego} onCerrar={(transmitiendo) => { setSelectorJuego(false); if (transmitiendo) setPanelJuego(true); }} />}
           <div className="pcs-pill lg dk">

@@ -3,7 +3,7 @@ const path = require('node:path');
 const { configurarCaptura } = require('./captura');
 const { registrarIpc, liberarRecursos } = require('./ipc');
 
-const URL_DIALO = app.isPackaged ? 'https://dialo.chilecentral.cloudapp.azure.com' : process.env.DIALO_URL ?? 'http://localhost:5173';
+const URL_DIALO = app.isPackaged ? 'https://dialo.com.ar' : process.env.DIALO_URL ?? 'http://localhost:5173';
 const ORIGEN_DIALO = new URL(URL_DIALO).origin;
 const PERMISOS = new Set(['media', 'display-capture', 'notifications', 'clipboard-sanitized-write', 'fullscreen']);
 
@@ -49,7 +49,8 @@ function crearVentana() {
       contextIsolation: true,
       sandbox: true,
       nodeIntegration: false,
-      webSecurity: true
+      webSecurity: true,
+      backgroundThrottling: false
     }
   });
   const contenido = ventana.webContents;
