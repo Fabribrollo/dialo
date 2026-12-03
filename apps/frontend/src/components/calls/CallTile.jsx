@@ -5,7 +5,7 @@ import Icon from '../ui/Icon.jsx';
 export function SpeakingIcon() {
   return (
     <svg width="16" height="12" viewBox="0 0 20 16" aria-hidden="true" style={{ fill: 'currentColor' }}>
-      <rect x="0" y="5" width="3" height="6" rx="1.5" /><rect x="5.5" y="1" width="3" height="14" rx="1.5" /><rect x="11" y="4" width="3" height="8" rx="1.5" /><rect x="16.5" y="6" width="3" height="4" rx="1.5" />
+      <rect x=".25" y="5" width="3" height="6" rx="1.5" /><rect x="5.75" y="1" width="3" height="14" rx="1.5" /><rect x="11.25" y="4" width="3" height="8" rx="1.5" /><rect x="16.75" y="6" width="3" height="4" rx="1.5" />
     </svg>
   );
 }

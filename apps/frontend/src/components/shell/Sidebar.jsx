@@ -131,7 +131,7 @@ export default function Sidebar() {
       <div className="side-activity" ref={setActivitySlot} />
       <div className="side-browser" hidden={activityOpen}>
       <label className="lg side-search">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(19,19,22,.6)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(19,19,22,.6)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><g transform="translate(-.5 -.5)"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></g></svg>
         <input type="text" placeholder="Buscar" aria-label="Buscar" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
       </label>
 

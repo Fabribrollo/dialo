@@ -45,6 +45,7 @@ export function useMessageInteractions({id,event,action,messages,usuario,connect
  const sendFeature=useCallback(payload=>{const c=ref.current;return c.action(c.event.replace(':interact',':send'),{[c.event.startsWith('channel-')?'idCanal':'idConversacion']:c.id,...payload});},[]);
  const accept=useCallback(message=>ref.current.acceptMessages?.([message]),[]);
  const locate=useCallback(message=>{ref.current.onLocate?.();locatePages.current=0;setPins(null);setLocating(message);setStep(n=>n+1);},[]);
+ useEffect(()=>{const on=e=>{const d=e.detail,c=ref.current;if(d?.tipo===(c.event.startsWith('channel-')?'canal':'conversacion')&&d.id===c.id)locate(d.mensaje);};window.addEventListener('dialo:locate-message',on);return()=>window.removeEventListener('dialo:locate-message',on);},[locate]);
  useEffect(()=>{
   if(!locating)return;
   const node=document.querySelector(`[data-message-id="${locating.id}"]`);
@@ -66,7 +67,7 @@ export function ReplyQuote({message}){
  if(!original)return null;const loaded=context?.messageById?.get(original.id),current=loaded??original;
  return <blockquote className="message-quote"><b>{original.autor}</b><span>{preview(current)}</span></blockquote>;
 }
-export function ReplyComposer(){const c=useContext(MessageInteractionContext);return c?.reply?<div className="reply-composer" role="status"><span><b>Respondiendo a {c.reply.autorNombre??c.reply.autor?.nombreVisible??'este mensaje'}</b><small>{preview(c.reply)}</small></span><button type="button" aria-label="Cancelar respuesta" onClick={()=>c.setReply(null)}>×</button></div>:null;}
+export function ReplyComposer(){const c=useContext(MessageInteractionContext);return c?.reply?<div className="reply-composer" role="status"><span><b>Respondiendo a {c.reply.autorNombre??c.reply.autor?.nombreVisible??'este mensaje'}</b><small>{preview(c.reply)}</small></span><button type="button" aria-label="Cancelar respuesta" onClick={()=>c.setReply(null)}><Icon name="cerrar" size={16} stroke={2.2}/></button></div>:null;}
 export function PinnedMessages(){
  const c=useContext(MessageInteractionContext),[index,setIndex]=useState(0);
  const visiblePins=c?(c.pinsReady?c.pinned:mergePins(c.pinned??[],c.messages)):[];
@@ -100,7 +101,7 @@ export function MessageOptions({message,onEdit,onDelete,connected=true}){
  async function run(operation){if(busy)return;setBusy(true);try{await operation();close(true);}catch(e){avisar({tipo:'error',texto:e.message||'No se pudo completar la acción.'});}finally{setBusy(false);}}
  const reaction=emoji=>run(()=>context.interact({accion:'reaccionar',idMensaje:message.id,emoji:message.reacciones?.find(r=>r.usuarios.includes(context.usuario?.id))?.emoji===emoji?null:emoji}));
  if(deleted||!available)return null;
- return <span className="message-options"><button ref={trigger} type="button" className="message-options-trigger pr" aria-haspopup="menu" aria-expanded={open} aria-label="Opciones del mensaje" onClick={()=>{document.dispatchEvent(new CustomEvent('dialo:message-menu',{detail:message.id}));setOpen(v=>!v);}}><span aria-hidden="true">•••</span></button>
+ return <span className="message-options"><button ref={trigger} type="button" className="message-options-trigger pr" aria-haspopup="menu" aria-expanded={open} aria-label="Opciones del mensaje" onClick={()=>{document.dispatchEvent(new CustomEvent('dialo:message-menu',{detail:message.id}));setOpen(v=>!v);}}><Icon name="puntos" size={16}/></button>
  {open&&createPortal(<div ref={menu} style={position} role="menu" aria-label="Acciones del mensaje" className="message-menu lg">
  {context?.canWrite&&<div className="message-quick-reactions" role="group" aria-label="Reaccionar">{EMOJIS.map(emoji=><button type="button" key={emoji} role="menuitem" disabled={!connected||busy} aria-label={`Reaccionar ${emoji}`} onClick={()=>reaction(emoji)}>{emoji}</button>)}</div>}
  {context?.canWrite&&!message.idHilo&&<button type="button" role="menuitem" disabled={!connected||busy} onClick={()=>{context.chooseReply(message);close();}}>Responder</button>}
