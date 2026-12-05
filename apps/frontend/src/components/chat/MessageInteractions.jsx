@@ -97,6 +97,16 @@ export function MessageOptions({message,onEdit,onDelete,connected=true}){
   document.addEventListener('pointerdown',outside);document.addEventListener('keydown',key);document.addEventListener('dialo:message-menu',another);window.addEventListener('resize',place);window.addEventListener('scroll',place,true);
   return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);document.removeEventListener('dialo:message-menu',another);window.removeEventListener('resize',place);window.removeEventListener('scroll',place,true);};
  },[open,message.id]);
+ useEffect(()=>{const zona=trigger.current?.parentElement?.parentElement;if(!zona||!window.matchMedia?.('(pointer: coarse)').matches)return;
+  let timer=null,inicio=null,abierto=false;
+  const cancelar=()=>{clearTimeout(timer);timer=null;};
+  const tocar=e=>{if(e.touches.length!==1||e.target.closest?.('a,button:not(.message-options-trigger),input,textarea,video,audio'))return;inicio=[e.touches[0].clientX,e.touches[0].clientY];abierto=false;cancelar();timer=setTimeout(()=>{timer=null;abierto=true;navigator.vibrate?.(12);document.dispatchEvent(new CustomEvent('dialo:message-menu',{detail:message.id}));setOpen(true);},480);};
+  const mover=e=>{if(timer&&inicio&&Math.hypot(e.touches[0].clientX-inicio[0],e.touches[0].clientY-inicio[1])>10)cancelar();};
+  const soltar=e=>{cancelar();if(abierto){e.preventDefault();abierto=false;}};
+  const menuNativo=e=>e.preventDefault();
+  zona.addEventListener('touchstart',tocar,{passive:true});zona.addEventListener('touchmove',mover,{passive:true});zona.addEventListener('touchend',soltar);zona.addEventListener('touchcancel',cancelar);zona.addEventListener('contextmenu',menuNativo);
+  return()=>{cancelar();zona.removeEventListener('touchstart',tocar);zona.removeEventListener('touchmove',mover);zona.removeEventListener('touchend',soltar);zona.removeEventListener('touchcancel',cancelar);zona.removeEventListener('contextmenu',menuNativo);};
+ },[message.id,deleted,available]);
  useEffect(()=>{if(deleted)close();},[deleted]);
  async function run(operation){if(busy)return;setBusy(true);try{await operation();close(true);}catch(e){avisar({tipo:'error',texto:e.message||'No se pudo completar la acción.'});}finally{setBusy(false);}}
  const reaction=emoji=>run(()=>context.interact({accion:'reaccionar',idMensaje:message.id,emoji:message.reacciones?.find(r=>r.usuarios.includes(context.usuario?.id))?.emoji===emoji?null:emoji}));

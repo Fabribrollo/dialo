@@ -34,6 +34,7 @@ const silenceUntil = (silencio) => silencio?.fechaVencimiento
   : 'No tiene vencimiento.';
 import '../styles/members.css';
 import '../components/channels/channelList.css';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 function ChannelsWorkspace({ comunidad, refreshCommunity }) {
   const { canalId: param } = useParams();
@@ -51,6 +52,7 @@ function ChannelsWorkspace({ comunidad, refreshCommunity }) {
   const creating = param === 'nuevo';
   const selectedId = /^\d+$/.test(param ?? '') ? Number(param) : NaN;
   const selected = list.items.find((c) => c.id === selectedId);
+  usePageTitle(selected ? `${selected.nombre} · ${comunidad.nombre}` : null, 2);
   const canManage = ['PROPIETARIO','ADMIN'].includes(comunidad.miRol)||comunidad.misPermisos?.includes('GESTIONAR_CANALES')||selected?.misPermisos.includes('GESTIONAR_CANALES');
   const [drafts, setDrafts] = useDraftMap('canal');
   const guard=useGuardedAction();

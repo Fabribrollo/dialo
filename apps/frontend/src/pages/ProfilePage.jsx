@@ -11,8 +11,10 @@ import Icon from '../components/ui/Icon.jsx';
 import Notice from '../components/ui/Notice.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import '../styles/page.css';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 export default function ProfilePage() {
+  usePageTitle('Perfil');
   const { logout } = useAuth();
   const guard=useGuardedAction();
   const [saliendo, setSaliendo] = useState(false);

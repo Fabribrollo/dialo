@@ -234,3 +234,5 @@
 .landing-inicio .landing-bajar i { position: absolute; left: 11px; top: 8px; width: 4px; height: 8px; border-radius: 2px; background: #131316; transform: none; animation: landing-raton 1.6s ease-in-out infinite; }
 @keyframes landing-raton { 0%, 100% { transform: translateY(0); opacity: .35; } 50% { transform: translateY(8px); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .landing-inicio .landing-bajar i { animation: none; transform: none; opacity: 1; } }
+
+@media (max-width: 760px), (pointer: coarse) { .landing-inicio .landing-bajar { display: none; } }

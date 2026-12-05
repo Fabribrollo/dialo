@@ -9,10 +9,12 @@ import Icon from '../components/ui/Icon.jsx';
 import Notice from '../components/ui/Notice.jsx';
 import '../styles/page.css';
 import '../styles/communitiesList.css';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 export const COMMUNITY_ROLES = { PROPIETARIO: 'Propietario', ADMIN: 'Admin', MODERADOR: 'Moderador', INTEGRANTE: 'Integrante' };
 
 export default function CommunitiesPage() {
+  usePageTitle('Comunidades');
   const { items, loading, error, reload } = useCommunities();
   const { state } = useLocation();
   const navigate = useNavigate();

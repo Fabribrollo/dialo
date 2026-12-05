@@ -7,6 +7,7 @@ import { CommunityHeader } from './CommunityNav.jsx';
 import CommunitySettingsNav from './CommunitySettingsNav.jsx';
 import '../../styles/page.css';
 import './communityNav.css';
+import { usePageTitle } from '../../hooks/usePageTitle.js';
 
 export function useCommunityDetail() {
   return useOutletContext();
@@ -16,6 +17,7 @@ export default function CommunityLayout() {
   const { id: param, canalId } = useParams();
   const id = /^\d+$/.test(param ?? '') ? Number(param) : NaN;
   const detail = useCommunity(id);
+  usePageTitle(detail.comunidad?.nombre, 1);
   const enCanal = /^\d+$/.test(canalId ?? '');
   useLostCommunity(detail.lost);
   if (!detail.comunidad) return <div className="page"><div className="page-body"><CommunityState {...detail} /></div></div>;

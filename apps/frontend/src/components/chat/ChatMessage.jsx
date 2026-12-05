@@ -43,13 +43,14 @@ function ChatMessage({ mensaje, own, first, connected, onEdit, onDelete, autor }
 
   const canModify = !mensaje.registroLlamada;
   const editAction=mensaje.adjunto?undefined:onEdit;
-  const conTexto = !mensaje.eliminado && !editing && (!mensaje.adjunto || mensaje.contenido !== 'Archivo adjunto');
-  const etiquetas = <>{!mensaje.eliminado && mensaje.fechaFijado && <span className="message-pinned">Fijado</span>}{!mensaje.eliminado && !mensaje.adjunto && mensaje.fechaEdicion && <span className="msg-edited">editado</span>}</>;
+    const etiquetas = <>{!mensaje.eliminado && mensaje.fechaFijado && <span className="message-pinned">Fijado</span>}{!mensaje.eliminado && !mensaje.adjunto && mensaje.fechaEdicion && <span className="msg-edited">editado</span>}</>;
   const meta = <>{etiquetas}<time dateTime={mensaje.fechaCreacion} title={cuando}>{hora(mensaje.fechaCreacion)}</time></>;
   const forma = `${own ? 'msg-own' : 'msg-other'} ${first ? 'msg-first' : ''}`;
   const conAutor = autor && !own;
   const codigos = useMemo(() => (mensaje.contenido ? [...new Set([...mensaje.contenido.matchAll(INVITE_LINK)].map((m) => m[1]))] : []), [mensaje.contenido]);
-  const contenido = useMemo(() => (mensaje.contenido ? linkify(mensaje.contenido) : null), [mensaje.contenido]);
+  const visible = useMemo(() => (mensaje.contenido ? mensaje.contenido.replace(INVITE_LINK, '').replace(/[ \t]+$/gm, '').trim() : ''), [mensaje.contenido]);
+  const contenido = useMemo(() => (visible ? linkify(visible) : null), [visible]);
+  const conTexto = !mensaje.eliminado && !editing && (!mensaje.adjunto || mensaje.contenido !== 'Archivo adjunto') && (!codigos.length || Boolean(visible));
 
   if (mensaje.registroLlamada && !mensaje.eliminado) {
     const perdida = /perdida|rechazada|cancelada|ocupada|no iniciada/i.test(mensaje.contenido ?? '');

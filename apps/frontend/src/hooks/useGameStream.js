@@ -2,8 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import URL_WORKLET from '../utils/gameAudioWorklet.js?url&no-inline';
 
 export const FORMATO_AUDIO = { frecuencia: 44100, canales: 2 };
-export const OPCIONES_VIDEO = { width: 1280, height: 720, frameRate: 60 };
-export const CODIFICACION_VIDEO = { maxBitrate: 3_000_000, maxFramerate: 60 };
+export const OPCIONES_VIDEO = { width: 1280, height: 720 };
+export const CALIDADES = {
+  fluido: { frameRate: 30, maxBitrate: 2_500_000 },
+  calidad: { frameRate: 60, maxBitrate: 3_000_000 },
+};
+export const CALIDAD_INICIAL = 'fluido';
+export const codificacionDe = (calidad) => ({ maxBitrate: CALIDADES[calidad].maxBitrate, maxFramerate: CALIDADES[calidad].frameRate });
 export const CODEC_VIDEO = 'h264';
 export const CODEC_RESPALDO = 'vp8';
 const BYTES_POR_CUADRO = FORMATO_AUDIO.canales * 2;
@@ -17,12 +22,13 @@ export function pcmAFloat(resto, datos) {
   return { muestras: Float32Array.from(enteros, (muestra) => muestra / 32768), resto: bytes.slice(utiles) };
 }
 
-async function capturar(escritorio, idVentana) {
+async function capturar(escritorio, idVentana, calidad) {
+  const { frameRate } = CALIDADES[calidad];
   const { audio } = await escritorio.elegirVentana(idVentana);
-  const flujo = await navigator.mediaDevices.getDisplayMedia({ video: OPCIONES_VIDEO, audio: false });
+  const flujo = await navigator.mediaDevices.getDisplayMedia({ video: { ...OPCIONES_VIDEO, frameRate }, audio: false });
   const video = flujo.getVideoTracks()[0];
   video.contentHint = 'motion';
-  await video.applyConstraints({ frameRate: OPCIONES_VIDEO.frameRate }).catch(() => {});
+  await video.applyConstraints({ frameRate }).catch(() => {});
   return { audio, video };
 }
 
@@ -33,6 +39,8 @@ export function useGameStream({ room }) {
   const [sinAudio, setSinAudio] = useState(false);
   const [error, setError] = useState('');
   const recursos = useRef(null);
+  const [calidad, setCalidad] = useState(CALIDAD_INICIAL);
+  const calidadActual = useRef(CALIDAD_INICIAL);
 
   const liberar = useCallback(async (actual) => {
     if (!actual) return;
@@ -105,7 +113,7 @@ export function useGameStream({ room }) {
     try {
       const { Track } = await import('livekit-client');
       if (room.localParticipant.isScreenShareEnabled) await room.localParticipant.setScreenShareEnabled(false);
-      const { audio, video } = await capturar(window.dialoDesktop, idVentana);
+      const { audio, video } = await capturar(window.dialoDesktop, idVentana, calidadActual.current);
       actual.video = video;
       if (!vigente()) return liberar(actual);
       vigilarFin(actual);
@@ -113,8 +121,8 @@ export function useGameStream({ room }) {
         source: Track.Source.ScreenShare,
         name: 'juego',
         videoCodec: CODEC_VIDEO,
-        backupCodec: { codec: CODEC_RESPALDO, encoding: CODIFICACION_VIDEO },
-        videoEncoding: CODIFICACION_VIDEO,
+        backupCodec: { codec: CODEC_RESPALDO, encoding: codificacionDe(calidadActual.current) },
+        videoEncoding: codificacionDe(calidadActual.current),
         simulcast: false,
         degradationPreference: 'maintain-framerate',
       });
@@ -136,7 +144,7 @@ export function useGameStream({ room }) {
     setError('');
     const vigente = () => recursos.current === actual;
     try {
-      const { audio, video } = await capturar(window.dialoDesktop, idVentana);
+      const { audio, video } = await capturar(window.dialoDesktop, idVentana, calidadActual.current);
       if (!vigente()) {
         video.stop();
         return false;
@@ -166,5 +174,23 @@ export function useGameStream({ room }) {
     };
   }, [room, cortar]);
 
-  return { ventanas, cargarVentanas, empezar, cambiar, cortar, transmitiendo, sinAudio, error };
+  const elegirCalidad = useCallback(async (nueva) => {
+    if (!CALIDADES[nueva]) return;
+    calidadActual.current = nueva;
+    setCalidad(nueva);
+    const actual = recursos.current;
+    if (!actual?.video) return;
+    const { frameRate, maxBitrate } = CALIDADES[nueva];
+    await actual.video.applyConstraints({ frameRate }).catch(() => {});
+    const sender = actual.publicacion?.track?.sender;
+    if (!sender) return;
+    const parametros = sender.getParameters();
+    (parametros.encodings ?? []).forEach((codificacion) => {
+      codificacion.maxBitrate = maxBitrate;
+      codificacion.maxFramerate = frameRate;
+    });
+    await sender.setParameters(parametros).catch(() => {});
+  }, []);
+
+  return { ventanas, cargarVentanas, empezar, cambiar, cortar, transmitiendo, sinAudio, error, calidad, elegirCalidad };
 }

@@ -6,10 +6,12 @@ import Icon from '../components/ui/Icon.jsx';
 import AuthError from '../components/AuthError.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useSubmit } from '../hooks/useSubmit.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 const correoValido = (c) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c);
 
 export default function ForgotPasswordPage() {
+  usePageTitle('Recuperar contraseña');
   const { forgotPassword } = useAuth();
   const { submit, enviando, error, errorDe } = useSubmit(forgotPassword);
   const [enviado, setEnviado] = useState(false);

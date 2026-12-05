@@ -3,8 +3,10 @@ import CreateCommunityWizard from '../components/communities/CreateCommunityWiza
 import '../components/communities/communityForm.css';
 import Icon from '../components/ui/Icon.jsx';
 import '../styles/page.css';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 export default function CommunityFormPage() {
+  usePageTitle('Nueva comunidad');
   const navigate = useNavigate();
   return (
     <div className="page">

@@ -32,6 +32,10 @@
 .rp-window img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: #000; }
 .rp-window span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rp-window-on { border-color: var(--acc); }
+.rp-quality { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rp-quality-opt { padding: 8px 10px; border: 2px solid transparent; border-radius: 12px; display: flex; flex-direction: column; gap: 2px; background: rgba(255, 255, 255, .06); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.rp-quality-on { border-color: #c2adff; background: rgba(194, 173, 255, .14); }
+.rp-quality-opt:focus-visible { outline: 2px solid #c2adff; outline-offset: 2px; }
 .rp-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .rp-actions .rp-btn { flex: 1 1 auto; }
 .rp-btn { height: 36px; padding: 0 14px; border: 0; border-radius: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: rgba(255, 255, 255, .12); color: #fff; font: inherit; font-weight: 600; font-size: 13px; cursor: pointer; }

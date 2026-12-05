@@ -84,6 +84,8 @@ export function useRemotePlayHost({ room, identidadOtro }) {
     ventanas: stream.ventanas,
     cargarVentanas: stream.cargarVentanas,
     sinAudio: stream.sinAudio,
+    calidad: stream.calidad,
+    elegirCalidad: stream.elegirCalidad,
     recibiendo: receptor.recibiendo,
     error: error || stream.error,
     transmitir,

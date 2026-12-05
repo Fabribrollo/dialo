@@ -37,7 +37,7 @@ it('presenta Dialo y ofrece crear cuenta o entrar desde la raíz pública', () =
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Dialo');
   expect(screen.getAllByRole('button', { name: /Crear cuenta/ }).length).toBeGreaterThan(0);
   expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login');
-  expect(document.title).toBe('Dialo: mensajes, voz y comunidades');
+  expect(document.title).toBe('dialo');
 });
 
 it('crear cuenta lleva al registro después de la animación y entrar abre login', async () => {

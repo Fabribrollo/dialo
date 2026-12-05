@@ -7,12 +7,14 @@ import AuthError from '../components/AuthError.jsx';
 import AuthMessage, { linkIcon } from '../components/AuthMessage.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useSubmit } from '../hooks/useSubmit.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 function pedirOtro(navigate) {
   return <Button size="sm" onClick={() => navigate('/forgot-password')}>Pedir un enlace nuevo</Button>;
 }
 
 export default function ResetPasswordPage() {
+  usePageTitle('Nueva contraseña');
   const [params] = useSearchParams();
   const token = params.get('token');
   const navigate = useNavigate();

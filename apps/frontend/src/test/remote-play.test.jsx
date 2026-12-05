@@ -266,6 +266,14 @@ describe('botón Jugar', () => {
     expect(screen.queryByRole('button', { name: 'Pausar' })).toBeNull();
   });
 
+  test('el panel deja elegir entre fluido y calidad', () => {
+    const juego = { puedeHostear: true, estado: 'transmitiendo', control: 'libre', ventana: { nombre: 'Juego' }, calidad: 'fluido', elegirCalidad: vi.fn(), dejarDeTransmitir: vi.fn() };
+    render(<RemotePlayPanel juego={juego} nombreOtro="Ana" onCerrar={vi.fn()} onCambiarVentana={vi.fn()} />);
+    expect(screen.getByRole('radio', { name: /Fluido/ })).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(screen.getByRole('radio', { name: /Calidad/ }));
+    expect(juego.elegirCalidad).toHaveBeenCalledWith('calidad');
+  });
+
   test('el aviso de la barra corta la transmisión', () => {
     const juego = { puedeHostear: true, estado: 'jugando', ventana: { nombre: 'Juego' }, dejarDeTransmitir: vi.fn() };
     render(<TransmisionChip juego={juego} />);

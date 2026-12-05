@@ -7,8 +7,10 @@ import Segmented from '../components/ui/Segmented.jsx';
 import Notice from '../components/ui/Notice.jsx';
 import { useFriends } from '../hooks/useFriends.js';
 import '../styles/friends.css';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 export default function AmigosPage() {
+  usePageTitle('Amigos');
   const friends = useFriends();
   const [tab, setTab] = useState('amigos');
   const pendientes = friends.recibidas.length;

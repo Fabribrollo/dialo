@@ -28,6 +28,7 @@ import { distanciaAlFinal, fijarDistanciaAlFinal, formatDay } from '../../utils/
 import '../../styles/dm.css';
 import './channelChat.css';
 import CommunityActionDialog from '../communities/CommunityActionDialog.jsx';
+import { DefaultChannel } from '../shell/ProfileExplorer.jsx';
 
 
 export default function ChannelChat({ canal, draft, setDraft, buscar = '',setBuscar }) {
@@ -127,6 +128,7 @@ export default function ChannelChat({ canal, draft, setDraft, buscar = '',setBus
     <PinnedMessages/><div className="dm-body">
       <div className="dm-scroll" ref={viewport} onScroll={reading.onScroll}>
         <SearchResults value={buscar} onChange={setBuscar} search={search} />
+        <DefaultChannel canal={canal} />
         <MediaGalleryProvider messages={history.messages} onDelete={borrar} canDelete={mayDelete} connected={history.connected}><ol className="dm-list" aria-label="Historial del canal">
           {history.cursor && <li className="dm-older" ref={olderRef}><Button size="sm" variant="secundario" loading={history.loadingOlder} disabled={history.loading} onClick={cargarAnteriores}>{history.loadingOlder ? 'Cargando…' : 'Cargar mensajes anteriores'}</Button></li>}
           {history.loading && !history.messages.length && <li className="dm-skeleton"><SkeletonMessages /></li>}
