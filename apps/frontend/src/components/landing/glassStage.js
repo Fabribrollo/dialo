@@ -258,10 +258,10 @@ export function createGlassStage(logic) {
     g.font = '900 ' + fs.toFixed(1) + 'px "Archivo", system-ui, sans-serif';
     try { g.letterSpacing = (-22 * fs / 390).toFixed(1) + 'px'; } catch (e) {}
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    A = { W: W, fs: fs };
+    A = { W: W, fs: fs, y: asp < 0.8 ? 300 : (logic.wordY || 470) };
     for (var i = 0; i < 5; i++) {
       g.fillStyle = '#131316';
-      g.fillText(i === 4 && logic.empText ? logic.empText : WORDS[i], W / 2, (i + 1) * 1000 + (logic.wordY || 470));
+      g.fillText(i === 4 && logic.empText ? logic.empText : WORDS[i], W / 2, (i + 1) * 1000 + A.y);
     }
     var hc = heroCfg(), hl = hc.lines;
     var hp = heroPos(asp), Sh = Math.min(1, asp * 0.95);
@@ -297,7 +297,7 @@ export function createGlassStage(logic) {
     g.font = '900 ' + A.fs.toFixed(1) + 'px "Archivo", system-ui, sans-serif';
     try { g.letterSpacing = (-22 * A.fs / 390).toFixed(1) + 'px'; } catch (e) {}
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#131316';
-    g.fillText(text, A.W / 2, logic.wordY || 470);
+    g.fillText(text, A.W / 2, A.y);
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, wc);

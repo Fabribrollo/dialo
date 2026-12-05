@@ -38,6 +38,7 @@ import Composer from '../components/chat/Composer.jsx';
 import ChatSearch, { filterMessages } from '../components/chat/ChatSearch.jsx';
 import '../styles/dm.css';
 import { presenciaDe, textoPresencia } from '../utils/presence.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 
 function sendError(e) {
@@ -54,6 +55,7 @@ function Chat({ id, draft, setDraft }) {
   const { items, remember, reload: reloadList, connected, getRevision } = useConversations();
   const navigate = useNavigate();
   const chat = items.find((c) => c.id === id);
+  usePageTitle(chat?.otroUsuario?.nombreVisible, 1);
   const history = useMessages(id);
 
   const [error, setError] = useState(null);
@@ -260,6 +262,7 @@ function Chat({ id, draft, setDraft }) {
 }
 
 export default function ConversationsPage() {
+  usePageTitle('Chats');
   const { id } = useParams();
   const navigate = useNavigate();
   const selected = id ? Number(id) : null;

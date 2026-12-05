@@ -10,6 +10,7 @@ import Icon, { Spinner } from '../components/ui/Icon.jsx';
 import Notice from '../components/ui/Notice.jsx';
 import { initials } from '../components/ui/Avatar.jsx';
 import '../styles/invitationPage.css';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 const ERRORS = {
   INVITATION_NOT_FOUND: 'La invitación no existe o el enlace es incorrecto.',
@@ -21,6 +22,7 @@ const ERRORS = {
 };
 
 export default function InvitationPage() {
+  usePageTitle('Invitación');
   const { codigo } = useParams();
   const valid = validInvitationCode(codigo);
   const [result, setResult] = useState({ codigo: null, comunidad: null, error: null });

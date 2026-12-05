@@ -14,31 +14,32 @@ const cuando = (fecha) => {
   return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }).replace('.', '');
 };
 const esMedio = (m) => /^(image|video)\//.test(m.adjunto.tipo);
-const irAlMensaje = (idConversacion, m) => window.dispatchEvent(new CustomEvent('dialo:locate-message', { detail: { tipo: 'conversacion', id: idConversacion, mensaje: { id: m.id } } }));
+const irAlMensaje = (tipo, id, m) => window.dispatchEvent(new CustomEvent('dialo:locate-message', { detail: { tipo, id, mensaje: { id: m.id } } }));
 
-function useCompartidos(idConversacion) {
+function useCompartidos(tipo, id) {
   const socket = useSocket();
   const [estado, setEstado] = useState({ items: null, siguiente: null, cargando: false });
   const cargar = useCallback((antes) => {
     setEstado((e) => ({ ...e, cargando: true }));
-    return api.get(`/files/shared/conversacion/${idConversacion}${antes ? `?antes=${antes}` : ''}`)
+    return api.get(`/files/shared/${tipo}/${id}${antes ? `?antes=${antes}` : ''}`)
       .then((r) => setEstado((e) => ({ items: antes ? [...(e.items ?? []), ...(r.items ?? [])] : (r.items ?? []), siguiente: r.siguiente ?? null, cargando: false })))
       .catch(() => setEstado((e) => ({ ...e, items: e.items ?? [], cargando: false })));
-  }, [idConversacion]);
+  }, [tipo, id]);
   useEffect(() => {
     setEstado({ items: null, siguiente: null, cargando: false });
     cargar();
-    const cambio = (m) => { if ((m?.mensaje ?? m)?.idConversacion === idConversacion) cargar(); };
-    socket?.on('message:new', cambio);
-    socket?.on('message:deleted', cambio);
-    return () => { socket?.off('message:new', cambio); socket?.off('message:deleted', cambio); };
-  }, [idConversacion, socket, cargar]);
+    const campo = tipo === 'canal' ? 'idCanal' : 'idConversacion', prefijo = tipo === 'canal' ? 'channel-message' : 'message';
+    const cambio = (m) => { if ((m?.mensaje ?? m)?.[campo] === id) cargar(); };
+    socket?.on(`${prefijo}:new`, cambio);
+    socket?.on(`${prefijo}:deleted`, cambio);
+    return () => { socket?.off(`${prefijo}:new`, cambio); socket?.off(`${prefijo}:deleted`, cambio); };
+  }, [tipo, id, socket, cargar]);
   return { ...estado, mas: () => estado.siguiente && cargar(estado.siguiente) };
 }
 
-function Miniatura({ m, idConversacion }) {
+function Miniatura({ m, destino }) {
   return (
-    <button type="button" className="sic-thumb" onClick={() => irAlMensaje(idConversacion, m)} aria-label={`Ir al mensaje con ${m.adjunto.nombre}`}>
+    <button type="button" className="sic-thumb" onClick={() => irAlMensaje(destino.tipo, destino.id, m)} aria-label={`Ir al mensaje con ${m.adjunto.nombre}`}>
       {m.adjunto.tipo.startsWith('video/')
         ? <><video src={`${API_URL}/files/${m.adjunto.id}`} muted playsInline preload="metadata" /><span className="sic-play" aria-hidden="true"><Icon name="play" size={14} /></span></>
         : <img src={`${API_URL}/files/${m.adjunto.id}`} alt="" loading="lazy" />}
@@ -46,19 +47,20 @@ function Miniatura({ m, idConversacion }) {
   );
 }
 
-function Archivo({ m, idConversacion, autor }) {
+function Archivo({ m, destino, autor }) {
   const ext = (m.adjunto.nombre.split('.').pop() ?? '').toUpperCase().slice(0, 4);
   return (
-    <button type="button" className="sic-file" onClick={() => irAlMensaje(idConversacion, m)}>
+    <button type="button" className="sic-file" onClick={() => irAlMensaje(destino.tipo, destino.id, m)}>
       <span className="sic-file-ic">{m.adjunto.tipo.startsWith('audio/') ? <Icon name="microfono" size={18} /> : ext || 'DOC'}</span>
       <span className="sic-file-text"><b>{m.adjunto.nombre}</b><span>{[autor(m), cuando(m.fechaCreacion)].filter(Boolean).join(' · ')}</span></span>
     </button>
   );
 }
 
-export default function SharedInChat({ idConversacion, miId, otro, siempre = false, onVerTodo }) {
-  const { items } = useCompartidos(idConversacion);
-  const autor = (m) => (m.idAutor === miId ? 'Vos' : otro?.nombreVisible?.split(' ')[0] ?? '');
+export default function SharedInChat({ idConversacion, idCanal, miId, otro, siempre = false, onVerTodo }) {
+  const destino = idCanal ? { tipo: 'canal', id: idCanal } : { tipo: 'conversacion', id: idConversacion };
+  const { items } = useCompartidos(destino.tipo, destino.id);
+  const autor = (m) => (m.idAutor === miId ? 'Vos' : m.autor?.nombreVisible?.split(' ')[0] ?? otro?.nombreVisible?.split(' ')[0] ?? '');
   const titulo = (
     <div className="sic-head">
       <h3 id="sic-titulo" className="sic-title">Compartido</h3>
@@ -76,21 +78,22 @@ export default function SharedInChat({ idConversacion, miId, otro, siempre = fal
   return (
     <section className="public-profile-section sic" aria-labelledby="sic-titulo">
       {titulo}
-      {medios.length > 0 && <div className="sic-grid">{medios.map((m) => <Miniatura key={m.id} m={m} idConversacion={idConversacion} />)}</div>}
-      {archivos.map((m) => <Archivo key={m.id} m={m} idConversacion={idConversacion} autor={autor} />)}
+      {medios.length > 0 && <div className="sic-grid">{medios.map((m) => <Miniatura key={m.id} m={m} destino={destino} />)}</div>}
+      {archivos.map((m) => <Archivo key={m.id} m={m} destino={destino} autor={autor} />)}
     </section>
   );
 }
 
-export function SharedDirectory({ idConversacion, miId, otro, onVolver }) {
-  const { items, siguiente, cargando, mas } = useCompartidos(idConversacion);
+export function SharedDirectory({ idConversacion, idCanal, miId, otro, onVolver, volverLabel = 'Volver al perfil' }) {
+  const destino = idCanal ? { tipo: 'canal', id: idCanal } : { tipo: 'conversacion', id: idConversacion };
+  const { items, siguiente, cargando, mas } = useCompartidos(destino.tipo, destino.id);
   const [vista, setVista] = useState('medios');
-  const autor = (m) => (m.idAutor === miId ? 'Vos' : otro?.nombreVisible?.split(' ')[0] ?? '');
+  const autor = (m) => (m.idAutor === miId ? 'Vos' : m.autor?.nombreVisible?.split(' ')[0] ?? otro?.nombreVisible?.split(' ')[0] ?? '');
   const lista = (items ?? []).filter((m) => (vista === 'medios') === esMedio(m));
   return (
     <section className="sic-dir" aria-labelledby="sic-dir-titulo">
       <header className="sic-dir-head">
-        <button type="button" className="ib" onClick={onVolver} aria-label="Volver al perfil"><Icon name="atras" size={18} stroke={2.2} /></button>
+        <button type="button" className="ib" onClick={onVolver} aria-label={volverLabel}><Icon name="atras" size={18} stroke={2.2} /></button>
         <h2 id="sic-dir-titulo" className="dsp">Compartido</h2>
       </header>
       <Segmented label="Tipo de archivo" value={vista} onChange={setVista} options={[{ value: 'medios', label: 'Fotos y videos' }, { value: 'archivos', label: 'Archivos' }]} />
@@ -98,8 +101,8 @@ export function SharedDirectory({ idConversacion, miId, otro, onVolver }) {
         {items === null ? <p className="sic-empty">Cargando…</p>
           : !lista.length ? <p className="sic-empty">{vista === 'medios' ? 'No hay fotos ni videos' : 'No hay archivos'}</p>
           : vista === 'medios'
-            ? <div className="sic-grid">{lista.map((m) => <Miniatura key={m.id} m={m} idConversacion={idConversacion} />)}</div>
-            : <div className="sic-dir-list">{lista.map((m) => <Archivo key={m.id} m={m} idConversacion={idConversacion} autor={autor} />)}</div>}
+            ? <div className="sic-grid">{lista.map((m) => <Miniatura key={m.id} m={m} destino={destino} />)}</div>
+            : <div className="sic-dir-list">{lista.map((m) => <Archivo key={m.id} m={m} destino={destino} autor={autor} />)}</div>}
         {siguiente && <button type="button" className="btn sic-more" disabled={cargando} onClick={mas}>Cargar más</button>}
       </div>
     </section>

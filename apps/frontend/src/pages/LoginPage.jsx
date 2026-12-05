@@ -6,8 +6,10 @@ import AuthError from '../components/AuthError.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useSubmit } from '../hooks/useSubmit.js';
 import { invitationReturnPath, pendingInvitation } from '../utils/invitations.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 export default function LoginPage() {
+  usePageTitle('Iniciar sesión');
   const { login, avisoSesion } = useAuth();
   const location = useLocation();
   const from = invitationReturnPath(location.state?.from) || pendingInvitation();

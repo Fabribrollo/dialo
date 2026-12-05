@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router';
 import Button from '../components/ui/Button.jsx';
 import '../styles/notFound.css';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 export default function NotFoundPage() {
+  usePageTitle('Página no encontrada');
   const navigate = useNavigate();
   return (
     <div className="nf">

@@ -38,3 +38,8 @@
 .message-bubble.bubble-own.bubble-media:has(.attachment-format){background:light-dark(#fff,#302e38);color:var(--ink);box-shadow:0 5px 18px -10px light-dark(#24194533,rgba(0,0,0,.36))}
 .message-bubble.bubble-own.bubble-media:has(.attachment-format) :is(.bubble-meta,.bubble-meta time,.msg-edited,.message-pinned){color:light-dark(rgba(19,19,22,.5),rgba(239,237,246,.55))}
 .message-bubble.bubble-own.bubble-media:has(.attachment-format) .bubble-text{color:var(--ink)}
+
+.shell .msg:not(.msg-right)>.msg-col{margin-inline-start:0}
+.shell .msg.msg-author:not(.msg-right)>.msg-col{margin-inline-start:8px}
+.shell .message-bubble.bubble-other>.message-options{left:auto;right:-34px}
+@media (pointer: coarse){.message-options-trigger{opacity:0!important;pointer-events:none}.message-bubble,.message-resource,.album-cell{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}

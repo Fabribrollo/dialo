@@ -8,10 +8,12 @@ import AuthError from '../components/AuthError.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useSubmit } from '../hooks/useSubmit.js';
 import { invitationReturnPath, pendingInvitation } from '../utils/invitations.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 const correoValido = (c) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c);
 
 export default function RegisterPage() {
+  usePageTitle('Crear cuenta');
   const { register } = useAuth();
   const location = useLocation();
   const from = invitationReturnPath(location.state?.from) || pendingInvitation();
@@ -23,6 +25,7 @@ export default function RegisterPage() {
   const [datos, setDatos] = useState({ correo: '', contrasena: '', nombreUsuario: '', nombreVisible: '' });
   const [errores, setErrores] = useState({});
   const cambiar = (campo) => (e) => setDatos((d) => ({ ...d, [campo]: e.target.value }));
+  const cambiarUsuario = (e) => setDatos((d) => ({ ...d, nombreUsuario: e.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9_.]/g, '') }));
 
   async function onSubmit(event) {
     event.preventDefault();
@@ -67,7 +70,7 @@ export default function RegisterPage() {
           </>
         ) : (
           <>
-            <Field className="fld-lg" label="Nombre de usuario" autoComplete="username" value={datos.nombreUsuario} onChange={cambiar('nombreUsuario')} error={errorUsuario} />
+            <Field className="fld-lg" label="Nombre de usuario" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={32} value={datos.nombreUsuario} onChange={cambiarUsuario} error={errorUsuario} />
             <Field className="fld-lg" label="Nombre visible" autoComplete="name" value={datos.nombreVisible} onChange={cambiar('nombreVisible')} error={errorDe('nombreVisible')} />
           </>
         )}

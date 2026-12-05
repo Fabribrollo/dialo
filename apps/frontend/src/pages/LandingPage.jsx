@@ -28,7 +28,7 @@ export default function LandingPage() {
   // Título propio de la página pública; al salir vuelve el de la app.
   useEffect(() => {
     const previo = document.title;
-    document.title = 'Dialo: mensajes, voz y comunidades';
+    document.title = 'dialo';
     return () => { document.title = previo; };
   }, []);
   const raiz = useRef(null);

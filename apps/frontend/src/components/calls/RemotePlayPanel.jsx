@@ -4,6 +4,8 @@ import Dialog from '../ui/Dialog.jsx';
 import Icon from '../ui/Icon.jsx';
 import './privateCallScene.css';
 
+const CALIDADES = [['fluido', 'Fluido', '720p · 30 fps'], ['calidad', 'Calidad', '720p · 60 fps']];
+
 function ContenidoSelector({ titulo, sub, accion, ventanas, cargar, elegir, error, onCerrar }) {
   const [elegida, setElegida] = useState(null);
   const [cargando, setCargando] = useState(false);
@@ -100,6 +102,16 @@ export default function RemotePlayPanel({ juego, nombreOtro, onCerrar, onCambiar
         </span>
         <button type="button" className="rp-link" onClick={onCambiarVentana}>Cambiar</button>
       </section>
+      {juego.elegirCalidad && (
+        <div className="rp-quality" role="radiogroup" aria-label="Calidad de transmisión">
+          {CALIDADES.map(([valor, nombre, detalle]) => (
+            <button key={valor} type="button" role="radio" aria-checked={juego.calidad === valor} className={`rp-quality-opt ${juego.calidad === valor ? 'rp-quality-on' : ''}`} onClick={() => juego.elegirCalidad(valor)}>
+              <span className="rp-value">{nombre}</span>
+              <span className="rp-sub">{detalle}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <ul className="rp-players">
         <li>
           <span className="rp-num rp-num-on" aria-hidden="true">1</span>

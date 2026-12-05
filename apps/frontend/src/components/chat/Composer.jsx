@@ -4,14 +4,18 @@ import {ReplyComposer} from './MessageInteractions.jsx';
 import SharedFiles from './SharedFiles.jsx';
 import Icon, {Spinner} from '../ui/Icon.jsx';
 import { useRefraction } from '../ui/Refraction.jsx';
+import { useLayoutEffect, useRef } from 'react';
 import './composer.css';
 
 export default function Composer({ value, onChange, onSend, sending=false, placeholder, label, disabled, canSend, sendLabel = 'Enviar mensaje', id,attachment }) {
   const [ref, filtro] = useRefraction({ scale: 24, backdrop: 'blur(8px) saturate(1.8) brightness(1.06)' });
+  const campo = useRef(null);
+  useLayoutEffect(() => { const el = campo.current; if (!el) return; el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 120)}px`; el.style.overflowY = el.scrollHeight > 120 ? 'auto' : 'hidden'; }, [value]);
   return (
     <><ChatExtras/><ReplyComposer/><form ref={ref} className="lg composer-bar" onSubmit={(e) => { e.preventDefault(); onSend(); }}>
       {attachment&&<><SharedFiles {...attachment} canWrite={!disabled}/><VoiceRecorder {...attachment} disabled={disabled||sending}/></>}
       <textarea
+        ref={campo}
         id={id}
         rows={1}
         maxLength={2000}
