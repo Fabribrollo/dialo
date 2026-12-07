@@ -14,9 +14,6 @@
 .md-rules-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .md-count { font-variant-numeric: tabular-nums; }
 .md-list { display: flex; gap: 8px; flex-wrap: wrap; }
-.md-rule { height: 38px; border-radius: 19px; padding: 0 6px 0 14px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; background: light-dark(#fff, #2a2931); box-shadow: inset 0 0 0 1px light-dark(rgba(19, 19, 22, .08), rgba(0,0,0,0.168)), 0 2px 6px -4px light-dark(rgba(19, 19, 22, .25), rgba(0,0,0,0.44)); }
-.md-rule button { width: 26px; height: 26px; border-radius: 50%; border: 0; padding: 0; background: none; display: flex; align-items: center; justify-content: center; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); cursor: pointer; }
-.md-rule button:hover { background: light-dark(rgba(19, 19, 22, .07), rgba(242,241,245,0.081)); color: light-dark(#131316, #efedf6); }
 .md-new { display: flex; flex-direction: column; gap: 8px; }
 .md-new-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .md-inp { flex: 1 1 180px; min-width: 0; }
@@ -26,7 +23,6 @@
 .md-sug-wrap { display: flex; flex-direction: column; gap: 10px; }
 .md-sug { height: 34px; border-radius: 17px; padding: 0 13px 0 9px; display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: light-dark(rgba(19, 19, 22, .7), rgba(239,237,246,0.7)); box-shadow: inset 0 0 0 1.2px light-dark(rgba(19, 19, 22, .16), rgba(0,0,0,0.296)); cursor: pointer; }
 .md-sug:hover { color: var(--acc-text); box-shadow: inset 0 0 0 1.5px var(--acc); }
-.md-max { display: flex; align-items: center; gap: 11px; border-radius: 20px; padding: 12px 14px; font-size: 14px; background: repeating-linear-gradient(135deg, light-dark(rgba(19, 19, 22, .035), rgba(242,241,245,0.04)) 0 8px, light-dark(rgba(19, 19, 22, .07), rgba(242,241,245,0.081)) 8px 16px), light-dark(#fff, #2a2931); box-shadow: inset 0 0 0 1px light-dark(rgba(19, 19, 22, .1), rgba(0,0,0,0.2)); }
 .md-ok { position: sticky; bottom: 0; border-radius: 24px; padding: 14px 20px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14.5px; background: light-dark(#fff, #2a2931); box-shadow: 0 10px 30px -14px light-dark(rgba(19, 19, 22, .35), rgba(0,0,0,0.6)); }
 .md-ok-ic { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #1FAE5B; color: #fff; }
 
@@ -35,8 +31,6 @@
  .md-switch-row { gap: 10px; }
  .md-ico { width: 38px; height: 38px; border-radius: 13px; }
  .md-new-row > .btn { flex: 1; justify-content: center; }
- .md-rule { height: auto; min-height: 38px; max-width: 100%; overflow-wrap: anywhere; }
- .md-rule button { flex: none; }
 }
 
 /* Módulos de moderación unificados: misma tarjeta, encabezado y ritmo que el resto de los ajustes. */
@@ -64,7 +58,26 @@
 .mod-stack .mod-tabs { align-self: flex-start; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .mod-stack .mod-tabs .seg { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .mod-count { min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; background: var(--acc); color: #fff; font-size: 11px; font-weight: 600; display: inline-grid; place-items: center; }
-.md-tags { height: auto; min-height: 54px; flex-wrap: wrap; gap: 8px; padding: 8px 10px; cursor: text; }
-.md-tags .md-rule { height: 34px; }
-.md-tags input { flex: 1 1 140px; height: 34px; padding: 0 4px; }
-.md-tags .md-count { margin-left: auto; padding-right: 4px; }
+.md-ai { position: relative; isolation: isolate; background: none; }
+.md-ai::before { content: ''; position: absolute; inset: 0; z-index: -2; border-radius: inherit; background: conic-gradient(from var(--ang, 0deg), var(--acc), #FF8FD8, color-mix(in srgb, var(--acc) 30%, light-dark(#fff, #2a2931)), var(--acc)); }
+.md-ai::after { content: ''; position: absolute; inset: 1.5px; z-index: -1; border-radius: inherit; background: light-dark(#fff, #2a2931); }
+.md-ai-on::before { animation: mdSpin 2.5s linear infinite; }
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes mdSpin { to { --ang: 360deg; } }
+.md-field { height: auto; min-height: 50px; gap: 8px; padding: 6px 12px 6px 6px; cursor: text; }
+.md-field input { flex: 1 1 auto; height: 36px; padding: 0 8px; }
+.md-field .md-count { flex: none; }
+.md-ia-list { margin: 0; padding: 0; list-style: none; border-radius: 18px; display: flex; flex-direction: column; box-shadow: none; }
+.md-ia-row { display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 10px 12px 16px; }
+.md-ia-row + .md-ia-row { border-top: 1px solid light-dark(rgba(19, 19, 22, .08), rgba(242,241,245,0.08)); }
+.md-ia-row strong { font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+.md-ia-q { display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.45; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
+.md-ia-wait { color: var(--acc); font-style: italic; }
+.md-ia-acts { display: flex; align-items: center; gap: 2px; }
+.md-ia-acts button { width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; background: none; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
+.md-ia-acts .md-ia-again { color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, transparent); }
+.md-ia-acts .md-ia-again:hover:not(:disabled) { background: color-mix(in srgb, var(--acc) 17%, transparent); }
+.md-ia-acts .md-ia-del:hover { background: light-dark(rgba(19, 19, 22, .07), rgba(242,241,245,0.081)); color: light-dark(#131316, #efedf6); }
+.md-ia-acts button:disabled { opacity: .5; cursor: default; }
+@media (max-width: 767px) { .md-ia-row { grid-template-columns: minmax(0, 1fr) auto; } .md-ia-q { grid-column: 1 / -1; grid-row: 2; } }
+@media (prefers-reduced-motion: reduce) { .md-ai-on::before { animation: none; } }

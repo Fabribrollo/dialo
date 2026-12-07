@@ -22,7 +22,7 @@ import {
   updateCommunityImage,
   updateMemberRoles,
 } from '../controllers/communitiesController.js';
-import { getModeration, replaceModeration } from '../controllers/communityModerationController.js';
+import { getModeration, replaceModeration, previewRuleQuestion } from '../controllers/communityModerationController.js';
 import { createInvitation, listInvitations, revokeInvitation } from '../controllers/invitationsController.js';
 import { listBans, banMember, removeBan } from '../controllers/communityBansController.js';
 import { authenticate } from '../middlewares/authenticate.js';
@@ -37,7 +37,7 @@ import {
   createCommunitySchema,
   updateCommunitySchema,
 } from '../validations/communitiesValidation.js';
-import { updateModerationSchema, silenceMemberSchema, kickMemberSchema, proposalRequestSchema, proposalParamsSchema } from '../validations/communityModerationValidation.js';
+import { updateModerationSchema, ruleQuestionSchema, silenceMemberSchema, kickMemberSchema, proposalRequestSchema, proposalParamsSchema } from '../validations/communityModerationValidation.js';
 import { silenceMember, liftSilence, listSilences } from '../services/moderationMeasuresService.js';
 import { prepareProposal, confirmProposal, cancelProposal } from '../services/moderationProposalService.js';
 import { createInvitationSchema, invitationIdParamsSchema } from '../validations/invitationsValidation.js';
@@ -119,5 +119,6 @@ router.post('/:id/channels', validate({ params: communityIdParamsSchema, body: c
 router.put('/:id/channels/order', validate({ params: communityIdParamsSchema, body: orderChannelsSchema }), reorderChannels);
 router.get('/:id/moderation', validate({ params: communityIdParamsSchema }), getModeration);
 router.put('/:id/moderation', validate({ params: communityIdParamsSchema, body: updateModerationSchema }), replaceModeration);
+router.post('/:id/moderation/question', validate({ params: communityIdParamsSchema, body: ruleQuestionSchema }), previewRuleQuestion);
 
 export default router;

@@ -14,3 +14,4 @@ export const prepareModerationProposal = (id, pedido, idDestinatario) =>
   api.post(`${base(id)}/moderation/proposals`, { pedido, ...(idDestinatario ? { idDestinatario } : {}) });
 export const confirmModerationProposal = (id, idPropuesta) => api.post(`${base(id)}/moderation/proposals/${idPropuesta}/confirm`, {});
 export const cancelModerationProposal = (id, idPropuesta) => api.post(`${base(id)}/moderation/proposals/${idPropuesta}/cancel`, {});
+export const previewRuleQuestion = (id, regla, nueva = false) => api.post(`${moderationPath(id)}/question`, nueva ? { regla, nueva } : { regla });
