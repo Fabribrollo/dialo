@@ -1,5 +1,5 @@
 import ChannelPlanPanel from '../components/channels/ChannelPlanPanel.jsx';
-import { SkeletonRows } from '../components/ui/Skeleton.jsx';
+import Skeleton, { SkeletonMessages, SkeletonRows } from '../components/ui/Skeleton.jsx';
 import {useGuardedAction} from '../context/UnsavedChangesContext.jsx';
 import {useDraftMap} from '../context/DraftsContext.jsx';
 import ChannelSettings from '../components/channels/ChannelSettings.jsx';
@@ -112,6 +112,8 @@ function ChannelsWorkspace({ comunidad, refreshCommunity }) {
   const texto = list.items.filter((c) => c.tipo === 'TEXTO').length;
   const voz = list.items.length - texto;
   const target = selected ?? editing;
+  // Entrando a un canal mientras cargan: se muestra el canal, no la lista vacia.
+  const abriendo = !selected && !Number.isNaN(selectedId) && list.loading;
 
   return <>
     {notice && <Notice tone="exito" title={notice} />}
@@ -119,7 +121,13 @@ function ChannelsWorkspace({ comunidad, refreshCommunity }) {
     {list.error && <Notice tone="error" title={list.error.message} actionLabel="Reintentar canales" onAction={refresh} />}
 
     {comunidad.miRol==='PROPIETARIO'&&mode==='plan'&&<ChannelPlanPanel id={comunidad.id} onCancel={()=>setMode(null)} onDone={()=>{setMode(null);setNotice('Plan aplicado.');list.reload();}}/>}
-    {!selected && mode !== 'plan' && mode !== 'access' && !mode?.startsWith('settings') && <>
+    {abriendo && <section className="chd" aria-label="Cargando canal" aria-busy="true">
+      <header className="chd-head">
+        <span className="chd-title"><CommunityMenu comunidad={comunidad} /><Skeleton width={180} height={34} radius={12} /></span>
+      </header>
+      <SkeletonMessages label="Cargando canal…" />
+    </section>}
+    {!abriendo && !selected && mode !== 'plan' && mode !== 'access' && !mode?.startsWith('settings') && <>
       <div className="chl-bar">
         <span className="chl-count">{list.items.length} {list.items.length === 1 ? 'canal' : 'canales'} · {texto} de texto y {voz} de voz</span>
         <span className="chl-actions">

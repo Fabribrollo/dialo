@@ -3,6 +3,7 @@ import { SESSION_DURATION_MS } from '../config/cookies.js';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 import { sendPasswordReset } from '../utils/mailer.js';
+import { allowResetEmail } from '../utils/rateLimit.js';
 import { hashPassword, verifyPassword } from '../utils/password.js';
 import { usuarioPropioSelect } from '../utils/selects.js';
 import { generateToken, hashToken } from '../utils/tokens.js';
@@ -108,8 +109,8 @@ export async function logout(token) {
 }
 
 export async function requestPasswordReset(correo) {
-  const usuario = await prisma.usuario.findUnique({ where: { correo }, select: { id: true } });
-  if (!usuario) return;
+  const usuario = await prisma.usuario.findUnique({ where: { correo }, select: { id: true, nombreVisible: true } });
+  if (!usuario || !allowResetEmail(correo)) return;
 
   const token = generateToken();
   await prisma.recuperacionCuenta.create({
@@ -120,7 +121,7 @@ export async function requestPasswordReset(correo) {
     },
   });
 
-  sendPasswordReset(correo, `${env.clientUrl}/reset-password?token=${token}`);
+  sendPasswordReset(correo, `${env.clientUrl}/reset-password?token=${token}`, { nombre: usuario.nombreVisible, minutos: RESET_DURATION_MS / 60000 });
 }
 
 export async function resetPassword(token, contrasena) {

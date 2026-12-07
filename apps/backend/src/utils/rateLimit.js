@@ -54,6 +54,12 @@ function limitAuthRequests(quota) {
 
 export const limitRegister = limitAuthRequests(registerQuota);
 export const limitForgotPassword = limitAuthRequests(forgotPasswordQuota);
+// Tope por correo, aunque cambie la IP. Pasado el tope no se manda nada pero la respuesta es la misma.
+const resetEmailQuota = createRateLimiter({ max: 10, windowMs: 60 * 60_000 });
+export const allowResetEmail = (correo) => resetEmailQuota(correo.trim().toLowerCase());
+// Revisar si un correo esta libre al registrarse tiene su propio contador.
+const emailAvailabilityQuota = createRateLimiter({ max: 30, windowMs: 60_000 });
+export const limitEmailAvailability = limitAuthRequests(emailAvailabilityQuota);
 // Consultas de disponibilidad de usuario mientras se escribe en el registro.
 const availabilityQuota = createRateLimiter({ max: 30, windowMs: 60_000 });
 export const limitAvailability = limitAuthRequests(availabilityQuota);
