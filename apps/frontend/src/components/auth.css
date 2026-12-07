@@ -134,3 +134,7 @@
 
 /* Registro guiado: la tarjeta se ensancha y suma la vista previa del perfil. */
 .auth-stage.guiado .auth-stage-card { width: min(900px, calc(100% - 72px)); }
+
+/* "Olvidé mi contraseña" sin subrayado: texto gris que se vuelve violeta al pasar el mouse. */
+.auth-forgot .lnk { text-decoration: none; font-weight: 600; color: rgba(19, 19, 22, .6); transition: color .2s; }
+.auth-forgot .lnk:hover { color: var(--acc-text, var(--acc)); }
