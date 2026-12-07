@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import Icon from '../components/ui/Icon.jsx';
 import { createGlassStage, WORDS } from '../components/landing/glassStage.js';
-import SignupBurst from '../components/landing/SignupBurst.jsx';
+import Barrido from '../components/landing/Barrido.jsx';
 import '../styles/landing.css';
 
 const ACENTO = '#6A3CF5';
@@ -138,16 +138,16 @@ export default function LandingPage() {
     escena.current.my = y;
   }
 
-  function crearCuenta(e) {
-    const r = raiz.current?.getBoundingClientRect();
-    const b = e.currentTarget.getBoundingClientRect();
-    if (!r) return navigate('/register');
-    setExplosion({
-      ancho: r.width,
-      alto: r.height,
-      boton: { left: b.left - r.left, top: b.top - r.top, width: b.width, height: b.height },
-    });
+  // Crear cuenta y Entrar abren el acceso con el barrido violeta desde el punto que se tocó.
+  function irConBarrido(destino) {
+    return (e) => {
+      e.preventDefault();
+      const b = e.currentTarget.getBoundingClientRect();
+      setExplosion({ destino, x: b.left + b.width / 2, y: b.top + b.height / 2 });
+    };
   }
+  const crearCuenta = irConBarrido('/register');
+  const entrar = irConBarrido('/login');
 
   // Baja hasta la primera escena del recorrido con el desplazamiento suave del navegador.
   function verRecorrido() {
@@ -157,8 +157,9 @@ export default function LandingPage() {
     el.focus({ preventScroll: true });
   }
 
-  // El registro arranca con los íconos ya ubicados y el fondo igual al del final de la animación.
-  const irAlRegistro = useCallback(() => navigate('/register', { state: { desdeInicio: true } }), [navigate]);
+  // El acceso arranca tapado por el mismo violeta y lo levanta.
+  const destinoBarrido = explosion?.destino;
+  const alTerminarBarrido = useCallback(() => navigate(destinoBarrido, { state: { barrido: true } }), [navigate, destinoBarrido]);
 
   return (
     <main className={`landing${explosion ? ' bloqueada' : ''}`} ref={raiz} style={{ '--acc': ACENTO }}>
@@ -192,7 +193,7 @@ export default function LandingPage() {
                 <svg width="40" height="25" viewBox="0 0 220 140" aria-hidden="true"><circle cx="80" cy="70" r="60" fill="#131316" /><circle cx="140" cy="70" r="60" style={{ fill: 'var(--acc)' }} /><path d="M110 18.04A60 60 0 0 1 110 121.96A60 60 0 0 1 110 18.04Z" fill="#fff" /></svg>
                 <span>dialo</span>
               </Link>
-              <Link to="/login" className="landing-entrar">Entrar</Link>
+              <Link to="/login" className="landing-entrar" onClick={entrar}>Entrar</Link>
               <button type="button" className="landing-boton chico pr" onClick={crearCuenta}>Crear cuenta</button>
             </nav>
 
@@ -208,7 +209,7 @@ export default function LandingPage() {
                   Crear cuenta
                   <span className="landing-cta-flecha"><Icon name="flecha" size={24} stroke={2.4} /></span>
                 </button>
-                <Link to="/login" className="landing-cta-alt">Ya tengo cuenta</Link>
+                <Link to="/login" className="landing-cta-alt" onClick={entrar}>Ya tengo cuenta</Link>
               </div>
             </div>
 
@@ -236,7 +237,7 @@ export default function LandingPage() {
         </div>
       </div>
 
-      {explosion && <SignupBurst origen={explosion} onTerminar={irAlRegistro} />}
+      {explosion && <Barrido fase="entra" origen={explosion} onTerminar={alTerminarBarrido} />}
     </main>
   );
 }

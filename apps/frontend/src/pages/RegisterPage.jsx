@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { api } from '../services/api.js';
 
-import { Link, useLocation } from 'react-router';
+import { useLocation } from 'react-router';
 import Field, { PasswordField } from '../components/ui/Field.jsx';
 import Button from '../components/ui/Button.jsx';
 import AuthError from '../components/AuthError.jsx';
@@ -22,6 +22,7 @@ export default function RegisterPage() {
   const [checkingEmail, setCheckingEmail] = useState(false);
   const [emailError, setEmailError] = useState('');
   const [paso, setPaso] = useState(0);
+  const [atras, setAtras] = useState(false);
   const [datos, setDatos] = useState({ correo: '', contrasena: '', nombreUsuario: '', nombreVisible: '' });
   const [errores, setErrores] = useState({});
   const cambiar = (campo) => (e) => setDatos((d) => ({ ...d, [campo]: e.target.value }));
@@ -40,7 +41,7 @@ export default function RegisterPage() {
         const correo = datos.correo.trim().toLowerCase();
         try {
           const result = await api.post('/auth/email-availability', { correo });
-          if (result.disponible) setPaso(1);
+          if (result.disponible) { setAtras(false); setPaso(1); }
           else setErrores((old) => ({ ...old, correo: 'Ese correo ya tiene cuenta.' }));
         } catch (error) { setEmailError(error.message); }
         finally { checking.current = false; setCheckingEmail(false); }
@@ -60,9 +61,12 @@ export default function RegisterPage() {
         <h1>Creá tu cuenta</h1>
         {from && <span className="auth-sub">Creá tu cuenta para consultar la invitación.</span>}
       </div>
+      <div className="auth-pasos" role="progressbar" aria-label="Paso" aria-valuemin={1} aria-valuemax={2} aria-valuenow={mostrarPaso + 1} aria-valuetext={`Paso ${mostrarPaso + 1} de 2`}>
+        <i className="on" /><i className={mostrarPaso === 1 ? 'on' : ''} />
+      </div>
       {!['EMAIL_TAKEN', 'USERNAME_TAKEN'].includes(error?.code) && <AuthError error={error} />}
       {emailError && <p role="alert">{emailError}</p>}
-      <div className="auth-fields">
+      <div key={mostrarPaso} className={`auth-fields auth-paso${atras ? ' atras' : ''}`}>
         {mostrarPaso === 0 ? (
           <>
             <Field className="fld-lg" label="Correo" disabled={checkingEmail} type="email" autoComplete="email" value={datos.correo} onChange={cambiar('correo')} error={errores.correo || errorCorreo} />
@@ -78,8 +82,7 @@ export default function RegisterPage() {
       <Button type="submit" className="auth-submit" loading={enviando || checkingEmail}>
         {mostrarPaso === 0 ? 'Siguiente' : enviando ? 'Creando tu cuenta…' : 'Registrarme'}
       </Button>
-      {mostrarPaso === 1 && <Button variant="secundario" onClick={() => setPaso(0)}>Volver</Button>}
-      <span className="auth-alt">¿Ya tenés cuenta? <Link className="lnk lnk-primario" to="/login" state={from ? { from } : undefined}>Iniciá sesión</Link></span>
+      {mostrarPaso === 1 && <Button variant="secundario" onClick={() => { setAtras(true); setPaso(0); }}>Volver</Button>}
     </form>
   );
 }

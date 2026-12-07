@@ -42,7 +42,6 @@ export default function LoginPage() {
       </div>
       <div className="auth-forgot"><Link className="lnk auth-ink" to="/forgot-password">Olvidé mi contraseña</Link></div>
       <Button type="submit" className="auth-submit" loading={enviando}>{enviando ? 'Entrando…' : 'Entrar'}</Button>
-      <span className="auth-alt">¿No tenés cuenta? <Link className="lnk lnk-primario" to="/register" state={from ? { from } : undefined}>Registrate</Link></span>
     </form>
   );
 }

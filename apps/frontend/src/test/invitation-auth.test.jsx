@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useParams } from 'react-router';
 import { AuthProvider } from '../context/AuthContext.jsx';
 import GuestRoute from '../components/GuestRoute.jsx';
+import AuthLayout from '../components/AuthLayout.jsx';
 import ProtectedRoute from '../components/ProtectedRoute.jsx';
 import LoginPage from '../pages/LoginPage.jsx';
 import RegisterPage from '../pages/RegisterPage.jsx';
@@ -15,7 +16,7 @@ vi.mock('../services/authService.js', () => ({ getMe: vi.fn(), login: vi.fn(), r
 function Destination() { return <h1>Invitación {useParams().codigo}</h1>; }
 function show(path) {
   return render(<MemoryRouter initialEntries={[path]}><AuthProvider><Routes>
-    <Route element={<GuestRoute />}><Route path="/login" element={<LoginPage />} /><Route path="/register" element={<RegisterPage />} /></Route>
+    <Route element={<AuthLayout />}><Route element={<GuestRoute />}><Route path="/login" element={<LoginPage />} /><Route path="/register" element={<RegisterPage />} /></Route></Route>
     <Route element={<ProtectedRoute />}><Route path="/invitacion/:codigo" element={<Destination />} /><Route path="/" element={<h1>Inicio</h1>} /></Route>
   </Routes></AuthProvider></MemoryRouter>);
 }
@@ -37,7 +38,7 @@ it('conserva el destino de la invitación al iniciar sesión', async () => {
 });
 it('pasar a registro conserva la invitación y vuelve a ella después de registrarse', async () => {
   show('/invitacion/otro_codigo');
-  fireEvent.click(await screen.findByRole('link', { name: 'Registrate' }));
+  fireEvent.click(await screen.findByRole('link', { name: 'Crear cuenta' }));
   await screen.findByRole('heading', { name: 'Creá tu cuenta' });
   fireEvent.change(screen.getByLabelText('Correo'), { target: { value: 'nuevo@example.test' } });
   fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'ClavePrueba123' } });

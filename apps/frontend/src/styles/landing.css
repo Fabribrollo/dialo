@@ -170,26 +170,6 @@
 .landing-bajar i:nth-child(5) { animation-delay: .25s; }
 @keyframes landing-eq { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
 
-/* Crear cuenta: el botón crece hasta cubrir la pantalla y salen los íconos de vidrio. */
-.landing-burst { position: absolute; inset: 0; z-index: 60; overflow: hidden; pointer-events: auto; }
-.landing-burst-fondo {
-  position: absolute; inset: 0;
-  background: radial-gradient(60% 60% at 50% 55%, color-mix(in srgb, var(--acc) 10%, #fff), #F4F4F7 70%);
-  clip-path: inset(var(--mt) var(--mr) var(--mb) var(--ml) round 999px);
-  animation: landing-crecer .85s cubic-bezier(.7, 0, .2, 1) .05s forwards;
-}
-@keyframes landing-crecer { to { clip-path: inset(0 0 0 0 round 0); } }
-.landing-burst::before, .landing-burst::after {
-  content: ''; position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0; z-index: 1;
-  animation: landing-aparecer 1.2s ease .5s forwards;
-}
-.landing-burst::before { left: 8%; top: 12%; width: 420px; height: 420px; background: color-mix(in srgb, var(--acc) 34%, transparent); }
-.landing-burst::after { right: 6%; bottom: 6%; width: 480px; height: 480px; background: color-mix(in srgb, var(--acc) 22%, #7DB6FF 18%); }
-@keyframes landing-aparecer { to { opacity: 1; } }
-.landing-burst-icono { position: absolute; z-index: 2; opacity: 0; animation: landing-salir 1.25s cubic-bezier(.16, 1, .3, 1) both; }
-
-
-
 @media (max-width: 760px) {
   .landing { --u: calc(100vw / 1000); }
   .landing-nav { left: 16px; right: 16px; top: 18px; gap: 16px; }
@@ -208,9 +188,6 @@
 @media (prefers-reduced-motion: reduce) {
   .landing-punto, .landing-bajar i { animation: none; }
   .landing-bajar i { transform: scaleY(.55); }
-  .landing-burst-icono { animation-duration: .01s; }
-  .landing-burst-fondo { animation-duration: .2s; animation-delay: 0s; }
-  .landing-burst::before, .landing-burst::after { animation-duration: .2s; animation-delay: 0s; }
 }
 
 /* Inicio sobre la escena de vidrio: el título vive en el lienzo y el vidrio lo refracta.
