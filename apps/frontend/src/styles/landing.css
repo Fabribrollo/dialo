@@ -75,9 +75,8 @@
 .landing-cta-boton {
   position: absolute; inset: 0; border: 0; border-radius: 999px; margin: 0; padding: 0; cursor: pointer; pointer-events: auto;
   display: flex; align-items: center; justify-content: center; gap: .5em;
-  font: inherit; font-weight: 700; font-size: inherit; color: #fff; background: transparent;
+  font: inherit; font-weight: 600; font-size: inherit; color: #fff; background: var(--acc); box-shadow: 0 18px 40px -22px var(--acc);
 }
-.landing-escena:not(:has(.landing-lienzo)) .landing-cta-boton { background: var(--acc); box-shadow: 0 24px 48px -24px var(--acc); }
 .landing-cta-boton:focus-visible { outline: 3px solid #131316; outline-offset: 4px; }
 .landing-cta-flecha { display: flex; }
 .landing-cta-alt {
