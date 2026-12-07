@@ -295,13 +295,13 @@ export function createGlassStage(logic) {
     g.textAlign = 'left';
     for (var i = 0; i < letras.length; i++) {
       var ancho = g.measureText(letras.slice(0, i + 1).join('')).width - g.measureText(letras.slice(0, i).join('')).width;
-      var dx = (azar() - 0.5) * A.W * 0.8, dy = (azar() - 0.5) * 560, rot = (azar() - 0.5) * 1.6;
-      var p = Math.max(0, Math.min(1, (t - i * 70) / 1100)), e = 1 - Math.pow(1 - p, 4), q = 1 - e;
+      var dx = (azar() - 0.5) * A.W * 0.12, dy = (azar() - 0.5) * 160, rot = (azar() - 0.5) * 0.35;
+      var p = Math.max(0, Math.min(1, (t - i * 40) / 600)), e = 1 - Math.pow(1 - p, 3), q = 1 - e;
       g.save();
-      g.globalAlpha = Math.min(1, p * 2.5);
-      if ('filter' in g) g.filter = q > 0.01 ? 'blur(' + (10 * q).toFixed(1) + 'px)' : 'none';
+      g.globalAlpha = Math.min(1, p * 2);
+      if ('filter' in g) g.filter = q > 0.01 ? 'blur(' + (6 * q).toFixed(1) + 'px)' : 'none';
       g.translate(x + ancho / 2 + dx * q, A.y + dy * q);
-      g.rotate(rot * q); g.scale(0.7 + 0.3 * e, 0.7 + 0.3 * e);
+      g.rotate(rot * q); g.scale(0.9 + 0.1 * e, 0.9 + 0.1 * e);
       g.fillText(letras[i], -ancho / 2, 0);
       g.restore();
       x += ancho;
@@ -311,7 +311,7 @@ export function createGlassStage(logic) {
   var llegadaId = 0;
   function llegar(text) {
     cancelAnimationFrame(llegadaId);
-    var inicio = performance.now(), fin = 1100 + Array.from(text).length * 70;
+    var inicio = performance.now(), fin = 600 + Array.from(text).length * 40;
     var paso = function (ahora) {
       var t = ahora - inicio;
       if (t >= fin) { drawWord(text); return; }

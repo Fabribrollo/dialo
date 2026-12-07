@@ -17,7 +17,7 @@ const PROGRESO = [[0, 0.13], [0.13, 0.16], [0.29, 0.16], [0.45, 0.16], [0.61, 0.
 const FIN_INICIO = 0.105;
 const EMPEZA = WORDS[WORDS.length - 1];
 // Desde dónde llega cada letra de "Empezá" cuando no hay WebGL (la escena de vidrio usa la misma idea).
-const LLEGADAS = Array.from(EMPEZA, (_, i) => ({ '--i': i, '--x': `${[-38, 24, -12, 40, -30, 18][i]}vw`, '--y': `${[-30, 26, -22, 18, 30, -26][i]}vh`, '--r': `${[-40, 30, -18, 44, -26, 20][i]}deg` }));
+const LLEGADAS = Array.from(EMPEZA, (_, i) => ({ '--i': i, '--x': `${[-6, 4, -2, 6, -5, 3][i]}vw`, '--y': `${[-8, 7, -6, 5, 8, -7][i]}vh`, '--r': `${[-10, 8, -5, 11, -7, 6][i]}deg` }));
 const HERO = ['Donde se junta', 'tu gente'];
 
 function reducido() {
