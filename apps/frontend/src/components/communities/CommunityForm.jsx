@@ -179,11 +179,11 @@ export default function CommunityForm({ comunidad }) {
             <div className="cf-sec">
               <span className="cf-hd"><span className="cf-n">2</span><span className="cf-t" id="cf-priv">Privacidad</span></span>
               <div className="cf-body cf-opts" role="radiogroup" aria-labelledby="cf-priv">
-                {[['PUBLICA', 'Pública', 'publica'], ['PRIVADA', 'Privada', 'privado']].map(([valor, texto, icono]) => (
+                {[['PUBLICA', 'Pública', 'publica', 'Cualquiera puede ver el nombre y la imagen'], ['PRIVADA', 'Privada', 'privado', 'Solo la ven sus integrantes']].map(([valor, texto, icono, detalle]) => (
                   <label key={valor} className={`cf-opt pr ${tipo === valor ? 'cf-opt-on' : ''}`}>
                     <input type="radio" name="tipo" value={valor} checked={tipo === valor} onChange={() => setTipo(valor)} disabled={busy} />
                     <span className="cf-oi"><Icon name={icono} size={19} stroke={2} /></span>
-                    <span className="cf-ot">{texto}</span>
+                    <span className="cf-ot">{texto}<span className="cf-od">{detalle}</span></span>
                     <span className="cf-ck"><Icon name="check" size={13} stroke={3} /></span>
                   </label>
                 ))}
@@ -209,7 +209,7 @@ export default function CommunityForm({ comunidad }) {
               {!busy && <Button variant="secundario" onClick={() => guard(()=>navigate(cancelPath))}>Cancelar</Button>}
               <Button type="submit" className="cf-submit" loading={busy} disabled={busy || Boolean(imageError) || !nombreOk && touched}>{subLabel}</Button>
             </div>}
-            {editing && <SaveBar dirty={dirty} busy={busy} form="comunidad-form" disabled={Boolean(imageError) || !nombreOk && touched} onDiscard={() => { setNombre(comunidad.nombre); setTipo(comunidad.tipo); clearImage(); }} />}
+            {editing && <SaveBar soloConCambios dirty={dirty} busy={busy} form="comunidad-form" disabled={Boolean(imageError) || !nombreOk && touched} onDiscard={() => { setNombre(comunidad.nombre); setTipo(comunidad.tipo); clearImage(); }} />}
           </Card>
         )}
       </div>

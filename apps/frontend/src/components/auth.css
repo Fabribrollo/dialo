@@ -60,35 +60,86 @@
 
 .auth-card .boot { min-height: 0; background: none; padding: 0; }
 
-/* Escenario de acceso: continúa la animación de "Crear cuenta" de la landing.
-   Siempre en claro, porque nace de la landing y comparte su fondo. */
+/* Escenario de acceso: fondo claro con luces violetas que se mueven despacio detrás del vidrio.
+   Siempre en claro, porque nace de la animación de Crear cuenta de la landing. */
 .auth-stage { --spec: 1; --glass-tint: 255, 255, 255; --glass-a: .62; --glass-b: .42; color-scheme: light; position: fixed; inset: 0; overflow: hidden auto; color: #131316;
-  background: radial-gradient(60% 60% at 50% 55%, color-mix(in srgb, var(--acc) 10%, #fff), #F4F4F7 70%); }
-.auth-stage-glow { position: absolute; border-radius: 50%; filter: blur(70px); pointer-events: none; z-index: 0; animation: auth-aparecer 1.2s ease .3s both; }
-.auth-stage.desde-inicio .auth-stage-glow { animation: none; }
-.auth-stage-glow.uno { left: 8%; top: 12%; width: 420px; height: 420px; background: color-mix(in srgb, var(--acc) 34%, transparent); }
-.auth-stage-glow.dos { right: 6%; bottom: 6%; width: 480px; height: 480px; background: color-mix(in srgb, var(--acc) 22%, #7DB6FF 18%); }
-@keyframes auth-aparecer { from { opacity: 0; } to { opacity: 1; } }
-.auth-stage-iconos { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.auth-stage-icono { position: absolute; opacity: 0; animation: landing-salir 1.25s cubic-bezier(.16, 1, .3, 1) both; }
-.auth-stage.desde-inicio .auth-stage-icono { animation: none; opacity: 1; transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(var(--s)) rotate(var(--r)); }
-.auth-stage-volver { position: fixed; left: 32px; top: 26px; z-index: 4; text-decoration: none; animation: auth-aparecer .4s ease .5s both; }
+  background: radial-gradient(70% 70% at 50% 45%, color-mix(in srgb, var(--acc) 7%, #F6F6F8), #ECEDF0 75%); }
+.auth-stage-glow { position: fixed; border-radius: 50%; filter: blur(60px); pointer-events: none; z-index: 0; animation: auth-flotar 18s ease-in-out infinite alternate; }
+.auth-stage-glow.uno { left: calc(50% - 300px); top: -260px; width: 600px; height: 420px; background: color-mix(in srgb, var(--acc) 34%, transparent); }
+@keyframes auth-flotar { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(60px, 40px) scale(1.12); } 100% { transform: translate(-40px, 60px) scale(.94); } }
+.auth-stage-volver { position: fixed; left: 32px; top: 26px; z-index: 4; text-decoration: none; }
 .auth-stage-volver svg { transform: rotate(90deg); }
-.auth-stage-card { position: relative; z-index: 3; box-sizing: border-box; width: min(460px, calc(100% - 32px)); margin: max(72px, calc(50vh - 340px)) auto 40px; padding: 30px 34px 28px; border-radius: 34px;
-  display: flex; flex-direction: column; gap: 6px; animation: auth-entrar .8s cubic-bezier(.16, 1, .3, 1) .45s both; }
-.auth-stage.desde-inicio .auth-stage-card { animation-delay: 0s; }
-@keyframes auth-entrar { from { opacity: 0; transform: translateY(18px) scale(.95); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
-.auth-stage-logo { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 20px; margin-bottom: 4px; }
-.auth-stage-card .auth-form { width: 100%; }
-.auth-stage-card .auth-head { text-align: center; align-items: center; }
-.auth-stage-card .auth-head h1 { font-size: 32px; }
+
+.auth-stage-card { position: relative; z-index: 3; box-sizing: content-box; width: min(392px, calc(100% - 72px)); margin: max(72px, calc(50vh - 330px)) auto 40px; padding: 28px 32px 30px; border-radius: 36px;
+  overflow: hidden; transition: height .45s cubic-bezier(.2, .9, .3, 1), width .5s cubic-bezier(.2, .9, .3, 1); animation: auth-entrar .8s cubic-bezier(.16, 1, .3, 1) both; }
+.auth-stage-card > .auth-stage-in { display: flex; flex-direction: column; gap: 18px; }
+.auth-stage-card { animation-delay: .1s; }
+.auth-stage.desde-inicio .auth-stage-card, .auth-stage.desde-inicio .auth-stage-glow { animation-delay: 0s; }
+
+.auth-stage-card.win { backdrop-filter: blur(28px) saturate(2.4) brightness(1.08); -webkit-backdrop-filter: blur(28px) saturate(2.4) brightness(1.08);
+  box-shadow: inset 0 2px 2px -1px rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(255, 255, 255, .55), inset 0 -30px 50px -30px rgba(106, 60, 245, .22),
+    inset 14px 0 24px -20px rgba(255, 255, 255, .9), inset -14px 0 24px -20px rgba(255, 255, 255, .7),
+    0 30px 60px -28px rgba(40, 24, 90, .35), 0 2px 6px -2px rgba(19, 19, 22, .08); }
+.auth-stage-card.win::after { padding: 2px; }
+.auth-switch.lg { background: rgba(255, 255, 255, .3); }
+.auth-aviso { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 16px; font-size: 13.5px; font-weight: 500;
+  color: color-mix(in srgb, var(--acc) 80%, #131316); background: color-mix(in srgb, var(--acc) 10%, rgba(255, 255, 255, .5)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 16%, transparent); }
+.auth-aviso svg { flex: none; }
+@keyframes auth-entrar { from { opacity: 0; transform: translateY(40px) scale(.94); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+.auth-stage-logo { display: flex; align-items: center; gap: 8px; font-size: 20px; }
+
+/* Selector Entrar / Crear cuenta: una gota de vidrio que se desliza entre las dos opciones. */
+.auth-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 22px; }
+.auth-switch a { position: relative; z-index: 1; height: 38px; display: grid; place-items: center; border-radius: 18px; font-weight: 600; font-size: 14px; color: rgba(19, 19, 22, .56); text-decoration: none; transition: color .3s; }
+.auth-switch a[aria-current] { color: #131316; }
+.auth-switch a:focus-visible { outline: 2.5px solid var(--acc); outline-offset: -2px; }
+.auth-switch-thumb { position: absolute; left: 4px; top: 4px; bottom: 4px; width: calc(50% - 4px); border-radius: 18px; background: #fff;
+  box-shadow: inset 0 1px 1px -.5px #fff, 0 6px 16px -8px rgba(40, 24, 90, .35), 0 1px 3px -1px rgba(19, 19, 22, .12);
+  transition: transform .5s cubic-bezier(.3, 1.4, .4, 1), width .5s; }
+.auth-switch.lado-crear .auth-switch-thumb { transform: translateX(100%); }
+
+.auth-swap { animation: auth-swap .45s cubic-bezier(.2, .9, .3, 1) both; }
+.auth-swap.desde-entrar { --dx: -24px; }
+.auth-swap.desde-crear { --dx: 24px; }
+@keyframes auth-swap { from { opacity: 0; transform: translateX(var(--dx, 0)); filter: blur(4px); } }
+
+.auth-stage-card .auth-form { width: 100%; gap: 16px; }
+.auth-stage-card .auth-head { gap: 4px; margin: 8px 0 6px; }
+.auth-stage-card .auth-head h1 { font-size: 30px; letter-spacing: -.02em; }
+.auth-stage-card .fld-lg .inp { transition: background .2s, box-shadow .2s; }
+.auth-stage-card .fld-lg .inp:focus-within { background: #fff; box-shadow: inset 0 0 0 2px var(--acc), 0 8px 20px -12px color-mix(in srgb, var(--acc) 60%, transparent); }
+.auth-stage-card .auth-submit { box-shadow: 0 14px 28px -14px var(--acc); }
+
+/* Registro en dos pasos: dos barras, y los campos entran desde el lado al que se avanza. */
+.auth-pasos { display: flex; gap: 6px; }
+.auth-pasos i { height: 4px; flex: 1; border-radius: 2px; background: rgba(19, 19, 22, .08); overflow: hidden; }
+.auth-pasos i::after { content: ''; display: block; height: 100%; background: var(--acc); transform: scaleX(0); transform-origin: left; transition: transform .5s cubic-bezier(.2, .9, .3, 1); }
+.auth-pasos i.on::after { transform: none; }
+.auth-paso { display: flex; flex-direction: column; gap: 16px; animation: auth-swap .4s cubic-bezier(.2, .9, .3, 1) both; --dx: 28px; }
+.auth-paso.atras { --dx: -28px; }
+
 @media (max-width: 760px) {
-  .auth-stage-iconos { opacity: .55; }
-  .auth-stage-icono .landing-gi { --sz: 52px !important; }
   .auth-stage-volver { left: 16px; top: 16px; }
-  .auth-stage-card { padding: 24px 20px 22px; border-radius: 28px; margin-top: 72px; }
+  .auth-stage-card { width: calc(100% - 72px); padding: 24px 20px 24px; border-radius: 30px; margin-top: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .auth-stage-icono { animation: none; opacity: 1; transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(var(--s)) rotate(var(--r)); }
-  .auth-stage-card, .auth-stage-glow, .auth-stage-volver { animation: none; }
+  .auth-stage-card, .auth-stage-glow, .auth-swap, .auth-paso { animation: none; }
+  .auth-stage-card, .auth-switch-thumb, .auth-pasos i::after { transition: none; }
 }
+
+/* Registro guiado: la tarjeta se ensancha y suma la vista previa del perfil. */
+.auth-stage.guiado .auth-stage-card { width: min(900px, calc(100% - 72px)); }
+
+/* "Olvidé mi contraseña" sin subrayado: texto gris que se vuelve violeta al pasar el mouse. */
+.auth-forgot .lnk { text-decoration: none; font-weight: 600; color: rgba(19, 19, 22, .6); transition: color .2s; }
+.auth-forgot .lnk:hover { color: var(--acc-text, var(--acc)); }
+
+/* Llegada desde la landing: el botón se estira hasta ser la tarjeta y después aparece el contenido. */
+.auth-fantasma.win { position: fixed; z-index: 3; overflow: hidden; pointer-events: none;
+  backdrop-filter: blur(28px) saturate(2.4) brightness(1.08); -webkit-backdrop-filter: blur(28px) saturate(2.4) brightness(1.08);
+  box-shadow: inset 0 2px 2px -1px rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(255, 255, 255, .55), 0 30px 60px -28px rgba(40, 24, 90, .35), 0 2px 6px -2px rgba(19, 19, 22, .08); }
+.auth-fantasma > i { position: absolute; inset: 0; background: var(--acc); }
+.auth-stage.morfo-creciendo .auth-stage-card { animation: none; visibility: hidden; }
+.auth-stage.morfo-listo .auth-stage-card { animation: none; }
+.auth-stage.morfo-listo .auth-stage-in { animation: auth-contenido .26s ease both; }
+@keyframes auth-contenido { from { opacity: 0; transform: translateY(6px); } }

@@ -41,7 +41,7 @@ export function AmigosLista({ friends }) {
     <>
       <div className="fr-bar">
         <SearchInput className="fr-filter" label="Filtrar amigos" placeholder="Filtrar amigos" value={filtro} onChange={(e) => setFiltro(e.target.value)} />
-        <span className="fr-count">{friends.amigos.length} amigos · {enLinea} en línea</span>
+        <span className="fr-count">{friends.amigos.length} {friends.amigos.length === 1 ? 'amigo' : 'amigos'} · {enLinea} en línea</span>
       </div>
       <Card as="ul">
         {visibles.map(({ usuario }) => (

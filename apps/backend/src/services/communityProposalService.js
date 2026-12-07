@@ -35,7 +35,7 @@ const SUGERIR = `Proponé tres comunidades Dialo en español a partir de las res
 const AJUSTAR = `Recibís el borrador de una comunidad Dialo y un pedido de cambio. Devolvé en borrador la comunidad completa con el cambio aplicado. Copiá exactamente todo lo que el pedido no menciona: mismos canales, mismos roles con sus permisos, mismo nombre y mismo orden. Nunca quites canales ni roles salvo que el pedido lo diga. Si el pedido no se puede cumplir con estas reglas, devolvé el borrador sin cambios. En resumen escribí una frase corta en español, en primera persona, con lo que cambiaste o por qué no cambiaste nada, sin repetir el pedido. ${REGLAS}`;
 const refineSchema = { type: 'object', additionalProperties: false, properties: { resumen: { type: 'string' }, borrador: draftSchema }, required: ['resumen', 'borrador'] };
 const FINALIDAD = { ESTUDIO: 'estudio', JUEGOS: 'juegos', AMIGOS: 'amigos', TRABAJO: 'trabajo o proyecto', HOBBY: 'hobby' };
-const TAMANO = { CHICA: 'hasta 10 personas', MEDIANA: 'entre 10 y 50 personas', GRANDE: 'más de 50 personas' };
+const TAMANO = { CHICA: 'de 2 a 10 personas', MEDIANA: 'entre 10 y 50 personas', GRANDE: 'más de 50 personas' };
 const MODO = { TEXTO: 'más texto que voz', VOZ: 'más voz que texto', MIXTO: 'texto y voz por igual' };
 
 function unavailable(message = 'No se pudo generar una propuesta válida. Reintentá o seguí con la creación manual.') {

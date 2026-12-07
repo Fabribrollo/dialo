@@ -31,6 +31,7 @@ import Button from '../components/ui/Button.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import Notice from '../components/ui/Notice.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
+import FirstSteps, { usePrimerIngreso } from '../components/shell/FirstSteps.jsx';
 import { ConfirmDialog } from '../components/ui/Dialog.jsx';
 import RightPanel from '../components/shell/RightPanel.jsx';
 import ChatMessage from '../components/chat/ChatMessage.jsx';
@@ -261,6 +262,18 @@ function Chat({ id, draft, setDraft }) {
   );
 }
 
+function SinConversacion() {
+  const navigate = useNavigate();
+  const conversaciones = useConversations();
+  const primerIngreso = usePrimerIngreso(!conversaciones?.loading && !conversaciones?.error && !conversaciones?.items?.length);
+  if (primerIngreso) return <FirstSteps />;
+  return (
+    <EmptyState icon="mensajes" title="Elegí una conversación" actionLabel="Ver amigos" onAction={() => navigate('/amigos')}>
+      Abrí un chat desde la lista o desde Amigos.
+    </EmptyState>
+  );
+}
+
 export default function ConversationsPage() {
   usePageTitle('Chats');
   const { id } = useParams();
@@ -277,9 +290,7 @@ export default function ConversationsPage() {
             La conversación no existe o ya no tenés acceso.
           </EmptyState>
         ) : (
-          <EmptyState icon="mensajes" title="Elegí una conversación" actionLabel="Ver amigos" onAction={() => navigate('/amigos')}>
-            Abrí un chat desde la lista o desde Amigos.
-          </EmptyState>
+          <SinConversacion />
         )}
       </div>
     );

@@ -55,7 +55,7 @@
  .shell .chd-head h1{font-size:23px;max-width:100%;overflow-wrap:anywhere}.shell .chd-title{flex:1}.shell .chd-head .btn{padding:10px;font-size:12px;min-width:0}.shell .chd-search{margin:0}
  .shell .chd .cc{padding:0}.shell .chd>.call{padding:10px 12px 14px;overflow:auto;min-height:0;flex:1}.shell .cn-body:has(.chd .call){overflow:hidden}
  .shell .chd .call-in{gap:10px}.shell .call .cs-grid{grid-template-columns:repeat(min(var(--cols),2),minmax(0,1fr));min-height:160px;grid-auto-rows:minmax(120px,1fr)}
- .shell .call .call-pill{position:sticky;bottom:0;gap:6px;padding:8px;min-height:56px}.shell .call .call-pill-text,.shell .call .call-pill-sep{display:none}.shell .call .call-leave{padding:0 14px;font-size:13px}.shell .call .call-ctl{width:38px!important;height:38px!important}
+ .shell .call .call-pill{position:sticky;bottom:0;left:auto;transform:none;align-self:center;max-width:100%;gap:6px;padding:8px;min-height:56px}.shell .call .call-pill-text,.shell .call .call-pill-sep{display:none}.shell .call .call-leave{padding:0 14px;font-size:13px}.shell .call .call-ctl{width:38px!important;height:38px!important}
  
  .shell .settings-sections>.notification-settings{padding:18px;gap:4px}.shell .setting-toggle{min-height:76px;gap:12px}
  .shell .channel-settings>.segm>.seg{padding-inline:12px;font-size:13px}.shell .channel-settings>header h1{font-size:25px}

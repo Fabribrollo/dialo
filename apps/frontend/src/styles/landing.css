@@ -24,6 +24,10 @@
 .landing-lienzo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 
 /* Sin WebGL: las palabras aparecen y se van con el scroll. */
+.landing-fase.ultima > span { display: inline-block; }
+.landing-fase.ultima.llegan > span { animation: landing-llega .6s cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(var(--i) * 40ms); }
+@keyframes landing-llega { from { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.9); opacity: 0; filter: blur(6px); } }
+@media (prefers-reduced-motion: reduce) { .landing-fase.ultima.llegan > span { animation: none; } }
 .landing-palabras { position: absolute; inset: 0; pointer-events: none; }
 .landing-fase {
   --entra: clamp(0, calc((var(--p) - var(--a)) / 0.03), 1);
@@ -71,9 +75,8 @@
 .landing-cta-boton {
   position: absolute; inset: 0; border: 0; border-radius: 999px; margin: 0; padding: 0; cursor: pointer; pointer-events: auto;
   display: flex; align-items: center; justify-content: center; gap: .5em;
-  font: inherit; font-weight: 700; font-size: inherit; color: #fff; background: transparent;
+  font: inherit; font-weight: 600; font-size: inherit; color: #fff; background: var(--acc); box-shadow: 0 18px 40px -22px var(--acc);
 }
-.landing-escena:not(:has(.landing-lienzo)) .landing-cta-boton { background: var(--acc); box-shadow: 0 24px 48px -24px var(--acc); }
 .landing-cta-boton:focus-visible { outline: 3px solid #131316; outline-offset: 4px; }
 .landing-cta-flecha { display: flex; }
 .landing-cta-alt {
@@ -170,24 +173,26 @@
 .landing-bajar i:nth-child(5) { animation-delay: .25s; }
 @keyframes landing-eq { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
 
-/* Crear cuenta: el botón crece hasta cubrir la pantalla y salen los íconos de vidrio. */
+/* Crear cuenta: el botón crece hasta cubrir la pantalla. */
 .landing-burst { position: absolute; inset: 0; z-index: 60; overflow: hidden; pointer-events: auto; }
 .landing-burst-fondo {
-  position: absolute; inset: 0;
-  background: radial-gradient(60% 60% at 50% 55%, color-mix(in srgb, var(--acc) 10%, #fff), #F4F4F7 70%);
+  position: fixed; inset: 0;
+  background: radial-gradient(70% 70% at 50% 45%, color-mix(in srgb, var(--acc) 7%, #F6F6F8), #ECEDF0 75%);
   clip-path: inset(var(--mt) var(--mr) var(--mb) var(--ml) round 999px);
-  animation: landing-crecer .85s cubic-bezier(.7, 0, .2, 1) .05s forwards;
+  animation: landing-crecer .82s cubic-bezier(.65, 0, .2, 1) forwards;
 }
 @keyframes landing-crecer { to { clip-path: inset(0 0 0 0 round 0); } }
-.landing-burst::before, .landing-burst::after {
+.landing-burst-tarjeta { position: fixed; z-index: 2; overflow: hidden;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .42));
+  backdrop-filter: blur(28px) saturate(2.4) brightness(1.08); -webkit-backdrop-filter: blur(28px) saturate(2.4) brightness(1.08);
+  box-shadow: inset 0 2px 2px -1px #fff, inset 0 0 0 1px rgba(255, 255, 255, .55), 0 30px 60px -28px rgba(40, 24, 90, .35), 0 2px 6px -2px rgba(19, 19, 22, .08); }
+.landing-burst-tarjeta > i { position: absolute; inset: 0; background: var(--acc); }
+.landing-burst::before {
   content: ''; position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0; z-index: 1;
-  animation: landing-aparecer 1.2s ease .5s forwards;
+  left: calc(50% - 300px); top: -260px; width: 600px; height: 420px; background: color-mix(in srgb, var(--acc) 34%, transparent);
+  animation: landing-aparecer .8s ease .2s forwards;
 }
-.landing-burst::before { left: 8%; top: 12%; width: 420px; height: 420px; background: color-mix(in srgb, var(--acc) 34%, transparent); }
-.landing-burst::after { right: 6%; bottom: 6%; width: 480px; height: 480px; background: color-mix(in srgb, var(--acc) 22%, #7DB6FF 18%); }
 @keyframes landing-aparecer { to { opacity: 1; } }
-.landing-burst-icono { position: absolute; z-index: 2; opacity: 0; animation: landing-salir 1.25s cubic-bezier(.16, 1, .3, 1) both; }
-
 
 
 @media (max-width: 760px) {
@@ -207,10 +212,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .landing-punto, .landing-bajar i { animation: none; }
+    .landing-burst-fondo { animation-duration: .2s; animation-delay: 0s; }
+  .landing-burst::before { animation-duration: .2s; animation-delay: 0s; }
   .landing-bajar i { transform: scaleY(.55); }
-  .landing-burst-icono { animation-duration: .01s; }
-  .landing-burst-fondo { animation-duration: .2s; animation-delay: 0s; }
-  .landing-burst::before, .landing-burst::after { animation-duration: .2s; animation-delay: 0s; }
 }
 
 /* Inicio sobre la escena de vidrio: el título vive en el lienzo y el vidrio lo refracta.

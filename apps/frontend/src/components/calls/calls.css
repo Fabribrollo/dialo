@@ -86,7 +86,6 @@
 
 @media (max-width: 767px) {
   .call-in { padding: 10px 12px 96px; }
-  .cs-grid { --cols: 2 !important; }
   .cs-strip { height: 84px; }
   .ct-screen-tools .ct-float { height: 32px; padding: 0 12px; }
   .call-pill { padding-left: 16px; bottom: 14px; }

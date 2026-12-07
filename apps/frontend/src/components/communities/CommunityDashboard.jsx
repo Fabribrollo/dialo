@@ -62,14 +62,14 @@ export default function CommunityDashboard({ comunidad, onLeave }) {
   const activas = canInvite ? invitations.items.filter((i) => invitationStatus(i) === 'ACTIVA').length : 0;
 
   return (
-    <BentoGrid columns={3} className="cd-grid">
-      <BentoCard span={2} rowSpan={2} className="cd-card cd-ch">
+    <div className="cd-wrap"><BentoGrid columns={2} className="cd-grid">
+      <BentoCard span={2} className="cd-card cd-ch">
         <CardHead title="Canales" to={`${base}/canales`} label="Ver canales" />
         {channels.loading && <SkeletonRows rows={3} avatar={32} square label="Cargando canales…" />}
         {channels.error && <Notice tone="error" title="No se pudieron cargar los canales." actionLabel="Reintentar canales" onAction={channels.reload} />}
         {!channels.loading && !channels.error && !channels.items.length && <span className="cd-state">No hay canales disponibles para tu cuenta.</span>}
         {!channels.loading && !channels.error && channels.items.length > 0 && <>
-          <span className="cd-sub">canales · {texto} de texto y {channels.items.length - texto} de voz</span>
+          <span className="cd-sub">{texto} {texto === 1 ? 'canal' : 'canales'} de texto · {channels.items.length - texto} de voz</span>
           <ul className="cd-channels">
             {channels.items.slice(0, PREVIEW).map((c) => <li key={c.id}>
               <Link className="cd-channel" to={`${base}/canales/${c.id}`}>
@@ -93,7 +93,7 @@ export default function CommunityDashboard({ comunidad, onLeave }) {
               {(online.length ? online : members.items).slice(0, 4).map(({ usuario }) => <Avatar key={usuario.id} nombre={usuario.nombreVisible} foto={usuario.fotoUrl} color={usuario.colorAvatar} size={38} presence={presenciaDe(usuario)} />)}
               {resto > 0 && <span className="av av-dk" style={{ '--av': '38px' }}>+{resto}</span>}
             </span>
-            <span className="cd-mem-count"><span className="dsp">{members.items.length}</span><span>integrantes, {online.length} en línea</span></span>
+            <span className="cd-mem-count"><span className="dsp">{members.items.length}</span><span>{members.items.length === 1 ? 'integrante' : 'integrantes'} · {online.length} en línea</span></span>
           </div>
         )}
         {!members.loading && !members.error && !members.items.length && <span className="cd-state">No hay integrantes para mostrar.</span>}
@@ -105,7 +105,7 @@ export default function CommunityDashboard({ comunidad, onLeave }) {
         {comunidad.miRol !== 'PROPIETARIO' && onLeave && <div className="cd-actions"><Button size="sm" variant="secundario" onClick={onLeave}>Abandonar comunidad</Button></div>}
       </BentoCard>
 
-      {admin && <BentoCard span={canModerate || canInvite ? 1 : 3} className="cd-card cd-act">
+      {admin && <BentoCard span={canModerate || canInvite ? 1 : 2} className="cd-card cd-act">
         <CardHead title="Actividad reciente" to={canModerate ? `${base}/moderacion?seccion=registro` : undefined} label="Ver todo" />
         {activity.loading && <SkeletonRows rows={2} avatar={28} label="Cargando actividad…" />}
         {activity.error && <span className="cd-state">No se pudo cargar la actividad.</span>}
@@ -129,6 +129,6 @@ export default function CommunityDashboard({ comunidad, onLeave }) {
         <CardHead title="Invitaciones" to={`${base}/invitaciones`} label="Gestionar" />
         {invitations.loading ? <SkeletonRows rows={1} label="Cargando invitaciones…" /> : <span className="cd-mem-count"><span className="dsp">{activas}</span><span>{activas === 1 ? 'invitación activa' : 'invitaciones activas'}</span></span>}
       </BentoCard>}
-    </BentoGrid>
+    </BentoGrid></div>
   );
 }

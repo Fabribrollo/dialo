@@ -73,7 +73,7 @@ test('generar devuelve un borrador sin escribir comunidad, roles, canales ni rec
   assert.equal(r.status, 200); assert.deepEqual(r.body.propuestas.map(p => p.variante), ['SIMPLE', 'EQUILIBRADA', 'COMPLETA']);
   assert.deepEqual({ ...r.body.propuestas[0], variante: undefined }, { ...draft(), variante: undefined });
   assert.equal(calls[0].store, false); assert.equal(calls[0].model, 'test-model');
-  assert.equal(calls[0].input, JSON.stringify({ finalidad: 'estudio', tamano: 'hasta 10 personas', comunicacion: 'texto y voz por igual', detalle: 'Cursamos Análisis 2' }));
+  assert.equal(calls[0].input, JSON.stringify({ finalidad: 'estudio', tamano: 'de 2 a 10 personas', comunicacion: 'texto y voz por igual', detalle: 'Cursamos Análisis 2' }));
   for (const model of ['comunidad', 'rolPersonalizado', 'canal', 'creacionComunidad']) assert.equal(await prisma[model].count(), 0);
 });
 test('limita las generaciones por cuenta', async () => {

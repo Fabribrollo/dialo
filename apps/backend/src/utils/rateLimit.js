@@ -48,6 +48,9 @@ function limitAuthRequests(quota) {
 
 export const limitRegister = limitAuthRequests(registerQuota);
 export const limitForgotPassword = limitAuthRequests(forgotPasswordQuota);
+// Consultas de disponibilidad de usuario mientras se escribe en el registro.
+const availabilityQuota = createRateLimiter({ max: 30, windowMs: 60_000 });
+export const limitAvailability = limitAuthRequests(availabilityQuota);
 
 const loginWindows = new Map();
 const LOGIN_WINDOW_MS = 15 * 60_000;

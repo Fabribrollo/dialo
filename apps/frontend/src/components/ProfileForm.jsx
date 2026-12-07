@@ -13,7 +13,7 @@ import { BentoCard, BentoGrid, BentoStack } from './ui/Bento.jsx';
 import SaveBar from './ui/SaveBar.jsx';
 
 const estados = [['EN_LINEA', 'En línea'], ['AUSENTE', 'Ausente'], ['NO_MOLESTAR', 'No molestar'], ['INVISIBLE', 'Invisible']];
-export const COLORES_AVATAR = [['#756222', 'Oliva'], ['#6A3CF5', 'Violeta'], ['#156B64', 'Verde'], ['#A63D40', 'Rojo'], ['#305C91', 'Azul'], ['#765174', 'Malva']];
+export const COLORES_AVATAR = [['#756222', 'Oliva'], ['#6A3CF5', 'Violeta'], ['#4A4B53', 'Grafito'], ['#A63D40', 'Rojo'], ['#305C91', 'Azul'], ['#765174', 'Malva']];
 
 function fotoError(error) {
   if (!error) return null;
@@ -149,7 +149,7 @@ export default function ProfileForm({ aside = null }) {
           {aside}
         </BentoStack>
       </BentoGrid>
-      <SaveBar dirty={dirty} busy={datos.enviando} form="perfil-form" onDiscard={descartar} />
+      <SaveBar soloConCambios dirty={dirty} busy={datos.enviando} form="perfil-form" onDiscard={descartar} />
     </form>
   );
 }

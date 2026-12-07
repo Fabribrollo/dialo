@@ -112,7 +112,7 @@ export default function Sidebar() {
   filas.sort((a,b)=>Number(Boolean(b.fija))-Number(Boolean(a.fija))||(b.stamp??0)-(a.stamp??0));
   async function archive(f){try{await states.change(f.tipo,f.id,{archivado:!f.archivado});if(f.community)cerrarAviso(`llamada-${f.id}`);avisar({texto:f.archivado?'Conversación desarchivada.':'Conversación archivada y silenciada.'});}catch(e){avisar({tipo:'error',texto:e.message});}}
   const sinChats=!conversations.loading&&!conversations.error&&!conversations.items.length,sinComunidades=!communities.loading&&!communities.error&&!communities.items.length;
-  const vacio=busqueda.trim()||archivados?null:filtro==='personas'?sinChats&&'No tenés conversaciones':filtro==='comunidades'?sinComunidades&&'No tenés comunidades':sinChats&&sinComunidades&&'No tenés conversaciones ni comunidades';
+  const vacio=busqueda.trim()||archivados?null:filtro==='personas'?sinChats&&'No tenés conversaciones':filtro==='comunidades'?sinComunidades&&'No tenés comunidades':sinChats&&sinComunidades&&'Tus chats van a aparecer acá';
   const activa = filas.findIndex((f) => pathname === f.to || (!f.exact && pathname.startsWith(`${f.to}/`)));
 
   return (

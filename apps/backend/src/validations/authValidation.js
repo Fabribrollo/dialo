@@ -25,3 +25,5 @@ export const forgotPasswordSchema = z.object({ correo });
 export const resetPasswordSchema = z.object({ token: z.string().min(1), contrasena });
 
 export const emailAvailabilitySchema = z.strictObject({ correo });
+
+export const usernameAvailabilitySchema = z.strictObject({ nombreUsuario });
