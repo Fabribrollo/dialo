@@ -1,22 +1,16 @@
-import { useEffect, useMemo, useRef } from 'react';
-import Icon from '../ui/Icon.jsx';
-import { armarIconos, DURACION_BURST } from './burstLayout.js';
-import './glassIcons.css';
+import { useEffect, useRef } from 'react';
 
-// Al tocar "Crear cuenta": el botón se expande, los íconos de vidrio salen a los costados
-// y el registro aparece sobre el mismo fondo, sin corte.
+const DURACION = 900;
+
+// Al tocar "Crear cuenta": el botón se expande hasta cubrir la pantalla y el registro aparece sobre el mismo fondo.
 export default function SignupBurst({ origen, onTerminar }) {
   const { ancho, alto, boton } = origen;
-  const ox = boton.left + boton.width / 2;
-  const oy = boton.top + boton.height / 2;
-  const iconos = useMemo(() => armarIconos(ancho, alto, ox, oy), [ancho, alto, ox, oy]);
-
   const terminar = useRef(onTerminar);
   useEffect(() => { terminar.current = onTerminar; }, [onTerminar]);
 
   useEffect(() => {
     const quieto = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const id = setTimeout(() => terminar.current(), quieto ? 0 : DURACION_BURST);
+    const id = setTimeout(() => terminar.current(), quieto ? 0 : DURACION);
     return () => clearTimeout(id);
   }, []);
 
@@ -30,15 +24,6 @@ export default function SignupBurst({ origen, onTerminar }) {
   return (
     <div className="landing-burst" aria-hidden="true">
       <span className="landing-burst-fondo" style={recorte} />
-      {iconos.map((ic) => (
-        <span key={ic.id} className="landing-burst-icono" style={ic.estilo}>
-          <span className="glass-bob">
-            <span className={`landing-gi${ic.redondo ? ' redondo' : ''}${ic.tenido ? ' tenido' : ''}`} style={{ '--sz': `${ic.tam}px` }}>
-              <Icon name={ic.tipo} size={Math.round(ic.tam * 0.46)} stroke={2.1} />
-            </span>
-          </span>
-        </span>
-      ))}
     </div>
   );
 }
