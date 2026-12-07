@@ -31,7 +31,7 @@ export default function SignupBurst({ origen, onTerminar }) {
       { left: px(boton.left), top: px(boton.top), width: px(boton.width), height: px(boton.height), borderRadius: boton.radio },
       { left: px(destino.left), top: px(destino.top), width: px(destino.width), height: px(destino.height), borderRadius: destino.radio },
     ], { duration: DURACION, easing: CURVA, fill: 'forwards' });
-    el.firstChild?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DURACION * 0.7, easing: 'ease-out', fill: 'forwards' });
+    el.firstChild?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-out', fill: 'forwards' });
     let listo = false;
     const ir = () => { if (!listo) { listo = true; terminar.current(destino); } };
     anim.onfinish = ir;
