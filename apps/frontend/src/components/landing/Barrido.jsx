@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import './barrido.css';
 
-export const DURACION_ENTRADA = 1100;
-export const DURACION_SALIDA = 750;
+export const DURACION_ENTRADA = 650;
+export const DURACION_SALIDA = 550;
 
 const quieto = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

@@ -1,17 +1,17 @@
 .barrido { --acc: #6A3CF5; position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--acc); pointer-events: auto; }
 .barrido .barrido-logo { width: 150px; height: auto; max-width: none; overflow: visible; }
 
-.barrido-entra { clip-path: circle(0 at var(--ox, 50%) var(--oy, 50%)); animation: barrido-crecer .7s cubic-bezier(.7, 0, .2, 1) forwards; }
+.barrido-entra { clip-path: circle(0 at var(--ox, 50%) var(--oy, 50%)); animation: barrido-crecer .45s cubic-bezier(.7, 0, .2, 1) forwards; }
 @keyframes barrido-crecer { to { clip-path: circle(150% at var(--ox, 50%) var(--oy, 50%)); } }
-.barrido-entra .barrido-l { animation: barrido-izq .7s cubic-bezier(.6, 0, .3, 1) .4s both; }
-.barrido-entra .barrido-r { animation: barrido-der .7s cubic-bezier(.6, 0, .3, 1) .4s both; }
-.barrido-entra .barrido-m { transform-origin: 110px 70px; animation: barrido-lente .35s ease .9s both; }
+.barrido-entra .barrido-l { animation: barrido-izq .4s cubic-bezier(.6, 0, .3, 1) .2s both; }
+.barrido-entra .barrido-r { animation: barrido-der .4s cubic-bezier(.6, 0, .3, 1) .2s both; }
+.barrido-entra .barrido-m { transform-origin: 110px 70px; animation: barrido-lente .2s ease .45s both; }
 @keyframes barrido-izq { from { transform: translateX(-46px); opacity: 0; } }
 @keyframes barrido-der { from { transform: translateX(46px); opacity: 0; } }
 @keyframes barrido-lente { from { transform: scaleY(.1); opacity: 0; } }
 
-.barrido-sale { animation: barrido-subir .75s cubic-bezier(.7, 0, .2, 1) forwards; }
-.barrido-sale .barrido-logo { animation: barrido-logo-sube .75s cubic-bezier(.7, 0, .2, 1) forwards; }
+.barrido-sale { animation: barrido-subir .55s cubic-bezier(.7, 0, .2, 1) forwards; }
+.barrido-sale .barrido-logo { animation: barrido-logo-sube .55s cubic-bezier(.7, 0, .2, 1) forwards; }
 @keyframes barrido-subir { to { transform: translateY(-100%); } }
 @keyframes barrido-logo-sube { to { transform: translateY(-30vh) scale(.6); opacity: 0; } }
 

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import Field, { PasswordField } from '../components/ui/Field.jsx';
 import Button from '../components/ui/Button.jsx';
+import Icon from '../components/ui/Icon.jsx';
 import AuthError from '../components/AuthError.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useSubmit } from '../hooks/useSubmit.js';
@@ -30,10 +31,10 @@ export default function LoginPage() {
 
   return (
     <form className="auth-form" onSubmit={onSubmit} noValidate>
-      {avisoSesion && <p role="status">{avisoSesion}</p>}
+      {avisoSesion && <p className="auth-aviso" role="status"><Icon name="reloj" size={16} stroke={2.2} />{avisoSesion}</p>}
       <div className="auth-head">
         <h1>Iniciá sesión</h1>
-        <span className="auth-sub">{from ? 'Iniciá sesión para consultar la invitación.' : 'Qué bueno verte de nuevo.'}</span>
+        {from && <span className="auth-sub">Iniciá sesión para consultar la invitación.</span>}
       </div>
       <AuthError error={error} />
       <div className="auth-fields">
