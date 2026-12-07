@@ -43,7 +43,7 @@ function ChatMessage({ mensaje, own, first, connected, onEdit, onDelete, autor }
 
   const canModify = !mensaje.registroLlamada;
   const editAction=mensaje.adjunto?undefined:onEdit;
-    const etiquetas = <>{!mensaje.eliminado && mensaje.fechaFijado && <span className="message-pinned">Fijado</span>}{!mensaje.eliminado && !mensaje.adjunto && mensaje.fechaEdicion && <span className="msg-edited">editado</span>}</>;
+    const etiquetas = <>{!mensaje.eliminado && mensaje.fechaFijado && <span className="message-pinned">Fijado</span>}{!mensaje.eliminado && !mensaje.adjunto && mensaje.fechaEdicion && <span className="msg-edited">editado</span>}{!mensaje.eliminado && mensaje.viaAgente && <span className="msg-edited">vía agente</span>}</>;
   const meta = <>{etiquetas}<time dateTime={mensaje.fechaCreacion} title={cuando}>{hora(mensaje.fechaCreacion)}</time></>;
   const forma = `${own ? 'msg-own' : 'msg-other'} ${first ? 'msg-first' : ''}`;
   const conAutor = autor && !own;

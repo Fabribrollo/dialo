@@ -17,6 +17,8 @@ import communitiesRoutes from './routes/communitiesRoutes.js';
 import invitationsRoutes from './routes/invitationsRoutes.js';
 import channelsRoutes from './routes/channelsRoutes.js';
 import mediaRoutes from './routes/mediaRoutes.js';
+import agentTokensRoutes from './routes/agentTokensRoutes.js';
+import mcpRoutes from './routes/mcpRoutes.js';
 
 export const app = express();
 
@@ -37,6 +39,7 @@ app.use('/api/files', filesRoutes);
 app.use('/api/notifications', notificationsRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/users/search', searchRoutes);
+app.use('/api/users/me/agentes', agentTokensRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/friends', friendsRoutes);
 app.use('/api/conversations', conversationsRoutes);
@@ -44,6 +47,7 @@ app.use('/api/communities', communitiesRoutes);
 app.use('/api/invitations', invitationsRoutes);
 app.use('/api/channels', channelsRoutes);
 app.use('/api/media', mediaRoutes);
+app.use('/api/mcp', mcpRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

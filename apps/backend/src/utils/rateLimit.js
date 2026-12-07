@@ -27,6 +27,12 @@ export function requireMessageQuota(idUsuario) {
   }
 }
 
+const agentLimiter = createRateLimiter({ max: 60, windowMs: 60_000 });
+
+export function requireAgentQuota(idToken) {
+  if (!agentLimiter(idToken)) throw rateError(agentLimiter.retryAfter(idToken));
+}
+
 const imageLimiter = createRateLimiter({ max: 5, windowMs: 60000 });
 
 export function limitImageUploads(req, res, next) {

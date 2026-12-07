@@ -29,14 +29,14 @@ async function moderateIfWritable(idCanal, idUsuario, contenido) {
   if (permisos.includes('ESCRIBIR')) await moderateChannelMessage(idCanal, contenido, idUsuario);
 }
 
-export async function sendChannelMessage(idUsuario, { idCanal, contenido, idEnvio, idRespuesta, encuesta, idHilo }, authorize) {
+export async function sendChannelMessage(idUsuario, { idCanal, contenido, idEnvio, idRespuesta, encuesta, idHilo }, authorize, { viaAgente = false } = {}) {
   if(idHilo)throw new AppError(410,'THREADS_DISABLED','Los hilos están temporalmente deshabilitados');
   await moderateIfWritable(idCanal, idUsuario, contenido);
   const saved = await withChannelPermission(idCanal, idUsuario, 'VER', async (tx, { canal, permisos }) => {
     if (authorize) await authorize(tx);
     requireText(canal); requireWrite(permisos);
     if(/(?:^|\s)@everyone\b/i.test(contenido)&&!permisos.includes('GESTIONAR_CANALES'))throw new AppError(403,'NO_MENTION_PERMISSION','No tenés permiso para mencionar a todos');
-    const rows=await withSendReceipt(tx,idUsuario,idEnvio,sendFingerprint('canal',idCanal,contenido,...(idRespuesta?[idRespuesta]:[]),...(encuesta?[encuesta]:[]),...(idHilo?[idHilo]:[])),channelMessageSelect,async()=>{await requireReply(tx,idRespuesta,'canal',idCanal);if(idHilo){const root=await tx.mensaje.findFirst({where:{id:idHilo,idCanal,idHilo:null,fechaEliminacion:null}});if(!root)throw new AppError(400,'INVALID_THREAD','El hilo no está disponible');}return [await tx.mensaje.create({data:{idCanal,idAutor:idUsuario,contenido,idRespuesta,...(encuesta?{encuesta:{create:encuesta}}:{}),idHilo,},select:channelMessageSelect})];});
+    const rows=await withSendReceipt(tx,idUsuario,idEnvio,sendFingerprint('canal',idCanal,contenido,...(idRespuesta?[idRespuesta]:[]),...(encuesta?[encuesta]:[]),...(idHilo?[idHilo]:[])),channelMessageSelect,async()=>{await requireReply(tx,idRespuesta,'canal',idCanal);if(idHilo){const root=await tx.mensaje.findFirst({where:{id:idHilo,idCanal,idHilo:null,fechaEliminacion:null}});if(!root)throw new AppError(400,'INVALID_THREAD','El hilo no está disponible');}return [await tx.mensaje.create({data:{idCanal,idAutor:idUsuario,contenido,idRespuesta,viaAgente,...(encuesta?{encuesta:{create:encuesta}}:{}),idHilo,},select:channelMessageSelect})];});
     return {mensaje:toChannelMessage(rows[0]),replayed:Boolean(rows.replayed)};
   }, result => {if(!result.replayed)return emitToChannel(idCanal, EVENTS.CHANNEL_MESSAGE_NEW, { mensaje:result.mensaje });});
   if(!saved.replayed&&idHilo){const root=await prisma.mensaje.findUnique({where:{id:idHilo},select:channelMessageSelect});if(root)await emitToChannel(idCanal,EVENTS.CHANNEL_MESSAGE_UPDATED,{mensaje:toChannelMessage(root)});}

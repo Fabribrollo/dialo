@@ -11,13 +11,13 @@ import { EVENTS } from '../sockets/events.js';
 import { AppError } from '../utils/AppError.js';
 import { mensajeSelect, toMensaje } from '../utils/messages.js';
 
-export async function sendMessage(idUsuario, { idConversacion, contenido, idEnvio, idRespuesta, encuesta }) {
+export async function sendMessage(idUsuario, { idConversacion, contenido, idEnvio, idRespuesta, encuesta }, { viaAgente = false } = {}) {
   let otroId;
   const rows=await prisma.$transaction(async tx=>{
     const conversacion=await requireConversationParticipant(idConversacion,idUsuario,tx);
     otroId=conversacion.idUsuarioA===idUsuario?conversacion.idUsuarioB:conversacion.idUsuarioA;
     if(!await areFriends(idUsuario,otroId,tx))throw new AppError(403,'NOT_FRIENDS','Ya no son amigos');
-    return withSendReceipt(tx,idUsuario,idEnvio,sendFingerprint('conversacion',idConversacion,contenido,...(idRespuesta?[idRespuesta]:[]),...(encuesta?[encuesta]:[])),mensajeSelect,async()=>{await requireReply(tx,idRespuesta,'conversacion',idConversacion);return [await tx.mensaje.create({data:{idAutor:idUsuario,idConversacion,contenido,idRespuesta,...(encuesta?{encuesta:{create:encuesta}}:{}),},select:mensajeSelect})];});
+    return withSendReceipt(tx,idUsuario,idEnvio,sendFingerprint('conversacion',idConversacion,contenido,...(idRespuesta?[idRespuesta]:[]),...(encuesta?[encuesta]:[])),mensajeSelect,async()=>{await requireReply(tx,idRespuesta,'conversacion',idConversacion);return [await tx.mensaje.create({data:{idAutor:idUsuario,idConversacion,contenido,idRespuesta,viaAgente,...(encuesta?{encuesta:{create:encuesta}}:{}),},select:mensajeSelect})];});
   });
   const mensaje=toMensaje(rows[0]);
   if(!rows.replayed){emitToConversation(idConversacion, EVENTS.MESSAGE_NEW, { mensaje });

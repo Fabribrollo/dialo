@@ -43,12 +43,14 @@
     "test:moderation-rules": "node --test test/moderation-rules.test.js",
     "test:moderation": "node --test test/moderation-rules.test.js test/moderation.integration.test.js",
     "test:plans-review": "node --test test/channel-plans-review.test.js test/migration-statements.test.js",
-    "adjuntos:migrar": "node scripts/migrarAdjuntos.js"
+    "adjuntos:migrar": "node scripts/migrarAdjuntos.js",
+    "test:agentes": "node --test test/agentes.test.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.11.0",

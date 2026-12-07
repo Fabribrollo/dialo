@@ -1,0 +1,14 @@
+.agt-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.agt-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; min-width: 0; }
+.agt-list li + li { border-top: 1px solid light-dark(rgba(19, 19, 22, .07), rgba(255,255,255,0.07)); }
+.agt-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.agt-who b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agt-who small { font-size: 13px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
+.agt-off .agt-who { opacity: .6; }
+.agt-dialog { width: 520px; }
+.agt-dialog .segm { flex-wrap: nowrap; }
+.agt-code { position: relative; border-radius: 18px; background: light-dark(rgba(19, 19, 22, .045), rgba(242,241,245,0.052)); }
+.agt-code pre { margin: 0; padding: 12px 48px 12px 14px; max-height: 180px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-all; }
+.agt-copy { position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; border: 0; border-radius: 17px; display: grid; place-items: center; background: none; color: inherit; cursor: pointer; }
+.agt-copy:hover { background: light-dark(rgba(19, 19, 22, .06), rgba(255,255,255,0.08)); }
+.agt-dialog .setting-toggle { min-height: 0; padding: 4px 0; border-bottom: 0; }
