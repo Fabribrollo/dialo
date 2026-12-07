@@ -176,15 +176,21 @@
 /* Crear cuenta: el botón crece hasta cubrir la pantalla. */
 .landing-burst { position: absolute; inset: 0; z-index: 60; overflow: hidden; pointer-events: auto; }
 .landing-burst-fondo {
-  position: absolute; inset: 0; opacity: 0;
+  position: fixed; inset: 0;
   background: radial-gradient(70% 70% at 50% 45%, color-mix(in srgb, var(--acc) 7%, #F6F6F8), #ECEDF0 75%);
-  animation: landing-aparecer .3s ease forwards;
+  clip-path: inset(var(--mt) var(--mr) var(--mb) var(--ml) round 999px);
+  animation: landing-crecer .82s cubic-bezier(.65, 0, .2, 1) forwards;
 }
-.landing-burst-boton { position: fixed; z-index: 2; background: var(--acc); box-shadow: 0 18px 40px -22px var(--acc); }
+@keyframes landing-crecer { to { clip-path: inset(0 0 0 0 round 0); } }
+.landing-burst-tarjeta { position: fixed; z-index: 2; overflow: hidden;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .42));
+  backdrop-filter: blur(28px) saturate(2.4) brightness(1.08); -webkit-backdrop-filter: blur(28px) saturate(2.4) brightness(1.08);
+  box-shadow: inset 0 2px 2px -1px #fff, inset 0 0 0 1px rgba(255, 255, 255, .55), 0 30px 60px -28px rgba(40, 24, 90, .35), 0 2px 6px -2px rgba(19, 19, 22, .08); }
+.landing-burst-tarjeta > i { position: absolute; inset: 0; background: var(--acc); }
 .landing-burst::before {
   content: ''; position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0; z-index: 1;
   left: calc(50% - 300px); top: -260px; width: 600px; height: 420px; background: color-mix(in srgb, var(--acc) 34%, transparent);
-  animation: landing-aparecer .6s ease forwards;
+  animation: landing-aparecer .8s ease .2s forwards;
 }
 @keyframes landing-aparecer { to { opacity: 1; } }
 

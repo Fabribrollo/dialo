@@ -36,11 +36,14 @@ function useMorfo(tarjeta, boton) {
     const radioFinal = getComputedStyle(card).borderRadius;
     const desde = { left: `${boton.left}px`, top: `${boton.top}px`, width: `${boton.width}px`, height: `${boton.height}px`, borderRadius: boton.radio || '999px' };
     const hasta = { left: `${destino.left}px`, top: `${destino.top}px`, width: `${destino.width}px`, height: `${destino.height}px`, borderRadius: radioFinal };
-    const anim = vidrio.animate([desde, hasta], { duration: MORFO, easing: CURVA, fill: 'forwards' });
-    vidrio.firstChild?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MORFO * 0.6, easing: 'ease-out', fill: 'forwards' });
+    // Desde la landing la tarjeta ya llega formada: solo se corrige la diferencia con su medida real.
+    const duracion = boton.tarjeta ? 240 : MORFO;
+    const anim = vidrio.animate([desde, hasta], { duration: duracion, easing: CURVA, fill: 'forwards' });
+    if (boton.tarjeta) { if (vidrio.firstChild) vidrio.firstChild.style.opacity = '0'; }
+    else vidrio.firstChild?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MORFO * 0.6, easing: 'ease-out', fill: 'forwards' });
     anim.onfinish = () => setFase('listo');
     // Si la pestaña está en segundo plano la animación no avanza: el formulario aparece igual.
-    const reserva = setTimeout(() => setFase('listo'), MORFO + 400);
+    const reserva = setTimeout(() => setFase('listo'), duracion + 400);
     return () => { clearTimeout(reserva); anim.cancel(); };
   }, [tarjeta, boton]);
   return [fantasma, fase];
