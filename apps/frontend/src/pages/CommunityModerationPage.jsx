@@ -88,7 +88,7 @@ function ModerationForm({ moderacion, onSave }) {
       </div>
     </section>
     {saveError && <Notice tone="error" title={saveError} />}
-    <SaveBar dirty={dirty} busy={busy} onSave={save} onDiscard={() => { setActiva(guardada.activa); setReglas(guardada.reglas); setError(''); }} />
+    <SaveBar soloConCambios dirty={dirty} busy={busy} onSave={save} onDiscard={() => { setActiva(guardada.activa); setReglas(guardada.reglas); setError(''); }} />
     {!dirty && ok && <Notice tone="exito" title="Moderación guardada"/>}
   </div>;
 }

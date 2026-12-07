@@ -14,9 +14,9 @@
 .chl-dnd:hover .chl-edit, .chl-edit:focus-visible { opacity: 1; }
 .chl-edit:hover { background: light-dark(rgba(19, 19, 22, .1), rgba(242,241,245,0.115)); }
 .chl-edit:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
-.chl-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.chl-count { font-size: 14px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
-.chl-actions { display: flex; gap: 8px; }
+.chl-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.chl-count { flex: 1 1 220px; min-width: 0; font-size: 14px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
+.chl-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .chl-refresh { width: 40px; height: 40px; }
 .chd-dialog .chf { gap: 18px; }
 

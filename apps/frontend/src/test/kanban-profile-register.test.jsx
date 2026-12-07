@@ -22,8 +22,8 @@ test('quitar la foto actualiza el perfil con la respuesta del servidor',async()=
   mock.delete.mockResolvedValue({usuario:{...mock.user,fotoUrl:null}});render(<ProfileForm/>);fireEvent.click(screen.getByText('Quitar foto'));await waitFor(()=>expect(mock.setUsuario).toHaveBeenCalledWith(expect.objectContaining({fotoUrl:null})));expect(mock.delete).toHaveBeenCalledWith('/users/me/foto');
 });
 test('el nombre inválido no se envía y el color elegido se persiste con los datos válidos',async()=>{
-  mock.patch.mockResolvedValue({usuario:{...mock.user,colorAvatar:'#156B64'}});render(<ProfileForm/>);fireEvent.change(screen.getByLabelText('Nombre visible'),{target:{value:'x'}});fireEvent.click(screen.getByText('Guardar cambios'));await screen.findByText('Tiene que tener entre 2 y 40 caracteres.');expect(mock.patch).not.toHaveBeenCalled();
-  fireEvent.change(screen.getByLabelText('Nombre visible'),{target:{value:'Ana'}});fireEvent.click(screen.getByRole('radio',{name:'Verde'}));fireEvent.click(screen.getByText('Guardar cambios'));await waitFor(()=>expect(mock.patch).toHaveBeenCalledWith('/users/me',expect.objectContaining({colorAvatar:'#156B64',nombreVisible:'Ana'})));
+  mock.patch.mockResolvedValue({usuario:{...mock.user,colorAvatar:'#4A4B53'}});render(<ProfileForm/>);fireEvent.change(screen.getByLabelText('Nombre visible'),{target:{value:'x'}});fireEvent.click(screen.getByText('Guardar cambios'));await screen.findByText('Tiene que tener entre 2 y 40 caracteres.');expect(mock.patch).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText('Nombre visible'),{target:{value:'Ana'}});fireEvent.click(screen.getByRole('radio',{name:'Grafito'}));fireEvent.click(screen.getByText('Guardar cambios'));await waitFor(()=>expect(mock.patch).toHaveBeenCalledWith('/users/me',expect.objectContaining({colorAvatar:'#4A4B53',nombreVisible:'Ana'})));
 });
 test('el acceso explica el cierre de sesión remoto',()=>{
   render(<MemoryRouter><LoginPage/></MemoryRouter>);expect(screen.getByRole('status')).toHaveTextContent('La sesión terminó');

@@ -67,7 +67,7 @@ it('ajusta canales y roles y crea exactamente lo revisado', async () => {
   click('Quitar rol 1');
   click('Seguir');
   fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Grupo revisado' } });
-  fireEvent.click(screen.getByRole('radio', { name: 'Pública' }));
+  fireEvent.click(screen.getByRole('radio', { name: /^Pública/ }));
   click('Crear comunidad');
   await screen.findByText('Listo, Club de estudio ya existe');
   const sent = service.confirmCommunityDraft.mock.calls[0][0];

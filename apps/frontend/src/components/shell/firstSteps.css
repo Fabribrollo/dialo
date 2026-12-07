@@ -1,0 +1,11 @@
+.fs { width: min(440px, 100%); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.fs-count { font-size: 13px; font-weight: 600; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); font-variant-numeric: tabular-nums; }
+.fs-title { margin: 0 0 8px; font-size: 32px; line-height: 1.1; }
+.fs-list { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.fs-step { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 20px; text-align: left; background: light-dark(rgba(255, 255, 255, .7), rgba(42,41,49,0.7)); box-shadow: inset 0 0 0 1px light-dark(rgba(19, 19, 22, .06), rgba(255,255,255,.06)); }
+.fs-step.is-done { opacity: .6; }
+.fs-mark { width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; box-shadow: inset 0 0 0 1.5px light-dark(rgba(19, 19, 22, .22), rgba(239,237,246,.28)); }
+.fs-step.is-done .fs-mark { background: var(--acc); color: #fff; box-shadow: none; }
+.fs-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.fs-text b { font-size: 14.5px; }
+.fs-text span { font-size: 13px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
