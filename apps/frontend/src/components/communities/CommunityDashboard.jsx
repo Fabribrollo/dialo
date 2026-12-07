@@ -19,6 +19,7 @@ import Icon from '../ui/Icon.jsx';
 import Notice from '../ui/Notice.jsx';
 import './communityDashboard.css';
 import { presenciaDe } from '../../utils/presence.js';
+import CommunityMeetings from './CommunityMeetings.jsx';
 
 const PREVIEW = 6;
 
@@ -82,6 +83,8 @@ export default function CommunityDashboard({ comunidad, onLeave }) {
           {channels.items.length > PREVIEW && <Link className="lnk cd-more" to={`${base}/canales`}>y {channels.items.length - PREVIEW} más</Link>}
         </>}
       </BentoCard>
+
+      <CommunityMeetings comunidad={comunidad} canales={channels.items} />
 
       <BentoCard className="cd-card cd-mem">
         <CardHead title="Integrantes" to={`${base}/integrantes`} label="Ver integrantes" />

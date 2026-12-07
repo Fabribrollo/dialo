@@ -7,6 +7,7 @@ import { useCommunityCollection } from '../hooks/useCommunityCollection.js';
 vi.mock('../hooks/useChannels.js', () => ({ useChannels: vi.fn() }));
 vi.mock('../hooks/useCommunityCollection.js', () => ({ useCommunityCollection: vi.fn() }));
 vi.mock('../hooks/useSocket.js', () => ({ useSocket: () => null }));
+vi.mock('../components/communities/CommunityMeetings.jsx', () => ({ default: () => null }));
 let channels, members;
 const community = { id: 4, nombre: 'Club' };
 const channel = (id) => ({ id, nombre: `canal-${id}`, tipo: 'TEXTO', privado: id === 2 });

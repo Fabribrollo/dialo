@@ -118,6 +118,8 @@ model Usuario {
   participacionLlamada ParticipanteLlamada?
   bloqueosMensaje BloqueoMensaje[]
   tokensAgente TokenAgente[]
+  reunionesCreadas ReunionComunidad[]
+  asistenciasReunion AsistenciaReunion[]
 
   @@map("usuario")
 }
@@ -299,6 +301,9 @@ model Comunidad {
   propuestasCanales PropuestaCanales[]
   casosRevision CasoRevision[]
   revisionActiva Boolean @default(false) @map("revision_activa")
+  agendaRoles RolComunidad[] @default([]) @map("agenda_roles")
+  agendaRolesPersonalizados AgendaRolPersonalizado[]
+  reuniones ReunionComunidad[]
 
   @@index([tipo])
   @@map("comunidad")
@@ -463,6 +468,7 @@ model Canal {
   bloqueosMensaje BloqueoMensaje[]
   permisosGlobales PermisoCanal[] @default([VER, ESCRIBIR]) @map("permisos_globales")
   solicitudesAcceso SolicitudAccesoCanal[]
+  reuniones ReunionComunidad[]
 
   @@unique([id, idComunidad])
   @@index([idComunidad, posicion])
@@ -504,6 +510,8 @@ model RolPersonalizado {
   comunidad      Comunidad               @relation(fields: [idComunidad], references: [id], onDelete: Cascade)
   asignaciones   MembresiaRol[]
   habilitaciones CanalRolPersonalizado[]
+  agenda         AgendaRolPersonalizado[]
+  reuniones      ReunionRol[]
 
   @@unique([id, idComunidad])
   @@index([idComunidad])
@@ -768,4 +776,73 @@ model PreguntaRegla {
   pregunta String @db.VarChar(300)
 
   @@map("pregunta_regla")
+}
+
+// Roles personalizados que pueden agendar reuniones, elegidos desde moderacion.
+model AgendaRolPersonalizado {
+  idRol       Int @id @map("id_rol")
+  idComunidad Int @map("id_comunidad")
+
+  comunidad Comunidad        @relation(fields: [idComunidad], references: [id], onDelete: Cascade)
+  rol       RolPersonalizado @relation(fields: [idRol, idComunidad], references: [id, idComunidad], onDelete: Cascade)
+
+  @@index([idComunidad])
+  @@map("agenda_rol_personalizado")
+}
+
+model ReunionComunidad {
+  id                  Int            @id @default(autoincrement()) @map("id_reunion")
+  idComunidad         Int            @map("id_comunidad")
+  idCreador           Int?           @map("id_creador")
+  idCanal             Int?           @map("id_canal")
+  titulo              String         @db.VarChar(80)
+  descripcion         String?        @db.VarChar(500)
+  fechaInicio         DateTime       @map("fecha_inicio")
+  duracionMinutos     Int            @default(60) @map("duracion_minutos")
+  recordatorioMinutos Int            @default(15) @map("recordatorio_minutos")
+  paraTodos           Boolean        @default(true) @map("para_todos")
+  rolesBase           RolComunidad[] @default([]) @map("roles_base")
+  recordatorioEnviado Boolean        @default(false) @map("recordatorio_enviado")
+  inicioAvisado       Boolean        @default(false) @map("inicio_avisado")
+  fechaCancelacion    DateTime?      @map("fecha_cancelacion")
+  fechaCreacion       DateTime       @default(now()) @map("fecha_creacion")
+
+  comunidad   Comunidad           @relation(fields: [idComunidad], references: [id], onDelete: Cascade)
+  creador     Usuario?            @relation(fields: [idCreador], references: [id], onDelete: SetNull)
+  canal       Canal?              @relation(fields: [idCanal], references: [id], onDelete: SetNull)
+  roles       ReunionRol[]
+  asistencias AsistenciaReunion[]
+
+  @@unique([id, idComunidad])
+  @@index([idComunidad, fechaInicio])
+  @@index([fechaInicio])
+  @@map("reunion_comunidad")
+}
+
+// Roles personalizados invitados a una reunion.
+model ReunionRol {
+  idReunion   Int @map("id_reunion")
+  idComunidad Int @map("id_comunidad")
+  idRol       Int @map("id_rol")
+
+  reunion ReunionComunidad @relation(fields: [idReunion, idComunidad], references: [id, idComunidad], onDelete: Cascade)
+  rol     RolPersonalizado @relation(fields: [idRol, idComunidad], references: [id, idComunidad], onDelete: Cascade)
+
+  @@id([idReunion, idRol])
+  @@index([idRol])
+  @@map("reunion_rol")
+}
+
+model AsistenciaReunion {
+  idReunion Int      @map("id_reunion")
+  idUsuario Int      @map("id_usuario")
+  asiste    Boolean
+  fecha     DateTime @default(now())
+
+  reunion ReunionComunidad @relation(fields: [idReunion], references: [id], onDelete: Cascade)
+  usuario Usuario          @relation(fields: [idUsuario], references: [id], onDelete: Cascade)
+
+  @@id([idReunion, idUsuario])
+  @@index([idUsuario])
+  @@map("asistencia_reunion")
 }

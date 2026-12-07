@@ -11,7 +11,7 @@ function VoiceCount({ idCanal, onCount }) {
   return null;
 }
 
-export default function ChannelRail({ items, base, selectedId }) {
+export default function ChannelRail({ items, base, selectedId, children }) {
   const textos = items.filter((c) => c.tipo === 'TEXTO');
   const voces = items.filter((c) => c.tipo !== 'TEXTO');
   const index = textos.findIndex((c) => c.id === selectedId);
@@ -64,6 +64,7 @@ export default function ChannelRail({ items, base, selectedId }) {
           </Link>
         ))}
       </div>
+      {children && <span className="chr-tools">{children}</span>}
       <span className="chr-menu-wrap">
         <button type="button" className={`lg pr ib chr-menu-btn ${menu ? 'is-open' : ''}`} aria-label="Todos los canales" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}><Icon name="menu" size={18} stroke={2} /></button>
         <Menu open={menu} onClose={() => setMenu(false)} label="Todos los canales" className="chr-menu">

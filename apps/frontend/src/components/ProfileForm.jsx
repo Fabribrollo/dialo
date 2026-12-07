@@ -11,6 +11,7 @@ import Notice from './ui/Notice.jsx';
 import './profileForm.css';
 import { BentoCard, BentoGrid, BentoStack } from './ui/Bento.jsx';
 import SaveBar from './ui/SaveBar.jsx';
+import ImageCropper from './ui/ImageCropper.jsx';
 
 const estados = [['EN_LINEA', 'En línea'], ['AUSENTE', 'Ausente'], ['NO_MOLESTAR', 'No molestar'], ['INVISIBLE', 'Invisible']];
 export const COLORES_AVATAR = [['#756222', 'Oliva'], ['#6A3CF5', 'Violeta'], ['#4A4B53', 'Grafito'], ['#A63D40', 'Rojo'], ['#305C91', 'Azul'], ['#765174', 'Malva']];
@@ -53,10 +54,17 @@ export default function ProfileForm({ aside = null }) {
     if (ok) { markSaved(); avisar({ id: 'perfil', texto: 'Cambios guardados', anunciar: false }); }
   }
 
-  function onFoto(event) {
+  // Antes de subir, se elige que parte de la imagen queda.
+  const [recorte, setRecorte] = useState(null);
+  function elegir(event, tipo) {
     const elegido = event.target.files[0];
-    if (elegido) foto.submit(elegido);
     event.target.value = '';
+    if (elegido) setRecorte({ archivo: elegido, tipo });
+  }
+  async function recortada(archivoFinal) {
+    const { tipo } = recorte;
+    setRecorte(null);
+    await (tipo === 'portada' ? cover : foto).submit(archivoFinal);
   }
 
   // Flechas para moverse entre opciones de un grupo de radios, como en uno nativo.
@@ -79,8 +87,11 @@ export default function ProfileForm({ aside = null }) {
             {usuario.portadaUrl && <Button size="sm" variant="secundario" loading={clearCover.enviando} onClick={() => clearCover.submit()}>Quitar portada</Button>}
           </div>
         </div>
-        <input ref={coverInput} type="file" accept="image/jpeg,image/png,image/webp" hidden aria-label="Seleccionar foto de portada" onChange={e=>{const file=e.target.files[0];e.target.value='';if(file)cover.submit(file);}}/>
-        <input ref={archivo} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={onFoto} />
+        <input ref={coverInput} type="file" accept="image/jpeg,image/png,image/webp" hidden aria-label="Seleccionar foto de portada" onChange={e=>elegir(e,'portada')}/>
+        <input ref={archivo} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e=>elegir(e,'foto')} />
+        {recorte && <ImageCropper file={recorte.archivo} titulo={recorte.tipo === 'portada' ? 'Ajustar portada' : 'Ajustar foto de perfil'}
+          aspect={recorte.tipo === 'portada' ? 3 : 1} redondo={recorte.tipo === 'foto'} ancho={recorte.tipo === 'portada' ? 1500 : 512}
+          onCancel={() => setRecorte(null)} onConfirm={recortada} />}
         <div className="pf-identity">
           <Avatar nombre={usuario.nombreVisible} foto={usuario.fotoUrl} color={colorAvatar} size={112} presence={estado} className="pf-av" />
           <div className="pf-names">

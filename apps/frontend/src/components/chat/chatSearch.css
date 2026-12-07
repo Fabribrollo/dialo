@@ -3,3 +3,7 @@
 @media (max-width: 767px) {
   .chs .srch { width: 150px; }
 }
+/* Mismo boton de ocultar que el panel de compartido. */
+.message-search-panel > header .msp-close { position: static; flex: none; margin: 0 6px 0 auto; }
+.msp-close svg { transform: rotate(-90deg); }
+.msp-close:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }

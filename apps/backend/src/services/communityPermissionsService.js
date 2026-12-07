@@ -1,11 +1,14 @@
 import { prisma } from '../prisma/client.js';
 import { AppError } from '../utils/AppError.js';
-import { PERMISSIONS, ADMIN_ACTIONS, LEGACY_MODERATOR } from '../utils/permissionCatalog.js';
+import { PERMISSIONS, ADMIN_ACTIONS, LEGACY_MODERATOR, MEETING_PERMISSION } from '../utils/permissionCatalog.js';
 // No importa services de canales/comunidades: evita ciclos en la autorización.
 export async function communityPermissions(idComunidad,idUsuario,db=prisma) {
- const member=await db.membresia.findUnique({where:{idComunidad_idUsuario:{idComunidad,idUsuario}},select:{rol:true,rolesPersonalizados:{select:{rol:{select:{permisos:true}}}}}});
+ const member=await db.membresia.findUnique({where:{idComunidad_idUsuario:{idComunidad,idUsuario}},select:{rol:true,comunidad:{select:{agendaRoles:true}},rolesPersonalizados:{select:{rol:{select:{permisos:true,agenda:{select:{idRol:true}}}}}}}});
  if(!member)return {rol:null,permisos:[]};
- return {rol:member.rol,permisos:['ADMIN','PROPIETARIO'].includes(member.rol)?[...PERMISSIONS,...ADMIN_ACTIONS]:[...new Set([...(member.rol==='MODERADOR'?LEGACY_MODERATOR:[]),...member.rolesPersonalizados.flatMap(r=>r.rol.permisos.filter(p=>PERMISSIONS.includes(p)))])]};
+ const admin=['ADMIN','PROPIETARIO'].includes(member.rol);
+ // Agendar reuniones se habilita desde moderacion, por rol base o personalizado.
+ const agenda=admin||member.comunidad.agendaRoles.includes(member.rol)||member.rolesPersonalizados.some(r=>r.rol.agenda.length);
+ return {rol:member.rol,permisos:[...(admin?[...PERMISSIONS,...ADMIN_ACTIONS]:[...new Set([...(member.rol==='MODERADOR'?LEGACY_MODERATOR:[]),...member.rolesPersonalizados.flatMap(r=>r.rol.permisos.filter(p=>PERMISSIONS.includes(p)))])]),...(agenda?[MEETING_PERMISSION]:[])]};
 }
 export async function requireCommunityPermission(id,user,permission,db=prisma) {
  const result=await communityPermissions(id,user,db);

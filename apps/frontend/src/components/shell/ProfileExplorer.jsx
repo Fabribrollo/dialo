@@ -13,6 +13,7 @@ import Button from '../ui/Button.jsx';
 import Menu from '../ui/Menu.jsx';
 import ProfileFriendActions from './ProfileFriendActions.jsx';
 import SharedInChat,{SharedDirectory} from './SharedInChat.jsx';
+import SharedSidePanel from './SharedSidePanel.jsx';
 import { presenciaDe } from '../../utils/presence.js';
 import {openProfile} from '../../utils/profiles.js';
 export {openProfile};
@@ -24,7 +25,7 @@ export default function ProfileExplorer(){
  useEffect(()=>{setSelected(null);setOpen(false);setOculto(false);setDirectorio(false);setReport(false);setBlocking(false);setSearch(false);},[location.pathname]);const id=selected??fallback?.id;
  useEffect(()=>{if(!id){setProfile(null);return;}let active=true;setProfile(fallback?.id===id?fallback:null);setRelation(null);Promise.all([api.get(`/users/${id}`),api.get(`/features/people/${id}`)]).then(([p,r])=>{if(active){setProfile(p.usuario);setRelation(r);setCommunity(r.comunidades?.[0]?.id??'');}}).catch(e=>{if(active)avisar({tipo:'error',texto:e.message});});return()=>{active=false;};},[id]);
  useEffect(()=>{const update=({usuario:u})=>{if(u.id===id)setProfile(old=>({...old,...u}));};socket?.on('user:updated',update);return()=>socket?.off('user:updated',update);},[socket,id]);
- if(!selected&&!search&&canalBase&&wide)return <RightPanel label={`Compartido en ${canalBase.nombre}`}><div className="public-profile profile-card-v2 sic-solo">{directorio?<SharedDirectory idCanal={canalBase.id} miId={usuario.id} onVolver={()=>setDirectorio(false)} volverLabel="Volver"/>:<SharedInChat idCanal={canalBase.id} miId={usuario.id} siempre onVerTodo={()=>setDirectorio(true)}/>}</div></RightPanel>;
+ if(!selected&&!search&&canalBase&&wide)return <SharedSidePanel canal={canalBase} miId={usuario.id} directorio={directorio} setDirectorio={setDirectorio}/>;
  const vivo=fallback?.id===id?fallback:null;const user=profile?(vivo?{...profile,disponibilidad:vivo.disponibilidad,enLinea:vivo.enLinea}:profile):vivo;if(!user||search)return null;
  const chatId=Number(/^\/conversaciones\/(\d+)/.exec(location.pathname)?.[1])||null;
  const enChat=Boolean(chatId&&fallback?.id===user.id);

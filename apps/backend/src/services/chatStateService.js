@@ -61,6 +61,7 @@ export async function unarchivedRecipients(db,users,tipo,referencia){
  let kind=tipo,id=referencia;
  if(['canal','acceso','acceso_aceptado'].includes(tipo)){const c=await db.canal.findUnique({where:{id:referencia},select:{idComunidad:true}});if(!c)return [];kind='comunidad';id=c.idComunidad;}
  else if(['roles','baneo','rehabilitado'].includes(tipo))kind='comunidad';
+ else if(tipo==='reunion'){const r=await db.reunionComunidad.findUnique({where:{id:referencia},select:{idComunidad:true}});if(!r)return [];kind='comunidad';id=r.idComunidad;}
  else if(tipo==='solicitud_canal'){const q=await db.solicitudAccesoCanal.findUnique({where:{id:referencia},select:{idComunidad:true}});if(!q)return [];kind='comunidad';id=q.idComunidad;}
  if(!['conversacion','comunidad'].includes(kind))return users;
  const rows=await db.estadoChat.findMany({where:{idUsuario:{in:users},tipo:kind,destino:id,OR:[{archivado:true},{silencioPermanente:true},{silenciadoHasta:{gt:new Date()}}]},select:{idUsuario:true}});const muted=new Set(rows.map(r=>r.idUsuario));return users.filter(u=>!muted.has(u));

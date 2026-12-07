@@ -11,6 +11,7 @@
     "start": "node src/index.js",
     "test:channel-policy": "node --test test/channel-policy.test.js",
     "test:notifications": "node --test test/notifications.test.js",
+    "test:meetings": "node --test test/meetings.test.js",
     "test:kanban": "node --test test/kanban-unit.test.js test/kanban.integration.test.js",
     "test:conversations": "node --test test/conversations.test.js",
     "test:media": "node --test test/media.test.js",
