@@ -15,7 +15,7 @@ export function textoSobre(hex) {
 }
 
 export function initials(nombre = '') {
-  return nombre.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
+  return (nombre.match(/[\p{L}\p{N}]+/gu) ?? []).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
 }
 
 export default function Avatar({ nombre, foto, size = 40, presence, color, dark = false, className = '',idUsuario }) {

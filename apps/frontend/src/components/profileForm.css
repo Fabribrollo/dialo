@@ -1,5 +1,5 @@
 /* Perfil y ajustes: todas las tarjetas comparten superficie, radio, encabezado y separación. */
-.page-body-profile { display: flex; flex-direction: column; gap: 18px; padding-top: 24px; }
+.page-body.page-body-profile { display: flex; flex-direction: column; gap: 18px; padding-top: 24px; }
 .page-body-profile > .pf, .page-body-profile > .pf-more { width: 100%; max-width: 1080px; align-self: center; }
 
 
@@ -45,7 +45,9 @@
 .pf-dot.pres-NO_MOLESTAR::after { content: ''; position: absolute; left: 3px; right: 3px; top: 5.75px; height: 2.5px; transform: none; border-radius: 2px; background: light-dark(#fff, #2a2931); }
 .pf-dot.pres-INVISIBLE { background: transparent; border: 3px solid #9A9CA5; }
 
-/* Apariencia */
+/* Apariencia: decide por el ancho de su propia tarjeta, no de la ventana. En la columna angosta del perfil
+   (laptops, ventanas medianas) las tres miniaturas no entran a lo ancho, así que pasan a una lista. */
+.appearance-settings { container-type: inline-size; }
 .theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .theme-option { display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 10px; border: 0; border-radius: 18px; background: light-dark(rgba(19, 19, 22, .035), rgba(242,241,245,0.04)); font: inherit; color: light-dark(#131316, #efedf6); cursor: pointer; text-align: left; transition: background-color .15s; }
 .theme-option:hover { background: light-dark(rgba(19, 19, 22, .06), rgba(242,241,245,0.069)); }
@@ -65,6 +67,15 @@
 .theme-sistema .theme-preview { background: linear-gradient(105deg, #ECEDF0 50%, #1d1a24 50%); }
 .theme-sistema .theme-preview span { background: rgba(128, 122, 145, .45); }
 .theme-label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 0 2px; }
+@container (max-width: 340px) {
+  .theme-options { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .theme-option { flex-direction: row; align-items: center; gap: 12px; padding: 8px; }
+  .theme-preview { width: 64px; height: 40px; flex: none; }
+  .theme-preview span:nth-child(1) { left: 6px; top: 6px; bottom: 6px; }
+  .theme-preview span:nth-child(2) { top: 8px; height: 7px; }
+  .theme-preview span:nth-child(3) { top: 20px; height: 7px; }
+  .theme-label { min-width: 0; }
+}
 
 /* Bloqueados */
 .blocked-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -85,7 +96,7 @@
 .pf-blocked-text span { font-size: 13px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
 
 @media (max-width: 600px) {
-  .page-body-profile { padding-top: 14px; gap: 14px; }
+  .page-body.page-body-profile { padding-top: 14px; gap: 14px; }
   .set-card { padding: 18px; border-radius: 22px; }
   .pf { gap: 14px; }
   .pf-cover { height: 112px; }
@@ -94,8 +105,5 @@
   .pf-name { font-size: 23px; }
   .pf-photo-actions { width: 100%; }
   .pf-fields { grid-template-columns: 1fr; }
-  .theme-options { grid-template-columns: 1fr; }
-  .theme-option { flex-direction: row; align-items: center; }
-  .theme-preview { width: 72px; height: 44px; flex: none; }
 }
 @media (prefers-reduced-motion: reduce) { .pf-swatch, .pf-st, .theme-option { transition: none; } }

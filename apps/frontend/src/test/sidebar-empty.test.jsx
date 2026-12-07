@@ -10,7 +10,7 @@ vi.mock('../context/CommunitiesContext.jsx', () => ({ useCommunities: () => ({ i
 
 it('muestra el cartel vacío debajo de cada fila fija', () => {
   render(<MemoryRouter initialEntries={['/']}><Sidebar /></MemoryRouter>);
-  expect(screen.getByText('No tenés conversaciones ni comunidades')).toBeInTheDocument();
+  expect(screen.getByText('Tus chats van a aparecer acá')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('tab', { name: 'Comunidades' }));
   const fila = screen.getByRole('link', { name: /^Comunidades/ });
   const cartel = screen.getByText('No tenés comunidades');

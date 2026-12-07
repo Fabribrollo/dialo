@@ -13,9 +13,10 @@ import './createCommunityWizard.css';
 
 const PREGUNTAS = [
   ['finalidad', '¿Para qué es?', [['ESTUDIO', 'Estudio', 'lapiz'], ['JUEGOS', 'Juegos', 'play'], ['AMIGOS', 'Amigos', 'amigos'], ['TRABAJO', 'Trabajo o proyecto', 'grilla'], ['HOBBY', 'Hobby', 'sol'], ['OTRO', 'Otro', 'mas']]],
-  ['tamano', '¿Cuántos van a ser?', [['CHICA', 'Hasta 10', 'perfil'], ['MEDIANA', '10 a 50', 'amigos'], ['GRANDE', 'Más de 50', 'comunidades']]],
+  ['tamano', '¿Cuántos van a ser?', [['CHICA', '2 a 10', 'perfil'], ['MEDIANA', '10 a 50', 'amigos'], ['GRANDE', 'Más de 50', 'comunidades']]],
   ['modo', '¿Cómo van a hablar?', [['TEXTO', 'Más texto', 'canalTexto'], ['VOZ', 'Más voz', 'canalVoz'], ['MIXTO', 'Mitad y mitad', 'mensajes']]],
 ];
+const NOMBRES_ETAPA = { preguntas: ['Preguntas', 'mensajes'], propuestas: ['Propuestas', 'ia'], armar: ['Canales y roles', 'canalTexto'], nombre: ['Nombre e imagen', 'lapiz'] };
 const VARIANTES = { SIMPLE: 'Simple', EQUILIBRADA: 'Equilibrada', COMPLETA: 'Completa' };
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const NO_DISPONIBLE = 'Generación con IA no disponible';
@@ -49,6 +50,7 @@ export default function CreateCommunityWizard() {
   const navigate = useNavigate();
   const { remember } = useCommunities();
   const [paso, setPaso] = useState('inicio');
+  const [vuelve, setVuelve] = useState(false);
   const [conIA, setConIA] = useState(true);
   const [pregunta, setPregunta] = useState(0);
   const [respuestas, setRespuestas] = useState({ finalidad: '', tamano: '', modo: '' });
@@ -95,13 +97,14 @@ export default function CreateCommunityWizard() {
   }, [imagen]);
 
   function empezar(ia) {
-    setConIA(ia); setError('');
+    setConIA(ia); setError(''); setVuelve(false);
     if (ia) { setPregunta(0); setPaso('preguntas'); return; }
     origen.current = null;
     setBorrador(structuredClone(VACIA)); setHistorial([]); setNuevos(new Set()); setCharla([]); setPedido(''); setNombre(''); setPaso('armar');
   }
 
   function responder(campo, valor) {
+    setVuelve(false);
     setRespuestas(r => ({ ...r, [campo]: valor }));
     if (valor === 'OTRO') return;
     clearTimeout(avance.current);
@@ -225,6 +228,7 @@ export default function CreateCommunityWizard() {
   }
 
   function siguiente() {
+    setVuelve(false);
     if (paso === 'preguntas') {
       if (!actual) return proponer();
       if (actual[0] === 'finalidad' && respuestas.finalidad === 'OTRO' && otra.trim().length < 3) return undefined;
@@ -237,7 +241,7 @@ export default function CreateCommunityWizard() {
   }
 
   function atras() {
-    setError('');
+    setError(''); setVuelve(true);
     if (paso === 'preguntas') return pregunta > 0 ? setPregunta(pregunta - 1) : setPaso('inicio');
     if (paso === 'propuestas') { version.current++; setPensando(false); return setPaso('preguntas'); }
     if (paso === 'armar') return setPaso(conIA ? 'propuestas' : 'inicio');
@@ -252,14 +256,24 @@ export default function CreateCommunityWizard() {
   const etapas = conIA ? ['preguntas', 'propuestas', 'armar', 'nombre'] : ['armar', 'nombre'];
   const etapa = paso === 'listo' ? etapas.length : Math.max(0, etapas.indexOf(paso));
   const parcial = paso === 'preguntas' ? pregunta / (PREGUNTAS.length + 1) : 0;
-  const progreso = paso === 'inicio' ? 0 : (etapa + parcial) / etapas.length;
   const noDisponible = fallo?.message === NO_DISPONIBLE;
 
   return (
     <div className="ccm">
-      {paso !== 'inicio' && paso !== 'listo' && <div className="ccm-bar" role="progressbar" aria-label="Progreso" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progreso * 100)}>
-        <span style={{ width: `${Math.max(4, progreso * 100)}%` }} />
-      </div>}
+      {paso !== 'inicio' && paso !== 'listo' && <ol className="ccm-pasos" aria-label="Pasos" style={{ '--n': etapas.length }}>
+        {etapas.map((e, i) => {
+          const estado = i < etapa ? 'hecho' : i === etapa ? 'actual' : '';
+          const lleno = i < etapa ? 1 : i === etapa ? Math.max(0.12, parcial) : 0;
+          return <li key={e} className={estado} aria-current={i === etapa ? 'step' : undefined}>
+            <span className="ccm-paso-barra" aria-hidden="true"><span style={{ transform: `scaleX(${lleno})` }} /></span>
+            <span className="ccm-paso-t">
+              <span className="ccm-paso-ic" aria-hidden="true"><Icon name={i < etapa ? 'check' : NOMBRES_ETAPA[e][1]} size={13} stroke={2.4} /></span>
+              <span className="ccm-paso-n">Paso {i + 1}</span>
+              <b>{NOMBRES_ETAPA[e][0]}</b>
+            </span>
+          </li>;
+        })}
+      </ol>}
 
       {paso === 'inicio' && <section className="ccm-screen ccm-start ccw-rise">
         <div className="ccm-choices">
@@ -278,7 +292,7 @@ export default function CreateCommunityWizard() {
         </div>
       </section>}
 
-      {paso === 'preguntas' && <section className="ccm-screen ccw-rise" key={pregunta}>
+      {paso === 'preguntas' && <section className={`ccm-screen ccm-entra${vuelve ? ' atras' : ''}`} key={pregunta}>
         <span className="ccm-count">{Math.min(pregunta + 1, PREGUNTAS.length + 1)} de {PREGUNTAS.length + 1}</span>
         {actual ? <>
           <h2 className="dsp ccm-h">{actual[1]}</h2>
@@ -302,7 +316,7 @@ export default function CreateCommunityWizard() {
         </>}
       </section>}
 
-      {paso === 'propuestas' && <section className="ccm-screen ccm-wide ccw-rise">
+      {paso === 'propuestas' && <section className={`ccm-screen ccm-wide ccm-entra${vuelve ? ' atras' : ''}`}>
         {!pensando && <h2 className="dsp ccm-h">{fallo ? 'Algo falló' : 'Elegí una'}</h2>}
         {pensando && <div className="ccm-brew" role="status" aria-label="Armando tu comunidad">
           <span className="ccm-brew-orb"><span className="ccw-orb ccm-orb-hero" /></span>
@@ -335,7 +349,7 @@ export default function CreateCommunityWizard() {
         </div>}
       </section>}
 
-      {paso === 'armar' && borrador && <section className="ccm-screen ccm-wide ccw-rise">
+      {paso === 'armar' && borrador && <section className={`ccm-screen ccm-wide ccm-entra${vuelve ? ' atras' : ''}`}>
         <div className="ccm-head">
           <h2 className="dsp ccm-h">Canales y roles</h2>
           {conIA && <span className="bdg bdg-acento"><Icon name="ia" size={14} stroke={2} />Propuesto por IA</span>}
@@ -422,7 +436,7 @@ export default function CreateCommunityWizard() {
         {error && <Notice tone="error" title={error} />}
       </section>}
 
-      {paso === 'nombre' && <section className="ccm-screen ccw-rise">
+      {paso === 'nombre' && <section className={`ccm-screen ccm-entra${vuelve ? ' atras' : ''}`}>
         <h2 className="dsp ccm-h">Ponele nombre</h2>
         <div className="ccm-identity">
           <button type="button" className="ccm-avatar" aria-label={imagen ? 'Cambiar imagen' : 'Subir imagen'} disabled={busy || incierto} onClick={() => fileInput.current.click()}>

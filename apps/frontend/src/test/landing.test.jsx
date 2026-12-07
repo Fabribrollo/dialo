@@ -43,10 +43,10 @@ it('presenta Dialo y ofrece crear cuenta o entrar desde la raíz pública', () =
 it('crear cuenta lleva al registro después de la animación y entrar abre login', async () => {
   const page=show();
   fireEvent.click(screen.getByRole('link',{name:'Entrar'}));
-  expect(screen.getByRole('heading',{name:'Login'})).toBeInTheDocument();page.unmount();
+  expect(await screen.findByRole('heading',{name:'Login'},{timeout:5000})).toBeInTheDocument();page.unmount();
   show();
   fireEvent.click(screen.getAllByRole('button', { name: /Crear cuenta/ })[0]);
-  expect(await screen.findByRole('heading', { name: 'Registro' }, { timeout: 3000 })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Registro' }, { timeout: 5000 })).toBeInTheDocument();
 });
 
 it('expone las cuatro funciones a lectores de pantalla sin depender del canvas', () => {

@@ -23,7 +23,7 @@ function show() {
 }
 const click = (name) => fireEvent.click(screen.getByRole('button', { name }));
 const pick = async (name) => fireEvent.click(await screen.findByRole('radio', { name }));
-async function answer(finalidad = 'Estudio', tamano = 'Hasta 10', modo = 'Mitad y mitad') {
+async function answer(finalidad = 'Estudio', tamano = '2 a 10', modo = 'Mitad y mitad') {
   click(/Con IA/);
   await pick(finalidad); await pick(tamano); await pick(modo);
   await screen.findByText('¿Algo más?');
@@ -52,7 +52,7 @@ it('otro pide explicar para qué es', async () => {
   show(); click(/Con IA/); await pick('Otro');
   expect(screen.getByRole('button', { name: 'Siguiente' })).toBeDisabled();
   fireEvent.change(screen.getByRole('textbox', { name: 'Para qué es' }), { target: { value: 'Banda de rock' } });
-  click('Siguiente'); await pick('Hasta 10'); await pick('Más voz');
+  click('Siguiente'); await pick('2 a 10'); await pick('Más voz');
   await screen.findByText('¿Algo más?'); click('Proponer con IA');
   await screen.findByText('Club simple');
   expect(service.suggestCommunity).toHaveBeenCalledWith({ finalidad: 'OTRO', otraFinalidad: 'Banda de rock', tamano: 'CHICA', modo: 'VOZ', tipo: 'PRIVADA' });
@@ -67,7 +67,7 @@ it('ajusta canales y roles y crea exactamente lo revisado', async () => {
   click('Quitar rol 1');
   click('Seguir');
   fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Grupo revisado' } });
-  fireEvent.click(screen.getByRole('radio', { name: 'Pública' }));
+  fireEvent.click(screen.getByRole('radio', { name: /^Pública/ }));
   click('Crear comunidad');
   await screen.findByText('Listo, Club de estudio ya existe');
   const sent = service.confirmCommunityDraft.mock.calls[0][0];

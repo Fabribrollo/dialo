@@ -33,7 +33,7 @@ export default function ChannelPlanPanel({id,onDone,onCancel}){
     {old&&old.posicion!==index&&<span>Posición {old.posicion+1} → {index+1}</span>}
     {!item.privado&&<><span>Antes: {old?.permisosGlobales.map(p=>permissionLabels[p]??p).join(', ')||'Sin permisos de participación'}</span><span>Después: {item.permisosGlobales.filter(p=>p!=='VER').map(p=>permissionLabels[p]??p).join(', ')||'Solo lectura'}</span></>}
    </li>;})}</ol>
-   {deleted.length>0&&<div className="plan-destructive"><h3>Se eliminarán {deleted.length} canales y sus historiales</h3><ul>{deleted.map(c=><li key={c.id}>{c.nombre} · #{c.id}</li>)}</ul><label><input type="checkbox" checked={ack} disabled={busy} onChange={e=>setAck(e.target.checked)}/>Entiendo que estos canales y sus mensajes se eliminarán definitivamente</label></div>}
+   {deleted.length>0&&<div className="plan-destructive"><h3>{deleted.length === 1 ? 'Se eliminará 1 canal y su historial' : `Se eliminarán ${deleted.length} canales y sus historiales`}</h3><ul>{deleted.map(c=><li key={c.id}>{c.nombre} · #{c.id}</li>)}</ul><label><input type="checkbox" checked={ack} disabled={busy} onChange={e=>setAck(e.target.checked)}/>Entiendo que estos canales y sus mensajes se eliminarán definitivamente</label></div>}
    {!plan.despues.length&&<p>La comunidad quedará sin canales.</p>}
    <Button variant={deleted.length?'peligro':'primario'} disabled={busy||stale||(deleted.length>0&&!ack)} loading={busy} onClick={confirm}>Confirmar cambios de canales</Button>
   </>}

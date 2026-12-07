@@ -50,7 +50,7 @@ export default function ChannelRail({ items, base, selectedId }) {
             <span className={`lens lg dk chr-lens ${index < 0 ? 'is-off' : ''}`} style={{ transform: `translateX(${Math.max(index, 0) * 104}px)` }} />
             {textos.map((c) => (
               <Link key={c.id} to={`${base}/${c.id}`} className={`seg chr-seg ${c.id === selectedId ? 'chr-on' : ''}`} aria-label={`Texto ${c.nombre}`} aria-current={c.id === selectedId ? 'page' : undefined}>
-                <span className="chr-hash">{c.bloqueado ? <Icon name="privado" size={13} /> : '#'}</span>{c.nombre}
+                <span className="chr-hash">{c.bloqueado ? <Icon name="privado" size={13} /> : '#'}</span><span className="chr-name">{c.nombre}</span>
               </Link>
             ))}
           </div>
@@ -58,7 +58,7 @@ export default function ChannelRail({ items, base, selectedId }) {
         {textos.length > 0 && voces.length > 0 && <span className="chr-sep" />}
         {voces.map((c) => (
           <Link key={c.id} to={`${base}/${c.id}`} className={`lg pr chr-voice ${c.id === selectedId ? 'chr-voice-on' : ''}`} aria-label={`Voz ${c.nombre}`} aria-current={c.id === selectedId ? 'page' : undefined}>
-            <Icon name="canalVoz" size={16} stroke={2} />{c.nombre}
+            <Icon name="canalVoz" size={16} stroke={2} /><span className="chr-voice-name">{c.nombre}</span>
             <VoiceCount idCanal={c.id} onCount={contar} />
             {cuentas[c.id] > 0 && <span className="chr-count">{cuentas[c.id]}</span>}
           </Link>

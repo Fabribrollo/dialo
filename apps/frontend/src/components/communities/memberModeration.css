@@ -21,5 +21,5 @@
 .mm-candidate:hover { background: light-dark(rgba(19, 19, 22, .04), rgba(242, 241, 245, .05)); }
 .mm-candidate input { accent-color: var(--acc); width: 18px; height: 18px; }
 .bdg-silencio { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 5px 9px; color: light-dark(#8a5a00, #f2c66b); background: light-dark(rgba(242, 176, 30, .14), rgba(242, 176, 30, .16)); }
-@media (min-width: 1101px) { .member-list.member-list > .li { grid-template-columns: 40px minmax(0, 1fr) 190px 390px; } }
+
 @media (max-width: 600px) { .mm-assistant { padding: 14px; border-radius: 20px; } .mm-head { flex-wrap: wrap; } .mm-head p { display: none; } }
