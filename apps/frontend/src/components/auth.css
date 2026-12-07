@@ -104,8 +104,8 @@
 @keyframes auth-swap { from { opacity: 0; transform: translateX(var(--dx, 0)); filter: blur(4px); } }
 
 .auth-stage-card .auth-form { width: 100%; gap: 16px; }
-.auth-stage-card .auth-head { gap: 4px; }
-.auth-stage-card .auth-head h1 { font-size: 30px; }
+.auth-stage-card .auth-head { gap: 4px; margin: 8px 0 6px; }
+.auth-stage-card .auth-head h1 { font-size: 30px; letter-spacing: -.02em; }
 .auth-stage-card .fld-lg .inp { transition: background .2s, box-shadow .2s; }
 .auth-stage-card .fld-lg .inp:focus-within { background: #fff; box-shadow: inset 0 0 0 2px var(--acc), 0 8px 20px -12px color-mix(in srgb, var(--acc) 60%, transparent); }
 .auth-stage-card .auth-submit { box-shadow: 0 14px 28px -14px var(--acc); }
