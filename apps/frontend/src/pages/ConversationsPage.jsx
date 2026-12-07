@@ -31,7 +31,7 @@ import Button from '../components/ui/Button.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import Notice from '../components/ui/Notice.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
-import FirstSteps, { usePrimerosPasos } from '../components/shell/FirstSteps.jsx';
+import FirstSteps, { usePrimerIngreso } from '../components/shell/FirstSteps.jsx';
 import { ConfirmDialog } from '../components/ui/Dialog.jsx';
 import RightPanel from '../components/shell/RightPanel.jsx';
 import ChatMessage from '../components/chat/ChatMessage.jsx';
@@ -265,9 +265,8 @@ function Chat({ id, draft, setDraft }) {
 function SinConversacion() {
   const navigate = useNavigate();
   const conversaciones = useConversations();
-  const guia = usePrimerosPasos();
-  const sinChats = !conversaciones?.loading && !conversaciones?.items?.length;
-  if (guia.listo && sinChats && guia.hechos < guia.pasos.length) return <FirstSteps pasos={guia.pasos} hechos={guia.hechos} />;
+  const primerIngreso = usePrimerIngreso(!conversaciones?.loading && !conversaciones?.error && !conversaciones?.items?.length);
+  if (primerIngreso) return <FirstSteps />;
   return (
     <EmptyState icon="mensajes" title="Elegí una conversación" actionLabel="Ver amigos" onAction={() => navigate('/amigos')}>
       Abrí un chat desde la lista o desde Amigos.

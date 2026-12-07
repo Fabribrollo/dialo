@@ -1,41 +1,59 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useAuth } from '../../hooks/useAuth.js';
-import { useFriends } from '../../hooks/useFriends.js';
 import { useCommunities } from '../../context/CommunitiesContext.jsx';
+import { invitationPath, validInvitationCode } from '../../utils/invitations.js';
 import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import './firstSteps.css';
 
-// Guía del primer ingreso: cada paso se tilda solo cuando se cumple y la guía se va cuando están los tres.
-export function usePrimerosPasos() {
-  const { usuario } = useAuth();
-  const friends = useFriends();
+// Primer ingreso: tres opciones a la vista, sin orden ni avance. Desaparece con el primer chat o la primera comunidad.
+export function usePrimerIngreso(sinChats) {
   const communities = useCommunities();
-  const listo = friends.estado === 'listo' && !communities?.loading;
-  const pasos = [
-    { id: 'perfil', titulo: 'Completá tu perfil', detalle: 'Nombre y foto', hecho: Boolean(usuario?.fotoUrl), accion: 'Ir al perfil', to: '/perfil' },
-    { id: 'amigos', titulo: 'Sumá a alguien', detalle: 'Buscalo por su usuario', hecho: friends.amigos.length > 0 || friends.enviadas.length > 0, accion: 'Buscar', to: '/amigos' },
-    { id: 'comunidad', titulo: 'Entrá a una comunidad', detalle: 'Creá una o abrí un enlace de invitación', hecho: (communities?.items?.length ?? 0) > 0, accion: 'Crear', to: '/comunidades/nueva' },
-  ];
-  return { listo, pasos, hechos: pasos.filter((p) => p.hecho).length };
+  return sinChats && !communities?.loading && !communities?.error && !(communities?.items?.length);
 }
 
-export default function FirstSteps({ pasos, hechos }) {
+export function codigoDeEnlace(texto) {
+  const limpio = texto.trim();
+  const codigo = /\/invitacion\/([^/?#\s]+)/.exec(limpio)?.[1] ?? limpio;
+  return validInvitationCode(codigo) ? codigo : null;
+}
+
+export default function FirstSteps() {
   const navigate = useNavigate();
-  const siguiente = pasos.find((p) => !p.hecho)?.id;
+  const [enlace, setEnlace] = useState('');
+  const [error, setError] = useState('');
+  const unirme = (e) => {
+    e.preventDefault();
+    const codigo = codigoDeEnlace(enlace);
+    if (!codigo) { setError('Ese enlace no es una invitación de Dialo.'); return; }
+    navigate(invitationPath(codigo));
+  };
   return (
     <section className="fs" aria-labelledby="fs-title">
-      <span className="fs-count">{hechos} de {pasos.length}</span>
       <h1 id="fs-title" className="dsp fs-title">Empezá por tu gente</h1>
-      <ol className="fs-list">
-        {pasos.map((p, i) => (
-          <li key={p.id} className={`fs-step ${p.hecho ? 'is-done' : ''}`}>
-            <span className="fs-mark" aria-hidden="true">{p.hecho ? <Icon name="check" size={13} stroke={3} /> : i + 1}</span>
-            <span className="fs-text"><b>{p.titulo}</b><span>{p.hecho ? 'Listo' : p.detalle}</span></span>
-            {!p.hecho && <Button size="sm" variant={p.id === siguiente ? 'primario' : 'secundario'} onClick={() => navigate(p.to)}>{p.accion}</Button>}
-          </li>
-        ))}
-      </ol>
+      <p className="fs-sub">Elegí por dónde arrancar.</p>
+      <div className="fs-cards">
+        <div className="fs-card">
+          <span className="fs-ic"><Icon name="amigos" size={20} stroke={2} /></span>
+          <b>Buscar personas</b>
+          <span>Encontrá a alguien por su usuario y empezá a chatear.</span>
+          <Button size="sm" onClick={() => navigate('/amigos')}>Buscar</Button>
+        </div>
+        <div className="fs-card">
+          <span className="fs-ic"><Icon name="comunidades" size={20} stroke={2} /></span>
+          <b>Crear comunidad</b>
+          <span>Armá un espacio con canales de texto y de voz.</span>
+          <Button size="sm" variant="secundario" onClick={() => navigate('/comunidades/nueva')}>Crear</Button>
+        </div>
+        <form className="fs-card" onSubmit={unirme}>
+          <span className="fs-ic"><Icon name="enlace" size={20} stroke={2} /></span>
+          <b>Unirme con un enlace</b>
+          <label className="sr-only" htmlFor="fs-enlace">Enlace de invitación</label>
+          <input id="fs-enlace" className="fs-input" placeholder="Pegá el enlace" value={enlace} aria-invalid={Boolean(error)} aria-describedby={error ? 'fs-error' : undefined} onChange={(e) => { setEnlace(e.target.value); setError(''); }} />
+          {error && <span id="fs-error" className="fs-error" role="alert">{error}</span>}
+          <Button size="sm" variant="secundario" type="submit" disabled={!enlace.trim()}>Unirme</Button>
+        </form>
+      </div>
     </section>
   );
 }
