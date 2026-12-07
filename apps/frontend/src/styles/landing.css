@@ -24,6 +24,10 @@
 .landing-lienzo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 
 /* Sin WebGL: las palabras aparecen y se van con el scroll. */
+.landing-fase.ultima > span { display: inline-block; }
+.landing-fase.ultima.llegan > span { animation: landing-llega 1.1s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 70ms); }
+@keyframes landing-llega { from { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.7); opacity: 0; filter: blur(10px); } }
+@media (prefers-reduced-motion: reduce) { .landing-fase.ultima.llegan > span { animation: none; } }
 .landing-palabras { position: absolute; inset: 0; pointer-events: none; }
 .landing-fase {
   --entra: clamp(0, calc((var(--p) - var(--a)) / 0.03), 1);

@@ -14,9 +14,10 @@ const FASES = [
   { palabra: 'Juntate', desde: 0.61, hasta: 0.74, texto: 'Comunidades con canales de texto y de voz' },
 ];
 const PROGRESO = [[0, 0.13], [0.13, 0.16], [0.29, 0.16], [0.45, 0.16], [0.61, 0.16], [0.77, 0.13]];
-const CARACTERES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnñopqrstuvwxyz0123456789#%&*+=?';
 const FIN_INICIO = 0.105;
 const EMPEZA = WORDS[WORDS.length - 1];
+// Desde dónde llega cada letra de "Empezá" cuando no hay WebGL (la escena de vidrio usa la misma idea).
+const LLEGADAS = Array.from(EMPEZA, (_, i) => ({ '--i': i, '--x': `${[-38, 24, -12, 40, -30, 18][i]}vw`, '--y': `${[-30, 26, -22, 18, 30, -26][i]}vh`, '--r': `${[-40, 30, -18, 44, -26, 20][i]}deg` }));
 const HERO = ['Donde se junta', 'tu gente'];
 
 function reducido() {
@@ -70,42 +71,18 @@ export default function LandingPage() {
     setPalabraFinal(texto);
   }, []);
 
-  const mezclar = useRef({ intervalo: 0, ciclo: 0, activo: false });
-  const mezclarHacia = useCallback((destino) => {
-    clearInterval(mezclar.current.intervalo);
-    if (reducido()) return mostrarPalabra(destino);
-    let paso = 0;
-    const total = 20;
-    mezclar.current.intervalo = setInterval(() => {
-      paso++;
-      const fijas = Math.floor((paso / total) * destino.length);
-      let salida = '';
-      for (let i = 0; i < destino.length; i++) {
-        salida += i < fijas ? destino[i] : CARACTERES[Math.floor(Math.random() * CARACTERES.length)];
-      }
-      mostrarPalabra(paso >= total ? destino : salida);
-      if (paso >= total) clearInterval(mezclar.current.intervalo);
-    }, 85);
-  }, [mostrarPalabra]);
-
+  // Al llegar al final, las letras de "Empezá" llegan desde distintos lugares y se juntan, una sola vez.
+  const [llegando, setLlegando] = useState(0);
+  const finalActivo = useRef(false);
   const cicloFinal = useCallback((activo) => {
-    const m = mezclar.current;
-    if (activo === m.activo) return;
-    m.activo = activo;
-    clearInterval(m.ciclo);
-    if (!activo) {
-      clearInterval(m.intervalo);
-      mostrarPalabra(EMPEZA);
-      return;
-    }
-    mezclarHacia(EMPEZA);
-    m.ciclo = setInterval(() => mezclarHacia(EMPEZA), 4800);
-  }, [mezclarHacia, mostrarPalabra]);
-
-  useEffect(() => () => {
-    clearInterval(mezclar.current.intervalo);
-    clearInterval(mezclar.current.ciclo);
-  }, []);
+    if (activo === finalActivo.current) return;
+    finalActivo.current = activo;
+    if (!activo) return mostrarPalabra(EMPEZA);
+    if (reducido()) return mostrarPalabra(EMPEZA);
+    setPalabraFinal(EMPEZA);
+    if (escena.current.stage?.arrive) escena.current.stage.arrive(EMPEZA);
+    setLlegando((n) => n + 1);
+  }, [mostrarPalabra]);
 
   // Si el scroll oculta el control enfocado, el teclado continúa en el recorrido.
   useEffect(() => {
@@ -178,7 +155,9 @@ export default function LandingPage() {
                 {FASES.map((f) => (
                   <span key={f.palabra} className="landing-fase" style={{ '--a': f.desde, '--b': f.hasta }}>{f.palabra}</span>
                 ))}
-                <span className="landing-fase ultima" style={{ '--a': 0.77, '--b': 2 }}>{palabraFinal}</span>
+                <span key={llegando} className={`landing-fase ultima${llegando ? ' llegan' : ''}`} style={{ '--a': 0.77, '--b': 2 }}>
+                  {Array.from(palabraFinal).map((letra, i) => <span key={i} style={LLEGADAS[i]}>{letra}</span>)}
+                </span>
               </div>
             ) : (
               <canvas

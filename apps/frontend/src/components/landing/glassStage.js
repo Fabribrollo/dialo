@@ -288,7 +288,39 @@ export function createGlassStage(logic) {
     gl.generateMipmap(gl.TEXTURE_2D);
     U.acc = rgb(acc);
   }
-  function drawWord(text) {
+  // "Empezá": cada letra llega desde un lugar distinto y se junta en la palabra (t en milisegundos).
+  function letrasQueLlegan(g, text, t) {
+    var letras = Array.from(text), total = g.measureText(text).width, x = A.W / 2 - total / 2, s = 3;
+    var azar = function () { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+    g.textAlign = 'left';
+    for (var i = 0; i < letras.length; i++) {
+      var ancho = g.measureText(letras.slice(0, i + 1).join('')).width - g.measureText(letras.slice(0, i).join('')).width;
+      var dx = (azar() - 0.5) * A.W * 0.8, dy = (azar() - 0.5) * 560, rot = (azar() - 0.5) * 1.6;
+      var p = Math.max(0, Math.min(1, (t - i * 70) / 1100)), e = 1 - Math.pow(1 - p, 4), q = 1 - e;
+      g.save();
+      g.globalAlpha = Math.min(1, p * 2.5);
+      if ('filter' in g) g.filter = q > 0.01 ? 'blur(' + (10 * q).toFixed(1) + 'px)' : 'none';
+      g.translate(x + ancho / 2 + dx * q, A.y + dy * q);
+      g.rotate(rot * q); g.scale(0.7 + 0.3 * e, 0.7 + 0.3 * e);
+      g.fillText(letras[i], -ancho / 2, 0);
+      g.restore();
+      x += ancho;
+    }
+    g.textAlign = 'center';
+  }
+  var llegadaId = 0;
+  function llegar(text) {
+    cancelAnimationFrame(llegadaId);
+    var inicio = performance.now(), fin = 1100 + Array.from(text).length * 70;
+    var paso = function (ahora) {
+      var t = ahora - inicio;
+      if (t >= fin) { drawWord(text); return; }
+      drawWord(text, t);
+      llegadaId = requestAnimationFrame(paso);
+    };
+    llegadaId = requestAnimationFrame(paso);
+  }
+  function drawWord(text, llegada) {
     if (!gl || !A || gl.isContextLost()) return;
     if (!wc) wc = document.createElement('canvas');
     if (wc.width !== A.W) { wc.width = A.W; wc.height = 1000; }
@@ -297,7 +329,8 @@ export function createGlassStage(logic) {
     g.font = '900 ' + A.fs.toFixed(1) + 'px "Archivo", system-ui, sans-serif';
     try { g.letterSpacing = (-22 * A.fs / 390).toFixed(1) + 'px'; } catch (e) {}
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#131316';
-    g.fillText(text, A.W / 2, A.y);
+    if (llegada == null) g.fillText(text, A.W / 2, A.y);
+    else letrasQueLlegan(g, text, llegada);
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, wc);
@@ -369,7 +402,8 @@ export function createGlassStage(logic) {
   hold(logic.view.current);
   return {
     update: function () { if (logic.view.current !== view) hold(logic.view.current); atlas(); run(); },
-    word: function (t) { drawWord(t); },
-    stop: function () { halt(); clearTimeout(away); seen.disconnect(); view = null; sleep(); }
+    word: function (t) { cancelAnimationFrame(llegadaId); drawWord(t); },
+    arrive: function (t) { llegar(t); },
+    stop: function () { cancelAnimationFrame(llegadaId); halt(); clearTimeout(away); seen.disconnect(); view = null; sleep(); }
   };
 }
