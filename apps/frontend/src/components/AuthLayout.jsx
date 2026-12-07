@@ -32,8 +32,6 @@ export default function AuthLayout() {
   return (
     <div className={`auth-stage${barrido ? ' tras-barrido' : ''}`}>
       <span className="auth-stage-glow uno" aria-hidden="true" />
-      <span className="auth-stage-glow dos" aria-hidden="true" />
-      <span className="auth-stage-glow tres" aria-hidden="true" />
       <Link to="/inicio" className="btn sm lg pr auth-stage-volver"><Icon name="chevron" size={16} stroke={2.2} />Volver</Link>
       <main className="win auth-stage-card" style={alto ? { height: alto } : undefined}>
         <div className="auth-stage-in" ref={interior}>

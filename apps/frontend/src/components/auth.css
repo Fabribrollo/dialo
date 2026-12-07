@@ -66,8 +66,6 @@
   background: radial-gradient(70% 70% at 50% 45%, color-mix(in srgb, var(--acc) 7%, #F6F6F8), #ECEDF0 75%); }
 .auth-stage-glow { position: fixed; border-radius: 50%; filter: blur(60px); pointer-events: none; z-index: 0; animation: auth-flotar 18s ease-in-out infinite alternate; }
 .auth-stage-glow.uno { left: calc(50% - 380px); top: calc(50% - 320px); width: 400px; height: 400px; background: color-mix(in srgb, var(--acc) 46%, transparent); }
-.auth-stage-glow.dos { left: calc(50% + 20px); top: calc(50% + 10px); width: 380px; height: 340px; background: color-mix(in srgb, var(--acc) 30%, transparent); animation-duration: 22s; animation-direction: alternate-reverse; }
-.auth-stage-glow.tres { left: calc(50% - 90px); top: calc(50% - 150px); width: 200px; height: 200px; background: color-mix(in srgb, var(--acc) 22%, #fff); animation-duration: 14s; }
 @keyframes auth-flotar { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(60px, 40px) scale(1.12); } 100% { transform: translate(-40px, 60px) scale(.94); } }
 .auth-stage-volver { position: fixed; left: 32px; top: 26px; z-index: 4; text-decoration: none; }
 .auth-stage-volver svg { transform: rotate(90deg); }
