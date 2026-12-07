@@ -34,3 +34,10 @@
 .chr-mi-meta { font-size: 12px; color: var(--ink-3); }
 .chd-title { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .chd-head h1 { font-size: 44px; line-height: .95; }
+
+/* Nombres largos: se ve el comienzo y se corta con "…", sin quedar centrado y recortado de los dos lados. */
+.chr-seg { min-width: 0; }
+.chr-hash { flex: none; }
+.chr-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chr-voice { max-width: 220px; min-width: 0; }
+.chr-voice-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
