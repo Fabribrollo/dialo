@@ -116,14 +116,11 @@ export default function LandingPage() {
   }
 
   function crearCuenta(e) {
-    const r = raiz.current?.getBoundingClientRect();
-    const b = e.currentTarget.getBoundingClientRect();
-    if (!r) return navigate('/register');
-    setExplosion({
-      ancho: r.width,
-      alto: r.height,
-      boton: { left: b.left - r.left, top: b.top - r.top, width: b.width, height: b.height },
-    });
+    const el = e.currentTarget;
+    const b = el.getBoundingClientRect();
+    if (!raiz.current) return navigate('/register');
+    // Coordenadas de pantalla: el acceso también ocupa toda la ventana, así la tarjeta nace justo donde estaba el botón.
+    setExplosion({ boton: { left: b.left, top: b.top, width: b.width, height: b.height, radio: getComputedStyle(el).borderRadius || '999px' } });
   }
 
   // Baja hasta la primera escena del recorrido con el desplazamiento suave del navegador.
@@ -135,7 +132,7 @@ export default function LandingPage() {
   }
 
   // El registro arranca con los íconos ya ubicados y el fondo igual al del final de la animación.
-  const irAlRegistro = useCallback(() => navigate('/register', { state: { desdeInicio: true } }), [navigate]);
+  const irAlRegistro = useCallback((boton) => navigate('/register', { state: { desdeInicio: true, boton } }), [navigate]);
 
   return (
     <main className={`landing${explosion ? ' bloqueada' : ''}`} ref={raiz} style={{ '--acc': ACENTO }}>

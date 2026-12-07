@@ -176,17 +176,16 @@
 /* Crear cuenta: el botón crece hasta cubrir la pantalla. */
 .landing-burst { position: absolute; inset: 0; z-index: 60; overflow: hidden; pointer-events: auto; }
 .landing-burst-fondo {
-  position: absolute; inset: 0;
+  position: absolute; inset: 0; opacity: 0;
   background: radial-gradient(70% 70% at 50% 45%, color-mix(in srgb, var(--acc) 7%, #F6F6F8), #ECEDF0 75%);
-  clip-path: inset(var(--mt) var(--mr) var(--mb) var(--ml) round 999px);
-  animation: landing-crecer .85s cubic-bezier(.7, 0, .2, 1) .05s forwards;
+  animation: landing-aparecer .3s ease forwards;
 }
-@keyframes landing-crecer { to { clip-path: inset(0 0 0 0 round 0); } }
+.landing-burst-boton { position: fixed; z-index: 2; background: var(--acc); box-shadow: 0 18px 40px -22px var(--acc); }
 .landing-burst::before {
   content: ''; position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0; z-index: 1;
-  animation: landing-aparecer 1.2s ease .5s forwards;
+  left: calc(50% - 300px); top: -260px; width: 600px; height: 420px; background: color-mix(in srgb, var(--acc) 34%, transparent);
+  animation: landing-aparecer .6s ease forwards;
 }
-.landing-burst::before { left: calc(50% - 300px); top: -260px; width: 600px; height: 420px; background: color-mix(in srgb, var(--acc) 34%, transparent); }
 @keyframes landing-aparecer { to { opacity: 1; } }
 
 

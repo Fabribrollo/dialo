@@ -133,3 +133,13 @@
 /* "Olvidé mi contraseña" sin subrayado: texto gris que se vuelve violeta al pasar el mouse. */
 .auth-forgot .lnk { text-decoration: none; font-weight: 600; color: rgba(19, 19, 22, .6); transition: color .2s; }
 .auth-forgot .lnk:hover { color: var(--acc-text, var(--acc)); }
+
+/* Llegada desde la landing: el botón se estira hasta ser la tarjeta y después aparece el contenido. */
+.auth-fantasma.win { position: fixed; z-index: 3; overflow: hidden; pointer-events: none;
+  backdrop-filter: blur(28px) saturate(2.4) brightness(1.08); -webkit-backdrop-filter: blur(28px) saturate(2.4) brightness(1.08);
+  box-shadow: inset 0 2px 2px -1px rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(255, 255, 255, .55), 0 30px 60px -28px rgba(40, 24, 90, .35), 0 2px 6px -2px rgba(19, 19, 22, .08); }
+.auth-fantasma > i { position: absolute; inset: 0; background: var(--acc); }
+.auth-stage.morfo-creciendo .auth-stage-card { animation: none; visibility: hidden; }
+.auth-stage.morfo-listo .auth-stage-card { animation: none; }
+.auth-stage.morfo-listo .auth-stage-in { animation: auth-contenido .26s ease both; }
+@keyframes auth-contenido { from { opacity: 0; transform: translateY(6px); } }
