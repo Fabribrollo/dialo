@@ -11,6 +11,7 @@ import { COLORES_AVATAR } from '../components/ProfileForm.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { invitationReturnPath, pendingInvitation } from '../utils/invitations.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
+import ImageCropper from '../components/ui/ImageCropper.jsx';
 import './registerGuided.css';
 
 const correoValido = (c) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c);
@@ -147,8 +148,11 @@ export default function RegisterPage() {
     e.target.value = '';
     if (!f) return;
     if (!f.type.startsWith('image/')) { setAvisoFoto('Elegí una imagen.'); return; }
-    setAvisoFoto(''); setFoto({ archivo: f, url: URL.createObjectURL(f) });
+    setAvisoFoto(''); setRecorte(f);
   }
+  const [recorte, setRecorte] = useState(null);
+  const ajustar = recorte && <ImageCropper file={recorte} titulo="Ajustar foto de perfil" redondo
+    onCancel={() => setRecorte(null)} onConfirm={(f) => { setRecorte(null); setFoto({ archivo: f, url: URL.createObjectURL(f) }); }} />;
 
   if (paso === 'cuenta') {
     return (
@@ -204,6 +208,7 @@ export default function RegisterPage() {
                 {!foto && <><Icon name="subir" size={24} stroke={2} />Subir foto</>}
               </button>
               <input ref={archivo} type="file" accept="image/*" hidden onChange={elegirFoto} aria-label="Foto de perfil" />
+              {ajustar}
               <div className="rg-colores">
                 <span className="fl" id="rg-color">{foto ? 'Foto elegida' : 'O elegí el color de tus iniciales'}</span>
                 {foto ? <Button size="sm" variant="secundario" onClick={() => setFoto(null)}>Quitar foto</Button> : (

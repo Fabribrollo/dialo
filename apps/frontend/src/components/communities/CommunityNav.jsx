@@ -13,7 +13,7 @@ export function moderationSections(comunidad) {
   const modera = hasCommunityPermission(comunidad, 'GESTIONAR_MODERACION');
   const registro = ['ADMIN', 'PROPIETARIO'].includes(comunidad.miRol);
   return [
-    ...(modera ? [{ value: 'reglas', label: 'Reglas e IA' }, { value: 'pendientes', label: 'Pendientes' }, { value: 'bloqueados', label: 'Bloqueados' }] : []),
+    ...(modera ? [{ value: 'reglas', label: 'Reglas e IA' }, { value: 'pendientes', label: 'Pendientes' }, { value: 'bloqueados', label: 'Bloqueados' }, { value: 'reuniones', label: 'Reuniones' }] : []),
     ...(registro ? [{ value: 'registro', label: 'Registro' }] : []),
   ];
 }

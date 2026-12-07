@@ -119,7 +119,7 @@ async function visibleDestinations(user, db) {
   const refs = await db.notificacion.findMany({
     where: { idUsuario: user }, distinct: ['tipo', 'referencia'], select: { tipo: true, referencia: true },
   });
-  const ids = { canal: [], conversacion: [], amistad: [], acceso: [], acceso_aceptado: [], solicitud_canal: [], roles: [] };
+  const ids = { canal: [], conversacion: [], amistad: [], acceso: [], acceso_aceptado: [], solicitud_canal: [], roles: [], reunion: [] };
   for (const r of refs) ids[r.tipo]?.push(r.referencia);
 
   const [canales, conversaciones, solicitudes] = await Promise.all([
@@ -160,6 +160,14 @@ async function visibleDestinations(user, db) {
       select: { idComunidad: true, comunidad: { select: { nombre: true } } },
     });
     for (const m of communities) context.set(`roles:${m.idComunidad}`, { nombre: m.comunidad.nombre, idComunidad: m.idComunidad });
+  }
+  if (ids.reunion.length) {
+    // Solo se muestran mientras la persona siga en la comunidad.
+    const meetings = await db.reunionComunidad.findMany({
+      where: { id: { in: ids.reunion }, comunidad: { membresias: { some: { idUsuario: user } } } },
+      select: { id: true, idComunidad: true, titulo: true, fechaInicio: true, fechaCancelacion: true, canal: { select: { id: true, nombre: true } }, comunidad: { select: { nombre: true } } },
+    });
+    for (const r of meetings) context.set(`reunion:${r.id}`, { nombre: r.titulo, comunidad: r.comunidad.nombre, idComunidad: r.idComunidad, fechaInicio: r.fechaInicio, cancelada: Boolean(r.fechaCancelacion), canal: r.canal });
   }
   for (const c of canales) {
     const m = byCommunity.get(c.idComunidad);

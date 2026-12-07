@@ -44,6 +44,7 @@ import { createInvitationSchema, invitationIdParamsSchema } from '../validations
 import { listChannels, createChannel, reorderChannels } from '../controllers/channelsController.js';
 import { createChannelSchema, orderChannelsSchema } from '../validations/channelsValidation.js';
 import rolesRoutes from './rolesRoutes.js';
+import meetingsRoutes from './meetingsRoutes.js';
 
 const router = Router();
 
@@ -66,6 +67,7 @@ router.get('/:id/moderation/blocked', validate({ params: communityIdParamsSchema
   res.json(await listBlockedMessages(req.validated.params.id, req.user.id, req.validated.query.cursor));
 });
 router.use('/:id/roles', rolesRoutes);
+router.use('/:id/meetings', meetingsRoutes);
 
 router.get('/', listCommunities);
 router.post('/', validate({ body: createCommunitySchema }), createCommunity);

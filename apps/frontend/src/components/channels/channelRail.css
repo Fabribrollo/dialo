@@ -41,3 +41,12 @@
 .chr-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chr-voice { max-width: 220px; min-width: 0; }
 .chr-voice-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chr-tools { flex: none; display: inline-flex; align-items: center; gap: 8px; }
+.chr-tools:empty { display: none; }
+/* Boton activo de la fila: un leve brillo con el color de acento. */
+.chr-menu-btn.is-open, .chr-tools .is-open, .chr-tools [aria-expanded="true"] {
+  background: color-mix(in srgb, var(--acc) 14%, light-dark(rgba(255, 255, 255, .92), rgba(42, 41, 49, .92)));
+  color: var(--acc-text);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--acc) 35%, transparent), 0 0 14px color-mix(in srgb, var(--acc) 22%, transparent);
+  transition: background-color .15s, box-shadow .15s, color .15s;
+}

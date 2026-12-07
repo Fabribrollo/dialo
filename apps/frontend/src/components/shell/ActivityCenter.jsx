@@ -38,6 +38,10 @@ export function agrupar(items) {
 }
 
 export function describir(g) {
+  if (g.tipo === 'reunion') {
+    const aviso = contenidoDelAviso(g);
+    return { titulo: aviso.titulo, detalle: g.contexto?.comunidad ? `${g.contexto.comunidad} · ${aviso.texto}` : aviso.texto, accion: aviso.principal };
+  }
   if(g.distincion)return {titulo:g.distincion==='mencion'?'Te mencionaron':'Respondieron tu mensaje',detalle:`${g.contexto?.nombre??'Canal'} · ${g.vista?.texto??''}`,accion:'Ver mensaje'};
   if (esSeguridad(g.tipo)) {
     const aviso = contenidoDelAviso(g);
@@ -62,7 +66,7 @@ async function mostrarAvisoDelSistema(grupo, abrir) {
   if (!soportaAvisos() || Notification.permission !== 'granted') return;
   const { titulo, texto } = contenidoDelAviso(grupo);
   try {
-    if(navigator.serviceWorker){const registration=await navigator.serviceWorker.getRegistration();if(registration?.showNotification){const c=grupo.contexto??{};const url=c.idComunidad?(grupo.tipo==='canal'?`/comunidades/${c.idComunidad}/canales/${grupo.referencia}`:`/comunidades/${c.idComunidad}`):grupo.tipo==='conversacion'?`/conversaciones/${grupo.referencia}`:'/';await registration.showNotification(titulo,{body:texto||describir(grupo).detalle,tag:grupo.key,data:{url}});return {close:()=>registration.getNotifications({tag:grupo.key}).then(items=>items.forEach(n=>n.close()))};}}
+    if(navigator.serviceWorker){const registration=await navigator.serviceWorker.getRegistration();if(registration?.showNotification){const c=grupo.contexto??{};const url=c.idComunidad?(grupo.tipo==='canal'?`/comunidades/${c.idComunidad}/canales/${grupo.referencia}`:grupo.tipo==='reunion'&&grupo.distincion==='inicio'&&c.canal?`/comunidades/${c.idComunidad}/canales/${c.canal.id}`:`/comunidades/${c.idComunidad}`):grupo.tipo==='conversacion'?`/conversaciones/${grupo.referencia}`:'/';await registration.showNotification(titulo,{body:texto||describir(grupo).detalle,tag:grupo.key,data:{url}});return {close:()=>registration.getNotifications({tag:grupo.key}).then(items=>items.forEach(n=>n.close()))};}}
     const aviso = new Notification(titulo, { body: texto || describir(grupo).detalle, tag: grupo.key });
     aviso.onclick = () => { window.focus(); abrir(grupo); aviso.close(); };
     return aviso;
@@ -194,7 +198,7 @@ export default function ActivityCenter({ panelTarget, onOpenChange }) {
     setError('');
     try {
       let destino = '/amigos';
-      if (esSeguridad(g.tipo) && !g.contexto?.idComunidad) {
+      if ((esSeguridad(g.tipo) || g.tipo === 'reunion') && !g.contexto?.idComunidad) {
         await marcar({ tipo: g.tipo, referencia: g.referencia });
         return;
       }
@@ -204,6 +208,9 @@ export default function ActivityCenter({ panelTarget, onOpenChange }) {
       } else if (g.tipo === 'canal' || g.tipo === 'acceso' || g.tipo === 'acceso_aceptado') {
         const idComunidad = (await api.get(`/channels/${g.referencia}`)).canal.idComunidad;
         destino = `/comunidades/${idComunidad}/canales/${g.referencia}`;
+      } else if (g.tipo === 'reunion') {
+        const { idComunidad, canal } = g.contexto;
+        destino = g.distincion === 'inicio' && canal ? `/comunidades/${idComunidad}/canales/${canal.id}` : `/comunidades/${idComunidad}`;
       } else if (g.tipo === 'roles') {
         await api.get(`/communities/${g.referencia}`);
         destino = `/comunidades/${g.referencia}/integrantes`;
@@ -304,8 +311,8 @@ export default function ActivityCenter({ panelTarget, onOpenChange }) {
               return (
                 <li key={g.key}>
                   <button type="button" className={`act-item ${g.nuevas ? 'is-new' : ''}`} onClick={() => abrir(g)}>
-                    {(g.tipo === 'canal' || esSeguridad(g.tipo))
-                      ? <span className="act-icon" aria-hidden="true"><Icon name={esSeguridad(g.tipo) ? 'ajustes' : 'canalTexto'} size={18} stroke={2.1} /></span>
+                    {(g.tipo === 'canal' || g.tipo === 'reunion' || esSeguridad(g.tipo))
+                      ? <span className="act-icon" aria-hidden="true"><Icon name={g.tipo === 'reunion' ? 'reloj' : esSeguridad(g.tipo) ? 'ajustes' : 'canalTexto'} size={18} stroke={2.1} /></span>
                       : <Avatar nombre={g.contexto?.nombre ?? '?'} foto={g.contexto?.fotoUrl} size={40} />}
                     <span className="act-text">
                       <span className="act-name">{t}</span>

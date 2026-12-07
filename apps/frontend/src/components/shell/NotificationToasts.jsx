@@ -3,7 +3,10 @@ import { formatListTime } from '../../utils/chat.js';
 import { useEffect, useRef } from 'react';
 // Iniciales de la comunidad sin contar «de», «la», «y»…: Taller de Redes → TR.
 export const siglas = (nombre) => (nombre.split(/\s+/).filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('') || nombre.slice(0, 2)).toUpperCase();
-const ORIGEN = { conversacion: 'mensajes', canal: 'canalTexto', amistad: 'perfil', solicitud_canal:'privado', acceso_aceptado:'privado', acceso_rechazado:'privado', roles: 'ajustes', acceso: 'ajustes', baneo: 'ajustes', rehabilitado: 'ajustes' };
+const ORIGEN = { conversacion: 'mensajes', canal: 'canalTexto', amistad: 'perfil', solicitud_canal:'privado', acceso_aceptado:'privado', acceso_rechazado:'privado', roles: 'ajustes', acceso: 'ajustes', baneo: 'ajustes', rehabilitado: 'ajustes', reunion: 'reloj' };
+const REUNION = { nueva: 'Nueva reunión', recordatorio: 'La reunión empieza pronto', inicio: 'La reunión está empezando', cambio: 'La reunión cambió', cancelada: 'Reunión cancelada' };
+// Fecha corta en la hora local: «jue 12 dic, 18:00».
+export const cuandoReunion = (fecha) => new Date(fecha).toLocaleString('es-AR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export function haceCuanto(fecha, ahora = Date.now()) {
   const min = Math.floor((ahora - new Date(fecha).getTime()) / 60000);
@@ -16,6 +19,14 @@ export function haceCuanto(fecha, ahora = Date.now()) {
 export function contenidoDelAviso(g) {
   const c = g.contexto ?? {};
   const vista = g.vista;
+  if (g.tipo === 'reunion') {
+    const vivo = g.distincion === 'inicio' && c.canal;
+    return {
+      titulo: REUNION[g.distincion] ?? 'Reunión', nombre: c.comunidad ?? 'Dialo', canal: true,
+      texto: c.nombre ? `${c.nombre}${c.fechaInicio && g.distincion !== 'cancelada' ? ` · ${cuandoReunion(c.fechaInicio)}` : ''}` : 'Ya no tenés acceso a esta reunión.',
+      principal: vivo ? 'Unirme' : c.idComunidad ? 'Ver reunión' : 'Entendido', secundaria: 'Marcar como leído',
+    };
+  }
   if(g.distincion)return {titulo:g.distincion==='mencion'?'Te mencionaron':'Respondieron tu mensaje',texto:vista?.texto??'',nombre:c.nombre,canal:g.tipo==='canal',principal:'Ver mensaje',secundaria:'Marcar como leído'};
   const seguridad = {
     solicitud_canal: ['Solicitud de acceso', c.nombre?`Hay un pedido para #${c.nombre}.`:'Hay un pedido para revisar.'],

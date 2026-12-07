@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom';
 
 export const RightPanelContext = createContext(null);
 
-export default function RightPanel({ label, children }) {
+export default function RightPanel({ label, children, className = '', ...props }) {
   const slot = useContext(RightPanelContext);
   if (!slot) return null;
-  return createPortal(<aside className="win shell-right" aria-label={label}>{children}</aside>, slot);
+  return createPortal(<aside className={`win shell-right ${className}`} aria-label={label} {...props}>{children}</aside>, slot);
 }

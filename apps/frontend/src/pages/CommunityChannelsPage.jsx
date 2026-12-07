@@ -20,6 +20,8 @@ import ChannelChat from '../components/channel-chat/ChannelChat.jsx';
 import CallPanel from '../components/calls/CallPanel.jsx';
 import VoiceSidePanel from '../components/calls/VoiceSidePanel.jsx';
 import ChatSearch from '../components/chat/ChatSearch.jsx';
+import { SharedToggle } from '../components/shell/SharedSidePanel.jsx';
+import { MeetingsButton } from '../components/communities/CommunityMeetings.jsx';
 import Button from '../components/ui/Button.jsx';
 import Dialog from '../components/ui/Dialog.jsx';
 import Icon from '../components/ui/Icon.jsx';
@@ -154,11 +156,13 @@ function ChannelsWorkspace({ comunidad, refreshCommunity }) {
           <CommunityMenu comunidad={comunidad} />
           <h1 className="dsp"><Icon name={selected.tipo === 'TEXTO' ? 'canalTexto' : 'canalVoz'} size={26} stroke={2.2} />{selected.nombre}</h1>
         </span>
-        {selected.tipo === 'TEXTO' && !locked && !mode && <span className="chd-search"><ChatSearch key={selected.id} value={buscar} onChange={setBuscar} /></span>}
       </header>
 
       {locked && <LockedChannel key={selected.id} canal={selected} onChanged={list.reload}/>}
-      <ChannelRail items={list.items} base={base} selectedId={selected.id} />
+      {/* Busqueda, reuniones y compartido van en la misma fila que el menu de canales. */}
+      <ChannelRail items={list.items} base={base} selectedId={selected.id}>
+        {!mode && <>{selected.tipo === 'TEXTO' && !locked && <ChatSearch key={selected.id} value={buscar} onChange={setBuscar} />}<MeetingsButton comunidad={comunidad} canales={list.items} /><SharedToggle /></>}
+      </ChannelRail>
       {selected.tipo === 'TEXTO' && !locked && !selected.misPermisos.includes('ESCRIBIR') && (['TEXTO', 'AMBOS'].includes(comunidad.miSilencio?.alcance)
         ? <Notice tone="conflicto" title="Te silenciaron en esta comunidad">{silenceUntil(comunidad.miSilencio)} Podés leer, pero no escribir.</Notice>
         : <Notice tone="conflicto" title="Este canal es de solo lectura para tu cuenta">Podés leer, pero no escribir.</Notice>)}

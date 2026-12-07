@@ -5,3 +5,4 @@ export const ADMIN_ACTIONS=['BANEAR','GESTIONAR_INVITACIONES','GESTIONAR_ROLES',
 export const CHANNEL_ACTIONS=SPECIAL_PERMISSIONS;
 export const LEGACY_MODERATOR=[];
 export const expandPermissions=values=>[...new Set((values??[]).flatMap(p=>p==='TRANSMITIR'?['CAMARA','PANTALLA']:[p]))];
+export const MEETING_PERMISSION='AGENDAR_REUNIONES';
