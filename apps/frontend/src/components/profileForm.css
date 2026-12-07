@@ -1,5 +1,5 @@
 /* Perfil y ajustes: todas las tarjetas comparten superficie, radio, encabezado y separación. */
-.page-body-profile { display: flex; flex-direction: column; gap: 18px; padding-top: 24px; }
+.page-body.page-body-profile { display: flex; flex-direction: column; gap: 18px; padding-top: 24px; }
 .page-body-profile > .pf, .page-body-profile > .pf-more { width: 100%; max-width: 1080px; align-self: center; }
 
 
@@ -85,7 +85,7 @@
 .pf-blocked-text span { font-size: 13px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
 
 @media (max-width: 600px) {
-  .page-body-profile { padding-top: 14px; gap: 14px; }
+  .page-body.page-body-profile { padding-top: 14px; gap: 14px; }
   .set-card { padding: 18px; border-radius: 22px; }
   .pf { gap: 14px; }
   .pf-cover { height: 112px; }
