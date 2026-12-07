@@ -40,7 +40,7 @@ it('presenta Dialo y ofrece crear cuenta o entrar desde la raíz pública', () =
   expect(document.title).toBe('dialo');
 });
 
-it('crear cuenta y entrar llevan al acceso después del barrido', async () => {
+it('crear cuenta lleva al registro después de la animación y entrar abre login', async () => {
   const page=show();
   fireEvent.click(screen.getByRole('link',{name:'Entrar'}));
   expect(await screen.findByRole('heading',{name:'Login'},{timeout:5000})).toBeInTheDocument();page.unmount();

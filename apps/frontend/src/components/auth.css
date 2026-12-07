@@ -61,7 +61,7 @@
 .auth-card .boot { min-height: 0; background: none; padding: 0; }
 
 /* Escenario de acceso: fondo claro con luces violetas que se mueven despacio detrás del vidrio.
-   Siempre en claro, porque nace del barrido de la landing. */
+   Siempre en claro, porque nace de la animación de Crear cuenta de la landing. */
 .auth-stage { --spec: 1; --glass-tint: 255, 255, 255; --glass-a: .62; --glass-b: .42; color-scheme: light; position: fixed; inset: 0; overflow: hidden auto; color: #131316;
   background: radial-gradient(70% 70% at 50% 45%, color-mix(in srgb, var(--acc) 7%, #F6F6F8), #ECEDF0 75%); }
 .auth-stage-glow { position: fixed; border-radius: 50%; filter: blur(60px); pointer-events: none; z-index: 0; animation: auth-flotar 18s ease-in-out infinite alternate; }
@@ -73,7 +73,11 @@
 .auth-stage-card { position: relative; z-index: 3; box-sizing: content-box; width: min(392px, calc(100% - 72px)); margin: max(72px, calc(50vh - 330px)) auto 40px; padding: 28px 32px 30px; border-radius: 36px;
   overflow: hidden; transition: height .45s cubic-bezier(.2, .9, .3, 1), width .5s cubic-bezier(.2, .9, .3, 1); animation: auth-entrar .8s cubic-bezier(.16, 1, .3, 1) both; }
 .auth-stage-card > .auth-stage-in { display: flex; flex-direction: column; gap: 18px; }
-.auth-stage.tras-barrido .auth-stage-card { animation-delay: .1s; }
+.auth-stage-card { animation-delay: .45s; }
+.auth-stage.desde-inicio .auth-stage-card, .auth-stage.desde-inicio .auth-stage-glow { animation-delay: 0s; }
+.auth-stage-iconos { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.auth-stage-icono { position: absolute; opacity: 0; animation: landing-salir 1.25s cubic-bezier(.16, 1, .3, 1) both; }
+.auth-stage.desde-inicio .auth-stage-icono { animation: none; opacity: 1; transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(var(--s)) rotate(var(--r)); }
 .auth-stage-card.win { backdrop-filter: blur(28px) saturate(2.4) brightness(1.08); -webkit-backdrop-filter: blur(28px) saturate(2.4) brightness(1.08);
   box-shadow: inset 0 2px 2px -1px rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(255, 255, 255, .55), inset 0 -30px 50px -30px rgba(106, 60, 245, .22),
     inset 14px 0 24px -20px rgba(255, 255, 255, .9), inset -14px 0 24px -20px rgba(255, 255, 255, .7),
@@ -117,11 +121,14 @@
 .auth-paso.atras { --dx: -28px; }
 
 @media (max-width: 760px) {
+  .auth-stage-iconos { opacity: .55; }
+  .auth-stage-icono .landing-gi { --sz: 52px !important; }
   .auth-stage-volver { left: 16px; top: 16px; }
   .auth-stage-card { width: calc(100% - 72px); padding: 24px 20px 24px; border-radius: 30px; margin-top: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .auth-stage-card, .auth-stage-glow, .auth-swap, .auth-paso { animation: none; }
+  .auth-stage-icono { animation: none; opacity: 1; transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(var(--s)) rotate(var(--r)); }
   .auth-stage-card, .auth-switch-thumb, .auth-pasos i::after { transition: none; }
 }
 
