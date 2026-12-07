@@ -8,7 +8,10 @@ const mock=vi.hoisted(()=>({post:vi.fn(),patch:vi.fn(),delete:vi.fn(),setUsuario
 vi.mock('../hooks/useAuth.js',()=>({useAuth:()=>({usuario:mock.user,setUsuario:mock.setUsuario,register:mock.register,login:mock.login,avisoSesion:'La sesión terminó o se cerró desde otra pestaña. Volvé a iniciar sesión.'})}));
 vi.mock('../services/api.js',()=>({api:{post:mock.post,patch:mock.patch,delete:mock.delete}}));
 beforeEach(()=>{vi.clearAllMocks();sessionStorage.clear();});
-function firstStep(){render(<MemoryRouter><RegisterPage/></MemoryRouter>);fireEvent.change(screen.getByLabelText('Correo'),{target:{value:'ana@example.test'}});fireEvent.change(screen.getByLabelText('Contraseña'),{target:{value:'Clave12345'}});fireEvent.click(screen.getByText('Siguiente'));}
+function firstStep(){render(<MemoryRouter><RegisterPage/></MemoryRouter>);fireEvent.change(screen.getByLabelText('Correo'),{target:{value:'ana@example.test'}});fireEvent.change(screen.getByLabelText('Contraseña'),{target:{value:'Clave12345'}});fireEvent.change(screen.getByLabelText('Confirmar contraseña'),{target:{value:'Clave12345'}});fireEvent.click(screen.getByText('Siguiente'));}
+test('si la confirmación no coincide no avanza ni consulta el correo',async()=>{
+  render(<MemoryRouter><RegisterPage/></MemoryRouter>);fireEvent.change(screen.getByLabelText('Correo'),{target:{value:'ana@example.test'}});fireEvent.change(screen.getByLabelText('Contraseña'),{target:{value:'Clave12345'}});fireEvent.change(screen.getByLabelText('Confirmar contraseña'),{target:{value:'Clave1234'}});fireEvent.click(screen.getByText('Siguiente'));await screen.findByText('Las contraseñas no coinciden.');expect(mock.post).not.toHaveBeenCalled();
+});
 test('correo ya registrado no avanza ni crea una cuenta',async()=>{
   mock.post.mockResolvedValue({disponible:false});firstStep();await screen.findByText('Ese correo ya tiene cuenta.');expect(screen.queryByLabelText('Nombre visible')).not.toBeInTheDocument();expect(mock.register).not.toHaveBeenCalled();
 });

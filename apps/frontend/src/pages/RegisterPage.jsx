@@ -70,7 +70,7 @@ export default function RegisterPage() {
 
   const [paso, setPaso] = useState('cuenta');
   const [atras, setAtras] = useState(false);
-  const [datos, setDatos] = useState({ correo: '', contrasena: '', nombreVisible: '', nombreUsuario: '', bio: '' });
+  const [datos, setDatos] = useState({ correo: '', contrasena: '', repetir: '', nombreVisible: '', nombreUsuario: '', bio: '' });
   const [color, setColor] = useState(COLORES_AVATAR[1][0]);
   const [foto, setFoto] = useState(null);
   const [errores, setErrores] = useState({});
@@ -114,9 +114,10 @@ export default function RegisterPage() {
       const x = {
         correo: correoValido(datos.correo.trim()) ? '' : 'Ingresá un correo válido.',
         contrasena: datos.contrasena.length >= 8 ? '' : 'Tiene que tener al menos 8 caracteres.',
+        repetir: datos.repetir === datos.contrasena ? '' : 'Las contraseñas no coinciden.',
       };
       setErrores(x); setErrorGeneral(null);
-      if (x.correo || x.contrasena || comprobandoRef.current) return;
+      if (x.correo || x.contrasena || x.repetir || comprobandoRef.current) return;
       comprobandoRef.current = true; setComprobando(true);
       try {
         const r = await api.post('/auth/email-availability', { correo: datos.correo.trim().toLowerCase() });
@@ -160,6 +161,7 @@ export default function RegisterPage() {
         <div key="cuenta" className={`auth-fields auth-paso${atras ? ' atras' : ''}`}>
           <Field className="fld-lg" label="Correo" disabled={comprobando} type="email" autoComplete="email" value={datos.correo} onChange={cambiar('correo')} error={errores.correo} />
           <PasswordField className="fld-lg" label="Contraseña" disabled={comprobando} autoComplete="new-password" value={datos.contrasena} onChange={cambiar('contrasena')} error={errores.contrasena} />
+          <PasswordField className="fld-lg" label="Confirmar contraseña" disabled={comprobando} autoComplete="new-password" value={datos.repetir} onChange={cambiar('repetir')} error={errores.repetir} />
         </div>
         <Button type="submit" className="auth-submit" loading={comprobando}>Siguiente</Button>
       </form>
