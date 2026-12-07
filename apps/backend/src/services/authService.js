@@ -6,6 +6,7 @@ import { sendPasswordReset } from '../utils/mailer.js';
 import { hashPassword, verifyPassword } from '../utils/password.js';
 import { usuarioPropioSelect } from '../utils/selects.js';
 import { generateToken, hashToken } from '../utils/tokens.js';
+import { revokeUserAgentTokens } from './agentTokensService.js';
 
 const RESET_DURATION_MS = 60 * 60 * 1000;
 
@@ -146,6 +147,7 @@ export async function resetPassword(token, contrasena) {
       where: { idUsuario: recuperacion.idUsuario, fechaRevocacion: null },
       data: { fechaRevocacion: ahora },
     });
+    await revokeUserAgentTokens(tx, recuperacion.idUsuario, ahora);
   });
 
   return recuperacion.idUsuario;

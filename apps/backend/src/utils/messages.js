@@ -8,6 +8,7 @@ export const mensajeSelect = {
   reacciones:{select:{idUsuario:true,emoji:true}},
   respuesta:{select:{id:true,idAutor:true,contenido:true,fechaEliminacion:true,autor:{select:{nombreVisible:true}},adjunto:{select:{tipo:true}}}},
   registroLlamada: true,
+  viaAgente: true,
   idGrupoAdjuntos:true, cantidadGrupoAdjuntos:true,
   id: true,
   idConversacion: true,
@@ -23,6 +24,7 @@ export function toMensaje(mensaje) {
   return {
     ...(mensaje.adjunto && !eliminado && { adjunto: mensaje.adjunto }),
     ...(mensaje.registroLlamada && {registroLlamada:true}),
+    ...(mensaje.viaAgente && { viaAgente: true }),
     ...(mensaje.idGrupoAdjuntos&&{grupoAdjuntos:{id:mensaje.idGrupoAdjuntos,total:mensaje.cantidadGrupoAdjuntos}}),
     ...messageInteractions(mensaje),
     id: mensaje.id,

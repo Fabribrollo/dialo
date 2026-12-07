@@ -117,6 +117,7 @@ model Usuario {
   invitacionesCreadas  Invitacion[]          @relation("InvitacionCreador")
   participacionLlamada ParticipanteLlamada?
   bloqueosMensaje BloqueoMensaje[]
+  tokensAgente TokenAgente[]
 
   @@map("usuario")
 }
@@ -134,6 +135,24 @@ model Sesion {
 
   @@index([idUsuario])
   @@map("sesion")
+}
+
+model TokenAgente {
+  id              Int       @id @default(autoincrement()) @map("id_token_agente")
+  idUsuario       Int       @map("id_usuario")
+  nombre          String    @db.VarChar(40)
+  hashToken       String    @unique @map("hash_token")
+  puedeEnviar     Boolean   @default(false) @map("puede_enviar")
+  incluyePrivados Boolean   @default(false) @map("incluye_privados")
+  fechaCreacion   DateTime  @default(now()) @map("fecha_creacion")
+  fechaExpiracion DateTime? @map("fecha_expiracion")
+  fechaUltimoUso  DateTime? @map("fecha_ultimo_uso")
+  fechaRevocacion DateTime? @map("fecha_revocacion")
+
+  usuario Usuario @relation(fields: [idUsuario], references: [id], onDelete: Cascade)
+
+  @@index([idUsuario])
+  @@map("token_agente")
 }
 
 model RecuperacionCuenta {
@@ -228,6 +247,7 @@ model Mensaje {
   idGrupoAdjuntos     String?   @db.Uuid @map("id_grupo_adjuntos")
   cantidadGrupoAdjuntos Int?    @map("cantidad_grupo_adjuntos")
   registroLlamada      Boolean   @default(false) @map("registro_llamada")
+  viaAgente            Boolean   @default(false) @map("via_agente")
   fechaCreacion        DateTime  @default(now()) @map("fecha_creacion")
   fechaEdicion         DateTime? @map("fecha_edicion")
   fechaEliminacion     DateTime? @map("fecha_eliminacion")

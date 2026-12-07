@@ -1,4 +1,5 @@
 import BlockedUsers from '../components/BlockedUsers.jsx';
+import AgentTokens from '../components/AgentTokens.jsx';
 import AppearanceSettings from '../components/AppearanceSettings.jsx';
 import {useGuardedAction} from '../context/UnsavedChangesContext.jsx';
 import DeviceSettings from '../components/DeviceSettings.jsx';
@@ -43,7 +44,7 @@ export default function ProfilePage() {
       <div className="page-body page-body-profile">
         {error && <Notice tone="error" title="No se pudo cerrar la sesión" actionLabel="Reintentar" onAction={salir}>Revisá tu conexión y probá de nuevo.</Notice>}
         <ProfileForm aside={<AppearanceSettings/>} />
-        <BentoGrid className="pf-more"><DeviceSettings /><BlockedUsers/></BentoGrid>
+        <BentoGrid className="pf-more"><DeviceSettings /><BlockedUsers/><AgentTokens /></BentoGrid>
       </div>
       <ConfirmDialog open={confirmando} title="¿Cerrar sesión?" confirmLabel="Cerrar sesión" loading={saliendo} onCancel={()=>setConfirmando(false)} onConfirm={async()=>{await salir();setConfirmando(false);}}>
         Vas a tener que volver a ingresar en este dispositivo.

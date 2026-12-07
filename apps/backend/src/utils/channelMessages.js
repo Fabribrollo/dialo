@@ -15,6 +15,7 @@ export function toChannelMessage(mensaje) {
   return {
     ...(mensaje.adjunto && !eliminado && { adjunto: mensaje.adjunto }),
     ...(mensaje.registroLlamada && {registroLlamada:true}),
+    ...(mensaje.viaAgente && { viaAgente: true }),
     ...(mensaje.idGrupoAdjuntos&&{grupoAdjuntos:{id:mensaje.idGrupoAdjuntos,total:mensaje.cantidadGrupoAdjuntos}}),
     ...messageInteractions(mensaje),
     id: mensaje.id,

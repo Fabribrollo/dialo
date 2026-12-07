@@ -675,3 +675,17 @@ Los envíos de texto y archivos admiten `idRespuesta` del mismo destino. El DTO 
 ## Planes de canales y revisión humana
 
 Endpoints `/api/communities/:id/channel-plans` y `/api/communities/:id/review/*`: ver [T-46 a T-49](planes-canales-revision.md) para cuerpos, límites, confirmación, permisos y estados.
+
+## Agentes conectados (MCP)
+
+`/api/users/me/agentes` exige la sesión del navegador; un token de agente no sirve para estas rutas.
+
+- `GET` devuelve `{ agentes: [{ id, nombre, permiso, fechaCreacion, fechaExpiracion, fechaUltimoUso, estado }] }`. `permiso` es `leer` o `enviar`; `privados` indica si el agente ve los chats privados; `estado` es `activo`, `vencido` o `inactivo`. Los revocados no aparecen.
+- `POST { nombre, permiso = 'leer', privados = false, dias = 30 }` con `dias` en 7, 30, 90 o `null` (sin vencimiento). Responde `201 { agente, token }`. El token (`dialo_` + 43 caracteres) se muestra solo en esta respuesta; en la base queda el hash SHA-256. Hasta 10 agentes vigentes por cuenta (`409 AGENT_TOKEN_LIMIT`).
+- `DELETE /:id` revoca y responde `204`; `404 AGENT_TOKEN_NOT_FOUND` si no es tuyo o ya estaba revocado.
+
+Un token deja de valer si vence, si se revoca, si pasan 60 días sin usarse o si se recupera la contraseña.
+
+`POST /api/mcp` es un servidor MCP sin estado (Streamable HTTP, respuestas JSON) con `Authorization: Bearer <token>`. Sin token válido responde `401 INVALID_AGENT_TOKEN` con `WWW-Authenticate: Bearer`. Límite de 60 pedidos por minuto por token (`429 RATE_LIMITED`). Herramientas: `mis_comunidades`, `canales { idComunidad }`, `leer_mensajes { idCanal, cantidad = 20, antesDe }`, `buscar_personas { texto }` y, solo con permiso `enviar`, `enviar_mensaje { idCanal, contenido }`. Con `privados` suma `mis_chats`, `leer_privado { idConversacion, cantidad = 20, antesDe }` y, con permiso `enviar`, `enviar_privado { idConversacion | idPersona, contenido }` (solo a amigos). Todas usan los mismos servicios que la app, así que respetan roles, canales privados, moderación y el límite de 5 mensajes cada 5 segundos. Los mensajes enviados por un agente llevan `viaAgente: true`.
+
+Requiere `20261207040000_tokens_agente` y `20261207060000_tokens_agente_privados`.
