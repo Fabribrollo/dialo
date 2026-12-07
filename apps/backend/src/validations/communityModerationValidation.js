@@ -1,12 +1,18 @@
 import { z } from 'zod';
 
 const regla = z.string().trim().min(1).max(100);
+const reglaConPregunta = z.union([
+  regla.transform((descripcion) => ({ descripcion })),
+  z.strictObject({ descripcion: regla, pregunta: z.string().trim().min(1).max(300).optional() }),
+]);
 
 export const updateModerationSchema = z.strictObject({
   activa: z.boolean(),
-  reglas: z.array(regla).max(10)
-    .refine((values) => new Set(values).size === values.length, 'No repitas reglas'),
+  reglas: z.array(reglaConPregunta).max(10)
+    .refine((values) => new Set(values.map((r) => r.descripcion)).size === values.length, 'No repitas reglas'),
 });
+
+export const ruleQuestionSchema = z.strictObject({ regla, nueva: z.boolean().optional() });
 // F-14: medidas manuales y propuestas preparadas por IA.
 export const ALCANCES = ['TEXTO', 'VOZ', 'AMBOS'];
 export const DURACIONES_SILENCIO = ['15_MIN', '1_HORA', '24_HORAS', '7_DIAS', 'PERMANENTE'];

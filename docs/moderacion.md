@@ -62,3 +62,11 @@ La integración con la bandeja de revisión de contenido (F-13) queda para cuand
 npm run test:moderation-rules -w apps/backend   # reglas puras, sin base
 TEST_DATABASE_URL=… npm run test:moderation -w apps/backend
 ```
+
+## Reglas de mensajes con IA
+
+Cada comunidad puede cargar hasta 10 temas o conductas prohibidas. Apenas se agrega una regla en la pantalla, `POST /communities/:id/moderation/question` (`{ regla, nueva? }`, permiso `GESTIONAR_MODERACION`) devuelve `{ pregunta, generada }`: la Responses API (`OPENAI_GENERATION_MODEL`) escribe una pregunta concreta de sí o no, por ejemplo «¿El mensaje habla del tenis como deporte, de sus jugadores o de sus torneos?». Cada regla se lista con su pregunta y un botón para regenerarla (`nueva: true`, que no pasa por el catálogo y responde 429 o 503 si no hay cupo o IA). Al guardar, `PUT /communities/:id/moderation` acepta cada regla como texto o como `{ descripcion, pregunta }`, y la pregunta queda en `regla_moderacion.pregunta`.
+
+- La tabla `pregunta_regla` es un catálogo por regla normalizada (`clave`: minúsculas, sin tildes ni espacios de más). La migración la carga con las 7 reglas sugeridas de la pantalla, y cada pregunta que genera la IA se suma ahí. Antes de generar se busca la regla en ese catálogo y se copia su pregunta, sin gastar otra consulta. Cada comunidad guarda su propia copia en `regla_moderacion.pregunta`: cambiar una regla no toca las de otras comunidades.
+- Las reglas que ya tenían pregunta la conservan. Si la generación falla, no está configurada o se pasa el tope (5 por minuto y 30 por día por persona, 300 por día en total), la regla se guarda igual y usa `¿El mensaje contiene X?`; el próximo guardado intenta generarla de nuevo.
+- Por cada mensaje, Decisions (`gpt-6-luna`) responde la pregunta guardada de cada regla y se bloquea desde 0,9.

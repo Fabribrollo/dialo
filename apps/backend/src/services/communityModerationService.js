@@ -5,17 +5,19 @@ import { prisma } from '../prisma/client.js';
 import { requireRole } from './communitiesService.js';
 import { askDecisions } from '../utils/decisions.js';
 import { AppError } from '../utils/AppError.js';
-import { isTrivialMessage, ruleQuestions, brokenRules } from '../utils/messageModeration.js';
+import { isTrivialMessage, ruleQuestion, ruleQuestions, brokenRules } from '../utils/messageModeration.js';
+import { resolveRuleQuestions, regenerateRuleQuestion } from './ruleQuestionService.js';
 
 const moderacionSelect = {
   moderacionActiva: true,
-  reglasModeracion: { orderBy: { id: 'asc' }, select: { descripcion: true } },
+  reglasModeracion: { orderBy: { id: 'asc' }, select: { descripcion: true, pregunta: true } },
 };
 
 function toModeration(comunidad) {
   return {
     activa: comunidad.moderacionActiva,
     reglas: comunidad.reglasModeracion.map((regla) => regla.descripcion),
+    preguntas: Object.fromEntries(comunidad.reglasModeracion.map((regla) => [regla.descripcion, ruleQuestion(regla)])),
   };
 }
 
@@ -25,21 +27,43 @@ export async function getModeration(idComunidad, idUsuario) {
   return toModeration(comunidad);
 }
 
-export async function replaceModeration(idComunidad, idUsuario, { activa, reglas }) {
+export async function replaceModeration(idComunidad, idUsuario, { activa, reglas }, transport = fetch) {
+  await requireCommunityPermission(idComunidad, idUsuario, 'GESTIONAR_MODERACION');
+  const descripciones = reglas.map((regla) => regla.descripcion);
+  const enviadas = new Map(reglas.filter((regla) => regla.pregunta).map((regla) => [regla.descripcion, regla.pregunta]));
+  const actuales = await prisma.reglaModeracion.findMany({ where: { idComunidad }, select: { descripcion: true, pregunta: true } });
+  const listas = new Map(actuales.filter((regla) => regla.pregunta).map((regla) => [regla.descripcion, regla.pregunta]));
+  const faltan = descripciones.filter((d) => !enviadas.has(d) && !listas.has(d));
+  const preguntas = await resolveRuleQuestions(faltan, idUsuario, transport);
+  for (const [d, p] of enviadas) if (listas.get(d) !== p) preguntas.set(d, p);
+
   const comunidad = await withCommunityChannelsLock(idComunidad, async (tx) => {
     await requireCommunityPermission(idComunidad, idUsuario, 'GESTIONAR_MODERACION', tx);
-    await tx.reglaModeracion.deleteMany({ where: { idComunidad } });
-    await tx.reglaModeracion.createMany({ data: reglas.map((descripcion) => ({ idComunidad, descripcion })) });
+    await tx.reglaModeracion.deleteMany({ where: { idComunidad, descripcion: { notIn: descripciones } } });
+    const existentes = new Set((await tx.reglaModeracion.findMany({ where: { idComunidad }, select: { descripcion: true } })).map((regla) => regla.descripcion));
+    for (const descripcion of descripciones) {
+      const existe = existentes.has(descripcion);
+      if (existe && !preguntas.has(descripcion)) continue;
+      const data = { pregunta: preguntas.get(descripcion) ?? null };
+      if (existe) await tx.reglaModeracion.updateMany({ where: { idComunidad, descripcion }, data });
+      else await tx.reglaModeracion.create({ data: { idComunidad, descripcion, ...data } });
+    }
     return tx.comunidad.update({ where: { id: idComunidad }, data: { moderacionActiva: activa }, select: moderacionSelect });
   });
   emitToCommunity(idComunidad, 'community:moderation-changed', { idComunidad, activa });
   return toModeration(comunidad);
 }
 
+export async function previewRuleQuestion(idComunidad, idUsuario, { regla, nueva }, transport = fetch) {
+  await requireCommunityPermission(idComunidad, idUsuario, 'GESTIONAR_MODERACION');
+  const pregunta = nueva ? await regenerateRuleQuestion(regla, idUsuario, transport) : (await resolveRuleQuestions([regla], idUsuario, transport)).get(regla);
+  return { pregunta: ruleQuestion({ descripcion: regla, pregunta }), generada: Boolean(pregunta) };
+}
+
 export async function moderateChannelMessage(idCanal, contenido, idAutor) {
   const canal = await prisma.canal.findUnique({
     where: { id: idCanal },
-    select: { idComunidad: true, comunidad: { select: { moderacionActiva: true, reglasModeracion: { select: { id: true, descripcion: true } } } } },
+    select: { idComunidad: true, comunidad: { select: { moderacionActiva: true, reglasModeracion: { select: { id: true, descripcion: true, pregunta: true } } } } },
   });
   const comunidad = canal?.comunidad;
   if (!comunidad?.moderacionActiva || comunidad.reglasModeracion.length === 0) return;

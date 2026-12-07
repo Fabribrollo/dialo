@@ -288,6 +288,7 @@ model ReglaModeracion {
   id            Int      @id @default(autoincrement()) @map("id_regla")
   idComunidad   Int      @map("id_comunidad")
   descripcion   String   @db.VarChar(100)
+  pregunta      String?  @db.VarChar(300)
   fechaCreacion DateTime @default(now()) @map("fecha_creacion")
 
   comunidad Comunidad @relation(fields: [idComunidad], references: [id], onDelete: Cascade)
@@ -740,4 +741,11 @@ model Auditoria {
  fecha DateTime @default(now())
  @@index([idComunidad,id])
  @@map("auditoria")
+}
+
+model PreguntaRegla {
+  clave    String @id @db.VarChar(100)
+  pregunta String @db.VarChar(300)
+
+  @@map("pregunta_regla")
 }

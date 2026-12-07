@@ -9,7 +9,7 @@ import { banMember } from './communityBansService.js';
 import { kickMember } from './memberActionsService.js';
 import { isTrivialMessage, ruleQuestions, brokenRules } from '../utils/messageModeration.js';
 
-const selection={id:true,idCanal:true,idAutor:true,contenido:true,fechaEdicion:true,fechaCreacion:true,fechaEliminacion:true,idHilo:true,registroLlamada:true,adjunto:{select:{id:true}},canal:{select:{idComunidad:true,comunidad:{select:{revisionActiva:true,reglasModeracion:{select:{id:true,descripcion:true}}}}}}};
+const selection={id:true,idCanal:true,idAutor:true,contenido:true,fechaEdicion:true,fechaCreacion:true,fechaEliminacion:true,idHilo:true,registroLlamada:true,adjunto:{select:{id:true}},canal:{select:{idComunidad:true,comunidad:{select:{revisionActiva:true,reglasModeracion:{select:{id:true,descripcion:true,pregunta:true}}}}}}};
 export async function reviewPublishedMessage(messageId,evaluate=askDecisions){
  const original=await prisma.mensaje.findUnique({where:{id:messageId},select:selection});
  if(!original?.canal?.comunidad.revisionActiva||original.fechaEliminacion||original.idHilo||original.registroLlamada)return;

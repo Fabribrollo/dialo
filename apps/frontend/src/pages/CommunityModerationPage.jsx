@@ -15,21 +15,34 @@ import '../styles/members.css';
 import '../styles/moderation.css';
 import { useCommunityModeration } from '../hooks/useCommunityModeration.js';
 import SaveBar from '../components/ui/SaveBar.jsx';
+import { previewRuleQuestion } from '../services/communityModerationService.js';
 const MAX_REGLAS = 10;
 const MAX_LARGO = 100;
 const SUGERIDAS = ['acoso', 'spam', 'política', 'spoilers', 'insultos', 'datos personales', 'links a otros sitios'];
-function ModerationForm({ moderacion, onSave }) {
+const preguntasDe = (moderacion) => Object.fromEntries(Object.entries(moderacion.preguntas ?? {}).map(([regla, texto]) => [regla, { texto }]));
+function ModerationForm({ id, moderacion, onSave }) {
   const [activa, setActiva] = useState(moderacion.activa);
   const [reglas, setReglas] = useState(moderacion.reglas);
   const [guardada, setGuardada] = useState(moderacion);
+  const [ia, setIa] = useState(() => preguntasDe(moderacion));
   const [nueva, setNueva] = useState('');
   const campo = useRef(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [ok, setOk] = useState(false), [saveError, setSaveError] = useState('');
-  const dirty = activa !== guardada.activa || reglas.join('\n') !== guardada.reglas.join('\n');
-  const {markSaved}=useUnsavedChanges(dirty,'Moderación',JSON.stringify([activa,reglas]));
+  const cambiadas = reglas.filter((r) => ia[r]?.enviar);
+  const dirty = activa !== guardada.activa || reglas.join('\n') !== guardada.reglas.join('\n') || cambiadas.length > 0;
+  const {markSaved}=useUnsavedChanges(dirty,'Moderación',JSON.stringify([activa,reglas,cambiadas.map((r) => ia[r].texto)]));
   const bajas = reglas.map((r) => r.toLowerCase());
   const sugeridas = SUGERIDAS.filter((g) => !bajas.includes(g)).slice(0, 6);
 
+  async function pedir(regla, otra = false) {
+    setIa((actual) => ({ ...actual, [regla]: { ...actual[regla], cargando: true, error: '' } }));
+    try {
+      const { pregunta, generada } = await previewRuleQuestion(id, regla, otra);
+      setIa((actual) => actual[regla]?.cargando ? { ...actual, [regla]: { texto: pregunta, enviar: generada || actual[regla].enviar } } : actual);
+    } catch (e) {
+      setIa((actual) => actual[regla]?.cargando ? { ...actual, [regla]: { ...actual[regla], cargando: false, error: e.message } } : actual);
+    }
+  }
   function add(texto = nueva) {
     const regla = texto.trim();
     if (!regla) return;
@@ -38,6 +51,7 @@ function ModerationForm({ moderacion, onSave }) {
     setReglas([...reglas, regla]);
     if (texto === nueva) setNueva('');
     setError(''); setOk(false);
+    if (!ia[regla]?.texto) pedir(regla);
   }
   function remove(regla) {
     setReglas(reglas.filter((r) => r !== regla));
@@ -46,8 +60,8 @@ function ModerationForm({ moderacion, onSave }) {
   async function save() {
     setBusy(true); setSaveError(''); setOk(false);
     try {
-      const saved = await onSave({ activa, reglas });
-      setActiva(saved.activa); setReglas(saved.reglas); setGuardada(saved);
+      const saved = await onSave({ activa, reglas: reglas.map((r) => ia[r]?.enviar ? { descripcion: r, pregunta: ia[r].texto } : r) });
+      setActiva(saved.activa); setReglas(saved.reglas); setGuardada(saved); setIa(preguntasDe(saved));
       markSaved();setOk(true);
     } catch (e) {
       setSaveError(e.message);
@@ -65,30 +79,34 @@ function ModerationForm({ moderacion, onSave }) {
       <div className={`mod-section md-rules ${activa ? '' : 'md-off'}`}>
         <div className="md-rules-head"><h3 id="temas-prohibidos">Temas prohibidos</h3></div>
         <div className="md-new">
-          <div className={`inp md-tags ${error ? 'inp-error' : ''}`} role="group" aria-labelledby="temas-prohibidos" onClick={(e) => { if (e.target === e.currentTarget) campo.current?.focus(); }}>
-            {reglas.map((regla) => <span key={regla} className="md-rule">{regla}
-              <button type="button" className="pr" onClick={() => remove(regla)} aria-label={`Quitar ${regla}`}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-              </button></span>)}
-            {reglas.length < MAX_REGLAS && <input ref={campo} id="nueva-regla" type="text" aria-label="Nueva regla" maxLength={MAX_LARGO} placeholder={reglas.length ? '' : 'Escribí un tema'} value={nueva} disabled={busy}
+          <div className={`inp md-field ${error ? 'inp-error' : ''}`} onClick={(e) => { if (e.target === e.currentTarget) campo.current?.focus(); }}>
+            <input ref={campo} id="nueva-regla" type="text" aria-label="Nueva regla" aria-describedby="temas-prohibidos" maxLength={MAX_LARGO} placeholder={reglas.length < MAX_REGLAS ? 'Escribí un tema' : `Llegaste al máximo de ${MAX_REGLAS} reglas`} value={nueva} disabled={busy || reglas.length >= MAX_REGLAS}
               onChange={(e) => { setNueva(e.target.value); setError(''); }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add(); }
-                if (e.key === 'Backspace' && !nueva && reglas.length) remove(reglas.at(-1));
-              }} />}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add(); } }} />
             <span className="md-len md-count">{reglas.length} de {MAX_REGLAS}</span>
           </div>
           {error && <span className="fld-error" role="alert"><Icon name="error" size={15} stroke={2} />{error}</span>}
         </div>
-        {reglas.length < MAX_REGLAS ? <>
-          {sugeridas.length > 0 && <div className="md-sug-wrap"><span className="li-sub">Sugeridas</span><div className="md-list">
-            {sugeridas.map((g) => <button key={g} type="button" className="md-sug pr" onClick={() => add(g)}><Icon name="mas" size={14} stroke={2.4} />{g}</button>)}
-          </div></div>}
-        </> : <div className="md-max"><Icon name="info" size={18} stroke={2.1} /><span>Llegaste al máximo de {MAX_REGLAS} reglas.</span></div>}
+        {reglas.length > 0 && <ul className={`md-ia-list md-ai ${reglas.some((r) => ia[r]?.cargando) ? 'md-ai-on' : ''}`} aria-labelledby="temas-prohibidos" aria-live="polite">
+          {reglas.map((regla) => { const dato = ia[regla]; return <li key={regla} className="md-ia-row">
+            <strong>{regla}</strong>
+            <span className={`md-ia-q ${dato?.cargando ? 'md-ia-wait' : ''}`}>{dato?.cargando ? 'Pensando…' : dato?.texto ?? `¿El mensaje contiene ${regla}?`}
+              {dato?.error && <span className="fld-error" role="alert"><Icon name="error" size={15} stroke={2} />{dato.error}</span>}</span>
+            <span className="md-ia-acts">
+              <button type="button" className="pr md-ia-again" disabled={busy || dato?.cargando} onClick={() => pedir(regla, true)} aria-label={`Regenerar ${regla}`} title="Regenerar"><Icon name="ia" size={16} stroke={2} /></button>
+              <button type="button" className="pr md-ia-del" onClick={() => remove(regla)} aria-label={`Quitar ${regla}`}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </span>
+          </li>; })}
+        </ul>}
+        {reglas.length < MAX_REGLAS && sugeridas.length > 0 && <div className="md-sug-wrap"><span className="li-sub">Sugeridas</span><div className="md-list">
+          {sugeridas.map((g) => <button key={g} type="button" className="md-sug pr" onClick={() => add(g)}><Icon name="mas" size={14} stroke={2.4} />{g}</button>)}
+        </div></div>}
       </div>
     </section>
     {saveError && <Notice tone="error" title={saveError} />}
-    <SaveBar dirty={dirty} busy={busy} onSave={save} onDiscard={() => { setActiva(guardada.activa); setReglas(guardada.reglas); setError(''); }} />
+    <SaveBar dirty={dirty} busy={busy} onSave={save} onDiscard={() => { setActiva(guardada.activa); setReglas(guardada.reglas); setIa(preguntasDe(guardada)); setError(''); }} />
     {!dirty && ok && <Notice tone="exito" title="Moderación guardada"/>}
   </div>;
 }
@@ -107,7 +125,7 @@ function ModerationSettings({ detail }) {
   return !allowed ? <Notice tone="conflicto" title="Necesitás el permiso Configurar moderación." />
     : config.loading ? <SkeletonRows rows={3} avatar={0} action label="Cargando moderación…" />
       : config.error ? <Notice tone="error" title={config.error.message} actionLabel="Reintentar" onAction={config.reload} />
-        : <ModerationForm moderacion={config.moderacion} onSave={save} />;
+        : <ModerationForm id={id} moderacion={config.moderacion} onSave={save} />;
 }
 export default function CommunityModerationPage() {
   const { id: param } = useParams();

@@ -26,3 +26,7 @@
 .sic-dir-list { display: flex; flex-direction: column; gap: 12px; }
 .sic-more { align-self: center; }
 .sic-solo > .sic:first-child { border-top: 0; }
+/* "Compartido" con el mismo aire que las otras secciones del panel: título a 6 px del contenido.
+   El botón de ver todo no agranda la fila del título. */
+.sic-head { margin-bottom: -6px; }
+.sic-head .sic-all { margin: -7px 0; }
