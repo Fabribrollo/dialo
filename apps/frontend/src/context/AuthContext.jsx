@@ -60,6 +60,14 @@ export function AuthProvider({ children }) {
     setUsuario(data.usuario);
   }
 
+  // El registro guiado crea la cuenta antes de terminar (para guardar descripción, color y foto)
+  // y recién entra a la app cuando la persona toca "Entrar a Dialo".
+  const crearCuenta = (datos) => authService.register(datos);
+  function entrar(usuarioNuevo) {
+    setSalio(false);
+    setUsuario(usuarioNuevo);
+  }
+
   async function logout() {
     try {
       await authService.logout();
@@ -77,6 +85,8 @@ export function AuthProvider({ children }) {
     errorVerificacion,
     login,
     register,
+    crearCuenta,
+    entrar,
     logout,
     refresh,
     reintentar,

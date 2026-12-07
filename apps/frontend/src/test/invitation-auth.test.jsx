@@ -43,9 +43,17 @@ it('pasar a registro conserva la invitación y vuelve a ella después de registr
   fireEvent.change(screen.getByLabelText('Correo'), { target: { value: 'nuevo@example.test' } });
   fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'ClavePrueba123' } });
   fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
-  fireEvent.change(await screen.findByLabelText('Nombre de usuario'), { target: { value: 'nuevo' } });
-  fireEvent.change(screen.getByLabelText('Nombre visible'), { target: { value: 'Nuevo' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Registrarme' }));
+  fireEvent.change(await screen.findByLabelText('Nombre visible'), { target: { value: 'Nuevo' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+  expect(await screen.findByLabelText('Nombre de usuario')).toHaveValue('nuevo');
+  await screen.findByText('Disponible');
+  fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Omitir' }));
+  await screen.findByRole('heading', { name: 'Sumá una foto' });
+  fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+  await screen.findByRole('heading', { name: /Todo listo/ });
+  expect(auth.register).toHaveBeenCalledWith(expect.objectContaining({ nombreUsuario: 'nuevo', nombreVisible: 'Nuevo' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Entrar a Dialo' }));
   await screen.findByRole('heading', { name: 'Invitación otro_codigo' });
 });
 it('recupera el destino de la invitación después de recargar el formulario de acceso', async () => {

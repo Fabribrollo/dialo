@@ -10,13 +10,13 @@ vi.mock('../services/api.js',()=>({api:{post:mock.post,patch:mock.patch,delete:m
 beforeEach(()=>{vi.clearAllMocks();sessionStorage.clear();});
 function firstStep(){render(<MemoryRouter><RegisterPage/></MemoryRouter>);fireEvent.change(screen.getByLabelText('Correo'),{target:{value:'ana@example.test'}});fireEvent.change(screen.getByLabelText('Contraseña'),{target:{value:'Clave12345'}});fireEvent.click(screen.getByText('Siguiente'));}
 test('correo ya registrado no avanza ni crea una cuenta',async()=>{
-  mock.post.mockResolvedValue({disponible:false});firstStep();await screen.findByText('Ese correo ya tiene cuenta.');expect(screen.queryByLabelText('Nombre de usuario')).not.toBeInTheDocument();expect(mock.register).not.toHaveBeenCalled();
+  mock.post.mockResolvedValue({disponible:false});firstStep();await screen.findByText('Ese correo ya tiene cuenta.');expect(screen.queryByLabelText('Nombre visible')).not.toBeInTheDocument();expect(mock.register).not.toHaveBeenCalled();
 });
 test('un error al comprobar el correo permite reintentar sin perder lo escrito',async()=>{
-  mock.post.mockRejectedValueOnce(new Error('Sin conexión')).mockResolvedValueOnce({disponible:true});firstStep();await screen.findByText('Sin conexión');expect(screen.getByLabelText('Correo')).toHaveValue('ana@example.test');fireEvent.click(screen.getByText('Siguiente'));await screen.findByLabelText('Nombre de usuario');
+  mock.post.mockRejectedValueOnce(new Error('Sin conexión')).mockResolvedValueOnce({disponible:true});firstStep();await screen.findByText('Sin conexión');expect(screen.getByLabelText('Correo')).toHaveValue('ana@example.test');fireEvent.click(screen.getByText('Siguiente'));await screen.findByLabelText('Nombre visible');
 });
 test('la consulta pendiente impide cambiar el correo validado',async()=>{
-  let resolve;mock.post.mockReturnValue(new Promise(r=>{resolve=r;}));firstStep();expect(screen.getByLabelText('Correo')).toBeDisabled();await act(async()=>resolve({disponible:true}));await screen.findByLabelText('Nombre de usuario');
+  let resolve;mock.post.mockReturnValue(new Promise(r=>{resolve=r;}));firstStep();expect(screen.getByLabelText('Correo')).toBeDisabled();await act(async()=>resolve({disponible:true}));await screen.findByLabelText('Nombre visible');
 });
 test('quitar la foto actualiza el perfil con la respuesta del servidor',async()=>{
   mock.delete.mockResolvedValue({usuario:{...mock.user,fotoUrl:null}});render(<ProfileForm/>);fireEvent.click(screen.getByText('Quitar foto'));await waitFor(()=>expect(mock.setUsuario).toHaveBeenCalledWith(expect.objectContaining({fotoUrl:null})));expect(mock.delete).toHaveBeenCalledWith('/users/me/foto');
