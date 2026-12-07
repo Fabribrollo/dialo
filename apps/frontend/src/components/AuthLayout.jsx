@@ -39,7 +39,7 @@ export default function AuthLayout() {
           {lado && (
             <nav className={`auth-switch lg nr lado-${lado}`} aria-label="Acceso">
               <span className="auth-switch-thumb" aria-hidden="true" />
-              <Link to="/login" replace state={conDestino} aria-current={lado === 'entrar' ? 'page' : undefined}>Entrar</Link>
+              <Link to="/login" replace state={conDestino} aria-current={lado === 'entrar' ? 'page' : undefined}>Iniciar sesión</Link>
               <Link to="/register" replace state={conDestino} aria-current={lado === 'crear' ? 'page' : undefined}>Crear cuenta</Link>
             </nav>
           )}

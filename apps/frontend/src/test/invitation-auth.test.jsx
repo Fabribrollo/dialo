@@ -33,7 +33,7 @@ it('conserva el destino de la invitación al iniciar sesión', async () => {
   expect(pendingInvitation()).toBe('/invitacion/test_code');
   fireEvent.change(screen.getByLabelText('Usuario o correo'), { target: { value: 'valen' } });
   fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'ClavePrueba123' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
   await screen.findByRole('heading', { name: 'Invitación test_code' });
 });
 it('pasar a registro conserva la invitación y vuelve a ella después de registrarse', async () => {
@@ -54,7 +54,7 @@ it('recupera el destino de la invitación después de recargar el formulario de 
   await screen.findByRole('heading', { name: 'Iniciá sesión' });
   fireEvent.change(screen.getByLabelText('Usuario o correo'), { target: { value: 'valen' } });
   fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'ClavePrueba123' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
   await screen.findByRole('heading', { name: 'Invitación persistida' });
 });
 it('rechaza destinos externos o rutas arbitrarias en el regreso de autenticación', async () => {

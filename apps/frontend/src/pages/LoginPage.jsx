@@ -42,7 +42,7 @@ export default function LoginPage() {
         <PasswordField className="fld-lg" label="Contraseña" name="contrasena" autoComplete="current-password" placeholder="Tu contraseña" error={vacios.contrasena || errorDe('contrasena')} />
       </div>
       <div className="auth-forgot"><Link className="lnk auth-ink" to="/forgot-password">Olvidé mi contraseña</Link></div>
-      <Button type="submit" className="auth-submit" loading={enviando}>{enviando ? 'Entrando…' : 'Entrar'}</Button>
+      <Button type="submit" className="auth-submit" loading={enviando}>{enviando ? 'Iniciando sesión…' : 'Iniciar sesión'}</Button>
     </form>
   );
 }

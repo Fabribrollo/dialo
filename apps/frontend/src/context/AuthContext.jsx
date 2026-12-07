@@ -42,7 +42,7 @@ export function AuthProvider({ children }) {
   }
 
   function sesionTerminada() {
-    setAvisoSesion('La sesión terminó. Entrá de nuevo para seguir.');
+    setAvisoSesion('La sesión terminó. Iniciá sesión de nuevo para seguir.');
     setErrorVerificacion(null);
     setUsuario(null);
   }
