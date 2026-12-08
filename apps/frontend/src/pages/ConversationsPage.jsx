@@ -36,6 +36,7 @@ import RightPanel from '../components/shell/RightPanel.jsx';
 import ChatMessage from '../components/chat/ChatMessage.jsx';
 import Composer from '../components/chat/Composer.jsx';
 import ChatSearch, { filterMessages } from '../components/chat/ChatSearch.jsx';
+import { SharedToggle } from '../components/shell/SharedSidePanel.jsx';
 import '../styles/dm.css';
 import { presenciaDe, textoPresencia } from '../utils/presence.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
@@ -195,7 +196,7 @@ function Chat({ id, draft, setDraft }) {
             <button type="button" className="lg pr dm-call" disabled={privateCall.busy || privateCall.active} onClick={() => privateCall.start(id, false)} aria-label={`Llamar a ${nombre}`}><Icon name="telefono" size={18} stroke={2} /></button>
             <button type="button" className="lg pr dm-call" disabled={privateCall.busy || privateCall.active} onClick={() => privateCall.start(id, true)} aria-label={`Videollamar a ${nombre}`}><Icon name="camara" size={18} stroke={2} /></button>
           </>}
-          <ChatSearch value={buscar} onChange={setBuscar} /></span>
+          <ChatSearch value={buscar} onChange={setBuscar} /><SharedToggle conversacion={{ id: Number(id), otro }} /></span>
       </header>
       <PrivateCallScene idConversacion={id}/><PinnedMessages/>
       <div className="dm-body">

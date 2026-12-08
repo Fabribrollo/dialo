@@ -567,13 +567,13 @@ model ParticipanteLlamada {
 model BloqueoMensaje {
   id Int @id @default(autoincrement())
   idComunidad Int @map("id_comunidad")
-  idCanal Int @map("id_canal")
+  idCanal Int? @map("id_canal")
   idAutor Int @map("id_autor")
   contenido String @db.VarChar(2000)
   motivo String @db.VarChar(100)
   fechaCreacion DateTime @default(now()) @map("fecha_creacion")
   comunidad Comunidad @relation(fields: [idComunidad], references: [id], onDelete: Cascade)
-  canal Canal @relation(fields: [idCanal], references: [id], onDelete: Cascade)
+  canal Canal? @relation(fields: [idCanal], references: [id], onDelete: Cascade)
   autor Usuario @relation(fields: [idAutor], references: [id], onDelete: Cascade)
   @@index([idComunidad, id], map: "bloqueo_mensaje_comunidad_fecha")
   @@map("bloqueo_mensaje")
@@ -804,6 +804,7 @@ model ReunionComunidad {
   rolesBase           RolComunidad[] @default([]) @map("roles_base")
   recordatorioEnviado Boolean        @default(false) @map("recordatorio_enviado")
   inicioAvisado       Boolean        @default(false) @map("inicio_avisado")
+  correoDiaAntes      Boolean        @default(false) @map("correo_dia_antes")
   fechaCancelacion    DateTime?      @map("fecha_cancelacion")
   fechaCreacion       DateTime       @default(now()) @map("fecha_creacion")
 

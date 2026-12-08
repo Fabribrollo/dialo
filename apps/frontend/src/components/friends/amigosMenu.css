@@ -1,0 +1,6 @@
+/* Menu de opciones de cada amigo en el celular. */
+.friend-more { position: relative; flex: none; display: inline-flex; }
+.friend-more-btn { width: 44px; height: 44px; border: 0; cursor: pointer; color: var(--ink); }
+.friend-more-btn.is-open { color: var(--acc-text); }
+.friend-more-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 190px; }
+.friend-more-danger { color: light-dark(#c01f35, #ff7f81); }

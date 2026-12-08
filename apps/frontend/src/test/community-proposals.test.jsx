@@ -5,6 +5,8 @@ import CreateCommunityWizard from '../components/communities/CreateCommunityWiza
 import * as service from '../services/communitiesService.js';
 
 const { remember, markSaved } = vi.hoisted(() => ({ remember: vi.fn(), markSaved: vi.fn() }));
+// En jsdom la imagen no carga: el recorte se confirma solo con el mismo archivo.
+vi.mock('../components/ui/ImageCropper.jsx', async () => { const { useEffect } = await import('react'); return { default: ({ file, onConfirm }) => { useEffect(() => { onConfirm(file); }, []); return null; } }; });
 vi.mock('../context/CommunitiesContext.jsx', () => ({ useCommunities: () => ({ remember, removed: new Set() }) }));
 vi.mock('../context/UnsavedChangesContext.jsx', () => ({ useUnsavedChanges: () => ({ guard: fn => fn(), markSaved }) }));
 vi.mock('../services/communitiesService.js', () => ({ suggestCommunity: vi.fn(), refineCommunity: vi.fn(), confirmCommunityDraft: vi.fn(), uploadCommunityImage: vi.fn() }));
@@ -157,7 +159,7 @@ it('rechaza imágenes inválidas y avisa si la imagen falla después de crear', 
   service.uploadCommunityImage.mockRejectedValue(Object.assign(new Error('bloqueada'), { code: 'IMAGE_BLOCKED' }));
   show(); click(/La armo yo/); click('Seguir');
   fireEvent.change(screen.getByLabelText('Elegir imagen'), { target: { files: [new File(['x'], 'a.gif', { type: 'image/gif' })] } });
-  expect(screen.getByText('Elegí una imagen JPG, PNG o WebP de hasta 2 MB.')).toBeInTheDocument();
+  expect(screen.getByText('Elegí una imagen JPG, PNG o WebP de hasta 10 MB.')).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('Elegir imagen'), { target: { files: [new File(['x'], 'a.png', { type: 'image/png' })] } });
   fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Mi grupo' } });
   click('Crear comunidad');

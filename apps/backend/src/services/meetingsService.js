@@ -3,7 +3,10 @@ import { AppError } from '../utils/AppError.js';
 import { MEETING_PERMISSION } from '../utils/permissionCatalog.js';
 import { communityPermissions, requireCommunityPermission } from './communityPermissionsService.js';
 import { notifyMany } from './notificationsService.js';
+import { moderateMeetingText } from './communityModerationService.js';
 import { emitToCommunity } from '../sockets/emitter.js';
+import { env } from '../config/env.js';
+import { sendMeetingEmails } from '../utils/mailer.js';
 
 export const MEETING_EVENTS = { CHANGED: 'community:meetings-changed', SETTINGS: 'community:meetings-settings' };
 const ADMINS = ['ADMIN', 'PROPIETARIO'];
@@ -25,10 +28,12 @@ const endOf = (m) => new Date(m.fechaInicio.getTime() + m.duracionMinutos * 6000
 async function membership(idComunidad, idUsuario, db = prisma) {
   const member = await db.membresia.findUnique({
     where: { idComunidad_idUsuario: { idComunidad, idUsuario } },
-    select: { rol: true, rolesPersonalizados: { select: { idRol: true } } },
+    select: { rol: true, rolesPersonalizados: { select: { idRol: true, rol: { select: { permisos: true } } } } },
   });
   if (!member) throw new AppError(404, 'COMMUNITY_NOT_FOUND', 'La comunidad no existe');
-  return { rol: member.rol, roles: member.rolesPersonalizados.map((r) => r.idRol) };
+  // Gestionar reuniones (rol personalizado) deja editar y cancelar las de cualquiera, como administracion.
+  const gestiona = ADMINS.includes(member.rol) || member.rolesPersonalizados.some((r) => r.rol.permisos.includes(MEETING_PERMISSION));
+  return { rol: member.rol, roles: member.rolesPersonalizados.map((r) => r.idRol), gestiona };
 }
 
 // Admins y quien la creo siempre la ven; el resto segun la audiencia elegida.
@@ -56,7 +61,7 @@ function toMeeting(m, idUsuario, member, now = new Date()) {
     asistentes: m.asistencias.filter((a) => a.asiste).length,
     miAsistencia: mia ? mia.asiste : null,
     enCurso: m.fechaInicio <= now && endOf(m) > now,
-    puedoEditar: ADMINS.includes(member.rol) || m.idCreador === idUsuario,
+    puedoEditar: member.gestiona || m.idCreador === idUsuario,
   };
 }
 
@@ -89,6 +94,19 @@ function publish(idComunidad, users, idReunion, evento, distincion) {
   if (users.length) return notifyMany(users, 'reunion', idReunion, `reunion:${idReunion}:${evento}`, distincion);
 }
 
+// Correo solo para quien lo activo en sus preferencias; nunca frena la respuesta.
+async function mailMeeting(meeting, users, evento) {
+  if (!users.length) return;
+  const [destinatarios, comunidad] = await Promise.all([
+    prisma.usuario.findMany({ where: { id: { in: users }, preferencias: { path: ['reunionesPorCorreo'], equals: true } }, select: { correo: true, nombreVisible: true } }),
+    prisma.comunidad.findUnique({ where: { id: meeting.idComunidad }, select: { nombre: true } }),
+  ]);
+  if (!destinatarios.length) return;
+  const link = `${env.clientUrl}/comunidades/${meeting.idComunidad}${meeting.canal ? `/canales/${meeting.canal.id}` : ''}`;
+  await sendMeetingEmails(destinatarios.map((d) => ({ correo: d.correo, nombre: d.nombreVisible })), { evento, comunidad: comunidad?.nombre ?? 'Dialo', reunion: meeting, link });
+}
+const correo = (meeting, users, evento) => { mailMeeting(meeting, users, evento).catch((e) => console.error('[reuniones] No se pudo mandar el correo:', e.message)); };
+
 export async function listMeetings(idComunidad, idUsuario, now = new Date()) {
   const member = await membership(idComunidad, idUsuario);
   const { permisos } = await communityPermissions(idComunidad, idUsuario);
@@ -102,6 +120,9 @@ export async function listMeetings(idComunidad, idUsuario, now = new Date()) {
 
 export async function createMeeting(idComunidad, idUsuario, data) {
   checkDate(data.fechaInicio);
+  // Primero el permiso (barato) y despues la moderacion con IA, fuera de la transaccion.
+  await requireCommunityPermission(idComunidad, idUsuario, MEETING_PERMISSION);
+  await moderateMeetingText(idComunidad, data, idUsuario);
   const { meeting, users, member } = await prisma.$transaction(async (tx) => {
     await requireCommunityPermission(idComunidad, idUsuario, MEETING_PERMISSION, tx);
     const roles = await checkReferences(tx, idComunidad, data);
@@ -118,15 +139,22 @@ export async function createMeeting(idComunidad, idUsuario, data) {
     return { meeting: created, users: await audience(tx, created), member: await membership(idComunidad, idUsuario, tx) };
   });
   await publish(idComunidad, users.filter((u) => u !== idUsuario), meeting.id, 'nueva', 'nueva');
+  correo(meeting, users.filter((u) => u !== idUsuario), 'nueva');
   return toMeeting(meeting, idUsuario, member);
 }
 
 export async function updateMeeting(idComunidad, idReunion, idUsuario, data) {
   if (data.fechaInicio) checkDate(data.fechaInicio);
+  if (data.titulo !== undefined || data.descripcion !== undefined) {
+    const member = await membership(idComunidad, idUsuario);
+    const actual = await findMeeting(prisma, idComunidad, idReunion);
+    if (!member.gestiona && actual.idCreador !== idUsuario) throw new AppError(403, 'INSUFFICIENT_ROLE', 'Solo quien la agendo o quien gestiona reuniones pueden editarla');
+    await moderateMeetingText(idComunidad, { titulo: data.titulo ?? actual.titulo, descripcion: data.descripcion !== undefined ? data.descripcion : actual.descripcion }, idUsuario);
+  }
   const { meeting, users, member, avisar, quitados } = await prisma.$transaction(async (tx) => {
     const member = await membership(idComunidad, idUsuario, tx);
     const actual = await findMeeting(tx, idComunidad, idReunion);
-    if (!ADMINS.includes(member.rol)) {
+    if (!member.gestiona) {
       if (actual.idCreador !== idUsuario) throw new AppError(403, 'INSUFFICIENT_ROLE', 'Solo quien la agendo o administracion pueden editarla');
       await requireCommunityPermission(idComunidad, idUsuario, MEETING_PERMISSION, tx);
     }
@@ -143,6 +171,7 @@ export async function updateMeeting(idComunidad, idReunion, idUsuario, data) {
       ...(data.idCanal !== undefined && { idCanal: data.idCanal }),
       // Si cambia la hora o el aviso previo, los avisos automaticos se vuelven a mandar.
       ...((cambiaHora || data.recordatorioMinutos !== undefined) && { recordatorioEnviado: false }),
+      ...(cambiaHora && { correoDiaAntes: false }),
       ...(cambiaHora && { inicioAvisado: false }),
     };
     if (data.audiencia) {
@@ -160,19 +189,21 @@ export async function updateMeeting(idComunidad, idReunion, idUsuario, data) {
   await publish(idComunidad, otros(users), idReunion, `cambio:${Date.now()}`, 'cambio');
   if (otros(avisar).length) await notifyMany(otros(avisar), 'reunion', idReunion, `reunion:${idReunion}:nueva`, 'nueva');
   if (otros(quitados).length) await notifyMany(otros(quitados), 'reunion', idReunion, `reunion:${idReunion}:cancelada`, 'cancelada');
+  correo(meeting, otros(users), 'cambio'); correo(meeting, otros(avisar), 'nueva'); correo(meeting, otros(quitados), 'cancelada');
   return toMeeting(meeting, idUsuario, member);
 }
 
 export async function cancelMeeting(idComunidad, idReunion, idUsuario) {
-  const users = await prisma.$transaction(async (tx) => {
+  const { users, actual } = await prisma.$transaction(async (tx) => {
     const member = await membership(idComunidad, idUsuario, tx);
     const actual = await findMeeting(tx, idComunidad, idReunion);
-    if (!ADMINS.includes(member.rol) && actual.idCreador !== idUsuario) throw new AppError(403, 'INSUFFICIENT_ROLE', 'Solo quien la agendo o administracion pueden cancelarla');
+    if (!member.gestiona && actual.idCreador !== idUsuario) throw new AppError(403, 'INSUFFICIENT_ROLE', 'Solo quien la agendo o quien gestiona reuniones pueden cancelarla');
     if (endOf(actual) <= new Date()) throw new AppError(409, 'MEETING_FINISHED', 'La reunion ya termino');
     await tx.reunionComunidad.update({ where: { id: idReunion }, data: { fechaCancelacion: new Date() } });
-    return audience(tx, actual);
+    return { users: await audience(tx, actual), actual };
   });
   await publish(idComunidad, users.filter((u) => u !== idUsuario), idReunion, 'cancelada', 'cancelada');
+  correo(actual, users.filter((u) => u !== idUsuario), 'cancelada');
 }
 
 export async function setAttendance(idComunidad, idReunion, idUsuario, asiste) {
@@ -227,12 +258,17 @@ export async function revisarAgenda(now = new Date()) {
     where: {
       fechaCancelacion: null,
       fechaInicio: { lte: new Date(now.getTime() + 24 * 3600000), gt: new Date(now.getTime() - 10 * 60000) },
-      OR: [{ recordatorioEnviado: false, recordatorioMinutos: { gt: 0 } }, { inicioAvisado: false }],
+      OR: [{ recordatorioEnviado: false, recordatorioMinutos: { gt: 0 } }, { inicioAvisado: false }, { correoDiaAntes: false }],
     },
-    select: { ...meetingSelect, recordatorioEnviado: true, inicioAvisado: true },
+    select: { ...meetingSelect, recordatorioEnviado: true, inicioAvisado: true, correoDiaAntes: true },
   });
   for (const m of pending) {
     const inicio = m.fechaInicio.getTime();
+    // Correo del dia antes: solo si se agendo con mas de un dia de anticipacion (si no, ya llego la invitacion).
+    if (!m.correoDiaAntes && inicio > now.getTime() && await claim(m.id, 'correoDiaAntes') && inicio - now.getTime() >= 23 * 3600000) {
+      const no = new Set(m.asistencias.filter((a) => !a.asiste).map((a) => a.idUsuario));
+      correo(m, (await audience(prisma, m)).filter((u) => !no.has(u)), 'diaAntes');
+    }
     let evento = null;
     if (!m.inicioAvisado && inicio <= now.getTime()) {
       if (await claim(m.id, 'inicioAvisado')) evento = 'inicio';

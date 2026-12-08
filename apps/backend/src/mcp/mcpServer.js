@@ -8,6 +8,8 @@ import { listChannelMessages, sendChannelMessage } from '../services/channelMess
 import { searchUsers } from '../services/friendsService.js';
 import { getOrCreateConversation, listConversations, listMessages } from '../services/conversationsService.js';
 import { sendMessage } from '../services/messagesService.js';
+import { createMeeting, listMeetings } from '../services/meetingsService.js';
+import { createMeetingSchema, DURACIONES, RECORDATORIOS } from '../validations/meetingsValidation.js';
 
 const id = z.number().int().positive().max(2_147_483_647);
 
@@ -21,6 +23,13 @@ const mensaje = (m) => ({
   ...(m.viaAgente && { viaAgente: true }),
   fecha: m.fechaCreacion,
   ...(m.eliminado && { eliminado: true }),
+});
+
+const reunion = (r) => ({
+  id: r.id, titulo: r.titulo, descripcion: r.descripcion, inicio: r.fechaInicio, fin: r.fechaFin, duracionMinutos: r.duracionMinutos,
+  canal: r.canal && { id: r.canal.id, nombre: r.canal.nombre }, creador: persona(r.creador),
+  invitados: r.audiencia.todos ? 'toda la comunidad' : { roles: r.audiencia.roles, rolesPersonalizados: r.audiencia.rolesPersonalizados.map((x) => x.nombre) },
+  asistentes: r.asistentes, miAsistencia: r.miAsistencia, enCurso: r.enCurso,
 });
 
 function resultado(datos) {
@@ -83,7 +92,42 @@ export function createMcpServer({ usuario, agente }) {
     ...persona(r.usuario), relacion: r.relacion,
   }))));
 
+  server.registerTool('reuniones', {
+    title: 'Reuniones de una comunidad',
+    description: 'Lista las reuniones agendadas de una comunidad a las que el usuario está invitado, de la más próxima a la más lejana. puedoAgendar indica si el usuario puede crear reuniones.',
+    inputSchema: { idComunidad: id },
+    annotations: lectura,
+  }, herramienta(async ({ idComunidad }) => {
+    const { items, puedoAgendar } = await listMeetings(idComunidad, usuario.id);
+    return { puedoAgendar, reuniones: items.map(reunion) };
+  }));
+
   if (agente.puedeEnviar) {
+    server.registerTool('agendar_reunion', {
+      title: 'Agendar reunión',
+      description: 'Agenda una reunión en una comunidad en nombre del usuario y avisa a los invitados (notificación y, si lo activaron, correo). '
+        + 'Requiere el permiso de agendar reuniones (ver puedoAgendar en reuniones). fechaInicio va en ISO 8601 con zona; en Argentina es -03:00, por ejemplo 2026-12-10T19:00:00-03:00. '
+        + 'idCanal es opcional y tiene que ser un canal de voz de la comunidad (ver canales). Sin roles se invita a toda la comunidad. El título y la descripción pasan por la moderación de la comunidad.',
+      inputSchema: {
+        idComunidad: id,
+        titulo: z.string().trim().min(1).max(80),
+        descripcion: z.string().trim().max(500).optional(),
+        fechaInicio: z.string().describe('ISO 8601 con zona horaria'),
+        duracionMinutos: z.number().int().refine((n) => DURACIONES.includes(n), `Una de: ${DURACIONES.join(', ')}`).optional(),
+        recordatorioMinutos: z.number().int().refine((n) => RECORDATORIOS.includes(n), `Una de: ${RECORDATORIOS.join(', ')}`).optional(),
+        idCanal: id.optional(),
+        roles: z.array(z.enum(['MODERADOR', 'INTEGRANTE'])).max(2).optional(),
+        rolesPersonalizados: z.array(id).max(50).optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    }, herramienta(async ({ idComunidad, roles = [], rolesPersonalizados = [], ...datos }) => {
+      requireMessageQuota(usuario.id);
+      const todos = !roles.length && !rolesPersonalizados.length;
+      const valido = createMeetingSchema.safeParse({ ...datos, audiencia: { todos, roles, rolesPersonalizados } });
+      if (!valido.success) throw new AppError(400, 'VALIDATION_ERROR', valido.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '));
+      return reunion(await createMeeting(idComunidad, usuario.id, valido.data));
+    }));
+
     server.registerTool('enviar_mensaje', {
       title: 'Enviar mensaje',
       description: 'Envía un mensaje a un canal de texto en nombre del usuario. El mensaje queda marcado como enviado por un agente.',

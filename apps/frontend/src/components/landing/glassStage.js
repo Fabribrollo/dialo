@@ -352,6 +352,8 @@ export function createGlassStage(logic) {
     if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
     if (Math.abs(cw / ch - aspA) > 0.01) atlas();
     var S = Math.min(1, (cw / ch) * 0.95), drop = logic.drop == null ? -0.64 : logic.drop;
+    // En pantallas verticales el boton queda justo debajo de "Empeza" en vez de al fondo.
+    if (cw / ch < 0.8) drop = 0.02;
     if (buf.width !== w || buf.height !== h) { buf.width = w; buf.height = h; }
     gl.viewport(0, 0, w, h);
     gl.uniform2f(U.uRes, w, h);

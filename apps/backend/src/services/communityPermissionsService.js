@@ -7,7 +7,7 @@ export async function communityPermissions(idComunidad,idUsuario,db=prisma) {
  if(!member)return {rol:null,permisos:[]};
  const admin=['ADMIN','PROPIETARIO'].includes(member.rol);
  // Agendar reuniones se habilita desde moderacion, por rol base o personalizado.
- const agenda=admin||member.comunidad.agendaRoles.includes(member.rol)||member.rolesPersonalizados.some(r=>r.rol.agenda.length);
+ const agenda=admin||member.comunidad.agendaRoles.includes(member.rol)||member.rolesPersonalizados.some(r=>r.rol.agenda.length||r.rol.permisos.includes(MEETING_PERMISSION));
  return {rol:member.rol,permisos:[...(admin?[...PERMISSIONS,...ADMIN_ACTIONS]:[...new Set([...(member.rol==='MODERADOR'?LEGACY_MODERATOR:[]),...member.rolesPersonalizados.flatMap(r=>r.rol.permisos.filter(p=>PERMISSIONS.includes(p)))])]),...(agenda?[MEETING_PERMISSION]:[])]};
 }
 export async function requireCommunityPermission(id,user,permission,db=prisma) {

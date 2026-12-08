@@ -14,7 +14,7 @@ router.use(authenticate);
 
 router.get('/me', getMe);
 router.patch('/me/preferences', validate({ body: z.strictObject({
-  silenciarNotificaciones: z.boolean().optional(),tema:z.enum(["claro","oscuro"]).optional(),
+  silenciarNotificaciones: z.boolean().optional(), reunionesPorCorreo: z.boolean().optional(),tema:z.enum(["claro","oscuro"]).optional(),
   audioInput: z.string().max(256).optional(), audioOutput: z.string().max(256).optional(), videoInput: z.string().max(256).optional(),
 }) }), async (req, res) => res.json({ usuario: await users.updateMe(req.user.id, { preferencias: req.validated.body }) }));
 router.patch('/me', validate({ body: updateMeSchema }), updateMe);

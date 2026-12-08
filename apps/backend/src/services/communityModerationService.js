@@ -60,14 +60,11 @@ export async function previewRuleQuestion(idComunidad, idUsuario, { regla, nueva
   return { pregunta: ruleQuestion({ descripcion: regla, pregunta }), generada: Boolean(pregunta) };
 }
 
-export async function moderateChannelMessage(idCanal, contenido, idAutor) {
-  const canal = await prisma.canal.findUnique({
-    where: { id: idCanal },
-    select: { idComunidad: true, comunidad: { select: { moderacionActiva: true, reglasModeracion: { select: { id: true, descripcion: true, pregunta: true } } } } },
-  });
-  const comunidad = canal?.comunidad;
-  if (!comunidad?.moderacionActiva || comunidad.reglasModeracion.length === 0) return;
+const reglasSelect = { moderacionActiva: true, reglasModeracion: { select: { id: true, descripcion: true, pregunta: true } } };
 
+// Revisa un texto con las reglas de la comunidad; si rompe una, lo anota en el registro y corta con 422.
+async function revisarTexto({ idComunidad, idCanal = null, comunidad, contenido, registro = contenido, idAutor, codigo }) {
+  if (!comunidad?.moderacionActiva || comunidad.reglasModeracion.length === 0) return;
   if (isTrivialMessage(contenido)) return;
 
   const resultado = await askDecisions(contenido, ruleQuestions(comunidad.reglasModeracion));
@@ -75,7 +72,22 @@ export async function moderateChannelMessage(idCanal, contenido, idAutor) {
 
   const [bloqueada] = brokenRules(comunidad.reglasModeracion, resultado);
   if (bloqueada && idAutor) await prisma.bloqueoMensaje.create({
-    data: { idComunidad: canal.idComunidad, idCanal, idAutor, contenido, motivo: bloqueada.descripcion },
+    data: { idComunidad, idCanal, idAutor, contenido: registro.slice(0, 2000), motivo: bloqueada.descripcion },
   });
-  if (bloqueada) throw new AppError(422, 'MESSAGE_BLOCKED', `Bloqueado: contiene ${bloqueada.descripcion}`);
+  if (bloqueada) throw new AppError(422, codigo, `Bloqueado: contiene ${bloqueada.descripcion}`);
+}
+
+export async function moderateChannelMessage(idCanal, contenido, idAutor) {
+  const canal = await prisma.canal.findUnique({ where: { id: idCanal }, select: { idComunidad: true, comunidad: { select: reglasSelect } } });
+  if (!canal) return;
+  await revisarTexto({ idComunidad: canal.idComunidad, idCanal, comunidad: canal.comunidad, contenido, idAutor, codigo: 'MESSAGE_BLOCKED' });
+}
+
+// Titulo y descripcion de una reunion pasan por las mismas reglas antes de guardarse y avisar a nadie.
+export async function moderateMeetingText(idComunidad, { titulo, descripcion }, idAutor) {
+  const contenido = [titulo, descripcion].filter(Boolean).join('\n');
+  if (!contenido.trim()) return;
+  const comunidad = await prisma.comunidad.findUnique({ where: { id: idComunidad }, select: reglasSelect });
+  const registro = `Reunión «${titulo ?? ''}»${descripcion ? `: ${descripcion}` : ''}`;
+  await revisarTexto({ idComunidad, comunidad, contenido, registro, idAutor, codigo: 'MEETING_BLOCKED' });
 }

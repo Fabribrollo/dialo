@@ -169,3 +169,6 @@
     display: none;
   }
 }
+/* Busqueda y compartido juntos en la barra del celular. */
+.community-mobile-search { display: flex; align-items: center; gap: 2px; }
+.community-sheet-shared { box-shadow: none; background: none; padding: 0; }

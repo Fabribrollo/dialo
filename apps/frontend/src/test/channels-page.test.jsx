@@ -292,21 +292,25 @@ it('público sin VER muestra bloqueo sin ofrecer pedir acceso ni montar mensajes
   expect(screen.queryByText('Solicitar acceso')).not.toBeInTheDocument();expect(chatMock).not.toHaveBeenCalled();
 });
 
-it('en móvil la búsqueda vive en la barra del canal de texto y desaparece al pasar a voz', async () => {
+it('en móvil buscar y compartido van en el menú del canal y buscar desaparece al pasar a voz', async () => {
   const previousMedia = window.matchMedia;
   window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
   try {
     const view = show();
     const header = await screen.findByRole('banner');
-    const search = await within(header).findByRole('button', { name: 'Buscar en la conversación' });
-    expect(screen.getAllByRole('button', { name: 'Buscar en la conversación' })).toHaveLength(1);
-    expect(search).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.click(search);
-    expect(search).toHaveAttribute('aria-expanded', 'true');
+    const menu = () => header.querySelector('.cn-mobile-switch');
+    await waitFor(() => expect(menu()).toBeTruthy());
+    expect(within(header).queryByRole('button', { name: 'Buscar en la conversación' })).not.toBeInTheDocument();
+    fireEvent.click(menu());
+    expect(await screen.findByRole('button', { name: 'Archivos compartidos' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar mensajes' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Buscar mensajes' })).not.toBeInTheDocument());
     fireEvent.click(within(header).getByRole('button', { name: 'Canales' }));
     fireEvent.click(await screen.findByRole('link', { name: 'charla' }));
     await screen.findByText('Panel de llamada de charla');
-    expect(within(header).queryByRole('button', { name: 'Buscar en la conversación' })).not.toBeInTheDocument();
+    fireEvent.click(menu());
+    expect(await screen.findByRole('button', { name: 'Archivos compartidos' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Buscar mensajes' })).not.toBeInTheDocument();
     view.unmount();
   } finally {
     if (previousMedia) window.matchMedia = previousMedia;

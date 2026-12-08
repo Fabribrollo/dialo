@@ -11,3 +11,5 @@
   .shell-right.ssp-out, .shell-right.ssp-in { animation: none; }
 }
 .profile-card-v2.sic-solo .ssp-hide { top: 20px; right: 20px; }
+.ssp-sheet { width: 520px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+.ssp-sheet .sic-solo { box-shadow: none; background: none; padding: 0; }

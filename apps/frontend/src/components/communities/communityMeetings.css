@@ -80,3 +80,20 @@
   .mt-item .mt-rsvp { flex-wrap: wrap; }
   .mt-item .mt-title { overflow-wrap: anywhere; }
 }
+
+.mt-mail { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding: 12px 14px; border-radius: 18px; background: light-dark(rgba(19, 19, 22, .03), rgba(242, 241, 245, .04)); }
+.mt-mail-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mt-mail-text b { font-size: 14px; }
+.mt-mail-text small { font-size: 12.5px; line-height: 1.4; color: light-dark(rgba(19, 19, 22, .64), rgba(239, 237, 246, .64)); overflow-wrap: anywhere; }
+.mt-mail .notice { flex-basis: 100%; }
+/* Contador de reuniones con avisos sin leer sobre el boton. */
+.mt-toggle { position: relative; }
+.mt-count { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; display: grid; place-items: center; font-size: 11px; font-weight: 700; line-height: 1; color: #fff; background: var(--acc); box-shadow: 0 0 0 2px light-dark(#fff, #28272f); pointer-events: none; }
+/* Agendar con IA: completa el formulario a partir de un texto. */
+.mt-ia { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; padding: 12px; border-radius: 18px; background: color-mix(in srgb, var(--acc) 7%, transparent); }
+.mt-ia-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--acc-text); }
+.mt-ia-row { display: flex; gap: 8px; align-items: flex-end; }
+.mt-ia-input { flex: 1; min-width: 0; resize: none; border: 1px solid var(--line-subtle); border-radius: 14px; padding: 8px 12px; font: inherit; font-size: 14px; line-height: 1.4; color: var(--ink); background: var(--surface-plain); }
+.mt-ia-input:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 1px; }
+.mt-ia-ok { font-size: 12.5px; color: var(--ink-2); }
+@media (max-width: 480px) { .mt-ia-row { flex-direction: column; align-items: stretch; } .mt-ia-input { font-size: 16px; } }

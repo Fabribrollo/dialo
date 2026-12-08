@@ -12,7 +12,15 @@ export default function Composer({ value, onChange, onSend, sending=false, place
   const campo = useRef(null);
   useLayoutEffect(() => { const el = campo.current; if (!el) return; el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 120)}px`; el.style.overflowY = el.scrollHeight > 120 ? 'auto' : 'hidden'; }, [value]);
   return (
-    <><ChatExtras/><ReplyComposer/><form ref={ref} className="lg composer-bar" onSubmit={(e) => { e.preventDefault(); onSend(); }}>
+    <><ChatExtras/><ReplyComposer/><form ref={ref} className="lg composer-bar" onSubmit={(e) => { e.preventDefault(); onSend(); }}
+      onMouseDown={(e) => {
+        // El campo es de una linea y la barra es mas alta: tocar el espacio vacio tambien tiene que dejar escribir.
+        const el = campo.current;
+        if (!el || el.disabled || e.target.closest('textarea,button,input,a,label,[role="menu"],.voice-recording')) return;
+        e.preventDefault();
+        el.focus();
+        el.setSelectionRange(el.value.length, el.value.length);
+      }}>
       {attachment&&<><SharedFiles {...attachment} canWrite={!disabled}/><VoiceRecorder {...attachment} disabled={disabled||sending}/></>}
       <textarea
         ref={campo}

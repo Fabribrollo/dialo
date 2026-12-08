@@ -1,4 +1,3 @@
-import { createPortal } from 'react-dom';
 import ChannelPlanPanel from '../components/channels/ChannelPlanPanel.jsx';
 import Skeleton, { SkeletonMessages, SkeletonRows } from '../components/ui/Skeleton.jsx';
 import {useGuardedAction} from '../context/UnsavedChangesContext.jsx';
@@ -42,7 +41,7 @@ import '../styles/members.css';
 import '../components/channels/channelList.css';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 
-function ChannelsWorkspace({ comunidad, refreshCommunity, compact, searchSlot }) {
+function ChannelsWorkspace({ comunidad, refreshCommunity, compact }) {
   const { canalId: param } = useParams();
   const mobile = useMobileLayout();
   const list = useChannels(comunidad.id, true);
@@ -176,12 +175,9 @@ function ChannelsWorkspace({ comunidad, refreshCommunity, compact, searchSlot })
       </header>}
 
       {locked && <LockedChannel key={selected.id} canal={selected} onChanged={list.reload}/>}
-      {mobile && searchSlot && !mode && !locked && selected.tipo === 'TEXTO' && createPortal(
-        <ChatSearch key={selected.id} onChange={setBuscar} />, searchSlot
-      )}
       {!mobile && (
         <ChannelRail items={list.items} base={base} selectedId={selected.id}>
-          {!mode && <>{selected.tipo === 'TEXTO' && !locked && <ChatSearch key={selected.id} value={buscar} onChange={setBuscar} />}<MeetingsButton comunidad={comunidad} canales={list.items} /><SharedToggle /></>}
+          {!mode && <>{selected.tipo === 'TEXTO' && !locked && <ChatSearch key={selected.id} value={buscar} onChange={setBuscar} />}<MeetingsButton comunidad={comunidad} canales={list.items} /><SharedToggle canal={selected} /></>}
         </ChannelRail>
       )}
       {selected.tipo === 'TEXTO' && !locked && !selected.misPermisos.includes('ESCRIBIR') && (['TEXTO', 'AMBOS'].includes(comunidad.miSilencio?.alcance)
@@ -214,6 +210,6 @@ export default function CommunityChannelsPage() {
   const detail = useCommunityDetail();
   return <>
     {detail.error && <Notice tone="error" title="No se pudo actualizar la comunidad." actionLabel="Reintentar" onAction={detail.reload} />}
-    <ChannelsWorkspace key={id} compact={detail.inCommunitySheet} searchSlot={detail.searchSlot} comunidad={detail.comunidad} refreshCommunity={detail.reload} />
+    <ChannelsWorkspace key={id} compact={detail.inCommunitySheet} comunidad={detail.comunidad} refreshCommunity={detail.reload} />
   </>;
 }

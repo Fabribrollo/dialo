@@ -15,6 +15,8 @@ const cuando = (fecha) => {
 };
 const esMedio = (m) => /^(image|video)\//.test(m.adjunto.tipo);
 const irAlMensaje = (tipo, id, m) => window.dispatchEvent(new CustomEvent('dialo:locate-message', { detail: { tipo, id, mensaje: { id: m.id } } }));
+// Si lo compartido esta en un dialogo encima del chat, primero se cierra y despues se va al mensaje.
+const ir = (destino, m) => { if (!destino.alIr) return irAlMensaje(destino.tipo, destino.id, m); destino.alIr(); setTimeout(() => irAlMensaje(destino.tipo, destino.id, m), 0); };
 
 function useCompartidos(tipo, id) {
   const socket = useSocket();
@@ -39,7 +41,7 @@ function useCompartidos(tipo, id) {
 
 function Miniatura({ m, destino }) {
   return (
-    <button type="button" className="sic-thumb" onClick={() => irAlMensaje(destino.tipo, destino.id, m)} aria-label={`Ir al mensaje con ${m.adjunto.nombre}`}>
+    <button type="button" className="sic-thumb" onClick={() => ir(destino, m)} aria-label={`Ir al mensaje con ${m.adjunto.nombre}`}>
       {m.adjunto.tipo.startsWith('video/')
         ? <><video src={`${API_URL}/files/${m.adjunto.id}`} muted playsInline preload="metadata" /><span className="sic-play" aria-hidden="true"><Icon name="play" size={14} /></span></>
         : <img src={`${API_URL}/files/${m.adjunto.id}`} alt="" loading="lazy" />}
@@ -50,15 +52,15 @@ function Miniatura({ m, destino }) {
 function Archivo({ m, destino, autor }) {
   const ext = (m.adjunto.nombre.split('.').pop() ?? '').toUpperCase().slice(0, 4);
   return (
-    <button type="button" className="sic-file" onClick={() => irAlMensaje(destino.tipo, destino.id, m)}>
+    <button type="button" className="sic-file" onClick={() => ir(destino, m)}>
       <span className="sic-file-ic">{m.adjunto.tipo.startsWith('audio/') ? <Icon name="microfono" size={18} /> : ext || 'DOC'}</span>
       <span className="sic-file-text"><b>{m.adjunto.nombre}</b><span>{[autor(m), cuando(m.fechaCreacion)].filter(Boolean).join(' · ')}</span></span>
     </button>
   );
 }
 
-export default function SharedInChat({ idConversacion, idCanal, miId, otro, siempre = false, onVerTodo, compact = false }) {
-  const destino = idCanal ? { tipo: 'canal', id: idCanal } : { tipo: 'conversacion', id: idConversacion };
+export default function SharedInChat({ idConversacion, idCanal, miId, otro, siempre = false, onVerTodo, compact = false, alIr }) {
+  const destino = { ...(idCanal ? { tipo: 'canal', id: idCanal } : { tipo: 'conversacion', id: idConversacion }), alIr };
   const { items } = useCompartidos(destino.tipo, destino.id);
   const autor = (m) => (m.idAutor === miId ? 'Vos' : m.autor?.nombreVisible?.split(' ')[0] ?? otro?.nombreVisible?.split(' ')[0] ?? '');
   const titulo = (
@@ -87,8 +89,8 @@ export default function SharedInChat({ idConversacion, idCanal, miId, otro, siem
   );
 }
 
-export function SharedDirectory({ idConversacion, idCanal, miId, otro, onVolver, volverLabel = 'Volver al perfil' }) {
-  const destino = idCanal ? { tipo: 'canal', id: idCanal } : { tipo: 'conversacion', id: idConversacion };
+export function SharedDirectory({ idConversacion, idCanal, miId, otro, onVolver, volverLabel = 'Volver al perfil', alIr }) {
+  const destino = { ...(idCanal ? { tipo: 'canal', id: idCanal } : { tipo: 'conversacion', id: idConversacion }), alIr };
   const { items, siguiente, cargando, mas } = useCompartidos(destino.tipo, destino.id);
   const [vista, setVista] = useState('medios');
   const autor = (m) => (m.idAutor === miId ? 'Vos' : m.autor?.nombreVisible?.split(' ')[0] ?? otro?.nombreVisible?.split(' ')[0] ?? '');
