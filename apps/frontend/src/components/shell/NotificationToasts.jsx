@@ -3,7 +3,7 @@ import { formatListTime } from '../../utils/chat.js';
 import { useEffect, useRef } from 'react';
 // Iniciales de la comunidad sin contar «de», «la», «y»…: Taller de Redes → TR.
 export const siglas = (nombre) => (nombre.split(/\s+/).filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('') || nombre.slice(0, 2)).toUpperCase();
-const ORIGEN = { conversacion: 'mensajes', canal: 'canalTexto', amistad: 'perfil', solicitud_canal:'privado', acceso_aceptado:'privado', acceso_rechazado:'privado', roles: 'ajustes', acceso: 'ajustes', baneo: 'ajustes', rehabilitado: 'ajustes', reunion: 'reloj' };
+const ORIGEN = { conversacion: 'mensajes', canal: 'canalTexto', amistad: 'perfil', solicitud_canal:'privado', acceso_aceptado:'privado', acceso_rechazado:'privado', roles: 'ajustes', acceso: 'ajustes', baneo: 'ajustes', rehabilitado: 'ajustes', reunion: 'reloj', recordatorio: 'reloj' };
 const REUNION = { nueva: 'Nueva reunión', recordatorio: 'La reunión empieza pronto', inicio: 'La reunión está empezando', cambio: 'La reunión cambió', cancelada: 'Reunión cancelada' };
 // Fecha corta en la hora local: «jue 12 dic, 18:00».
 export const cuandoReunion = (fecha) => new Date(fecha).toLocaleString('es-AR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -19,6 +19,9 @@ export function haceCuanto(fecha, ahora = Date.now()) {
 export function contenidoDelAviso(g) {
   const c = g.contexto ?? {};
   const vista = g.vista;
+  if (g.tipo === 'recordatorio') {
+    return { titulo: 'Recordatorio', texto: c.nombre ?? '', nombre: 'Dialo', canal: true, principal: 'Entendido', secundaria: 'Marcar como leído' };
+  }
   if (g.tipo === 'reunion') {
     const vivo = g.distincion === 'inicio' && c.canal;
     return {

@@ -6,9 +6,10 @@
   --ink: light-dark(#131316, #efedf6);
   --ink-2: light-dark(#62596d, #c5b9d1);
   --ink-3: light-dark(rgba(19, 19, 22, .5), rgba(239,237,246,0.5));
-  --bg: light-dark(#efedf3, #211e28);
-  --bg-board: light-dark(#e7e2ed, #1d1924);
-  --chat-bg: light-dark(#f8f7fb, #25212e);
+  /* Fondo de la app como estaba: gris, sin tinte; la unica luz es la violeta de arriba a la derecha. */
+  --bg: light-dark(#ECEDF0, #24222b);
+  --bg-board: light-dark(#E0E1E6, #201e26);
+  --chat-bg: light-dark(#F9F9FB, #28272f);
   --av-bg: light-dark(#D8D9DF, #1d1b23);
   --danger: #D7263D;
   --danger-text: light-dark(#B4142C, #ff7f80);

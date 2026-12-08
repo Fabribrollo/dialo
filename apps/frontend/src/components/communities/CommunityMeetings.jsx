@@ -49,7 +49,7 @@ export function useMeetings(id) {
   useEffect(() => {
     if (!socket) return undefined;
     const refresh = (p) => { if (!p?.idComunidad || p.idComunidad === id) reload(); };
-    const events = [EVENTS.COMMUNITY_MEETINGS_CHANGED, EVENTS.COMMUNITY_MEETINGS_SETTINGS, EVENTS.COMMUNITY_MEMBER_UPDATED, 'connect'];
+    const events = [EVENTS.COMMUNITY_MEETINGS_CHANGED, EVENTS.COMMUNITY_ROLE_UPDATED, EVENTS.COMMUNITY_ROLE_DELETED, EVENTS.COMMUNITY_MEMBER_UPDATED, 'connect'];
     events.forEach((e) => socket.on(e, refresh));
     return () => events.forEach((e) => socket.off(e, refresh));
   }, [socket, id, reload]);
@@ -234,15 +234,20 @@ function MeetingEmailToggle() {
   </div>;
 }
 
-export default function CommunityMeetings({ comunidad, canales, enDialogo = false }) {
+// enPagina: la seccion Reuniones de la comunidad. enDialogo: la hoja del menu de la comunidad en el celular.
+export default function CommunityMeetings({ comunidad, canales, enPagina = false, enDialogo = false }) {
   const { usuario } = useAuth() ?? {};
+  const { reuniones, leerReuniones } = useNotificationsSummary();
+  const sinLeer = reuniones?.[comunidad.id] ?? 0;
+  // Abrir las reuniones marca como leidos sus avisos.
+  useEffect(() => { if ((enPagina || enDialogo) && sinLeer) leerReuniones?.(comunidad.id); }, [enPagina, enDialogo, sinLeer, leerReuniones, comunidad.id]);
   const meetings = useMeetings(comunidad.id);
   const [form, setForm] = useState(null);
   const [cancelando, setCancelando] = useState(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [aviso, setAviso] = useState('');
   const [todas, setTodas] = useState(false);
   const voz = canales.filter((c) => c.tipo === 'VOZ' && !c.bloqueado);
-  const visibles = todas ? meetings.items : meetings.items.slice(0, VISIBLES);
+  const visibles = todas || enPagina ? meetings.items : meetings.items.slice(0, VISIBLES);
 
   async function confirmCancel() {
     setBusy(true); setError('');
@@ -253,10 +258,10 @@ export default function CommunityMeetings({ comunidad, canales, enDialogo = fals
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
 
-  const Caja = enDialogo ? 'div' : BentoCard;
-  return <Caja {...(enDialogo ? {} : { span: 2 })} className={enDialogo ? 'mt-panel' : 'cd-card mt-card'}>
+  const Caja = enPagina || enDialogo ? 'div' : BentoCard;
+  return <Caja {...(enPagina || enDialogo ? {} : { span: 2 })} className={enPagina ? 'mt-panel mt-page' : enDialogo ? 'mt-panel' : 'cd-card mt-card'}>
     <div className="cd-head">
-      <h2>Reuniones</h2>
+      {enPagina ? <span className="cm-count">{meetings.items.length} {meetings.items.length === 1 ? 'reunión' : 'reuniones'}</span> : <h2>Reuniones</h2>}
       {meetings.puedoAgendar && <Button size="sm" onClick={() => { setAviso(''); setForm({}); }}><Icon name="mas" size={14} stroke={2.4} />Agendar</Button>}
     </div>
     {meetings.loading && <SkeletonRows rows={2} avatar={44} square label="Cargando reuniones…" />}
@@ -268,7 +273,7 @@ export default function CommunityMeetings({ comunidad, canales, enDialogo = fals
       {visibles.map((r) => <MeetingItem key={r.id} comunidad={comunidad} reunion={r} compact={enDialogo} onError={setError}
         onEdit={(x) => { setAviso(''); setForm({ reunion: x }); }} onCancel={(x) => { setError(''); setCancelando(x); }} />)}
     </ul>}
-    {meetings.items.length > VISIBLES && <button type="button" className="lnk cd-more" onClick={() => setTodas((v) => !v)}>{todas ? 'Ver menos' : `Ver las ${meetings.items.length}`}</button>}
+    {!enPagina && meetings.items.length > VISIBLES && <button type="button" className="lnk cd-more" onClick={() => setTodas((v) => !v)}>{todas ? 'Ver menos' : `Ver las ${meetings.items.length}`}</button>}
     {!meetings.loading && !meetings.error && usuario && <MeetingEmailToggle />}
     {form && <MeetingForm comunidad={comunidad} canales={voz} reunion={form.reunion} onClose={() => setForm(null)}
       onSaved={(_, editada) => { setForm(null); setAviso(editada ? 'Cambios guardados.' : 'Reunión agendada. Avisamos a los invitados.'); meetings.reload(); }} />}
@@ -279,23 +284,17 @@ export default function CommunityMeetings({ comunidad, canales, enDialogo = fals
   </Caja>;
 }
 
-// Acceso desde el encabezado del canal, junto a la busqueda y compartido.
-export function MeetingsButton({ comunidad, canales }) {
-  const [abierto, setAbierto] = useState(false);
-  const { reuniones, leerReuniones } = useNotificationsSummary();
-  const sinLeer = reuniones?.[comunidad.id] ?? 0;
-  const abrir = () => { setAbierto(true); if (sinLeer) leerReuniones?.(comunidad.id); };
-  return <>
-    <button type="button" className={`lg pr ib mt-toggle ${abierto ? 'is-open' : ''}`} aria-label={sinLeer ? `Ver reuniones, ${sinLeer} con avisos sin leer` : 'Ver reuniones'} title="Reuniones" aria-haspopup="dialog" onClick={abrir}>
-      <Icon name="calendario" size={18} stroke={2} />
-      {sinLeer > 0 && <span className="mt-count" aria-hidden="true">{sinLeer > 9 ? '9+' : sinLeer}</span>}
-    </button>
-    <Dialog open={abierto} onClose={() => setAbierto(false)} label="Reuniones" className="dlg-confirm mt-dialog">
-      {/* Ir al canal de la reunion cierra el dialogo. */}
-      <div onClick={(e) => { if (e.target.closest('a')) setAbierto(false); }}>
-        <CommunityMeetings comunidad={comunidad} canales={canales} enDialogo />
-      </div>
-      <div className="dlg-actions"><Button variant="secundario" size="sm" onClick={() => setAbierto(false)}>Cerrar</Button></div>
-    </Dialog>
-  </>;
+// Boton resaltado en la barra de canales mientras hay una reunion en curso: lleva a su canal de voz o a Reuniones.
+export function LiveMeetingButton({ comunidad }) {
+  const meetings = useMeetings(comunidad.id);
+  const [ahora, setAhora] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setAhora(Date.now()), 30000); return () => clearInterval(t); }, []);
+  const vivas = meetings.items.filter((r) => new Date(r.fechaInicio).getTime() <= ahora && ahora < new Date(r.fechaFin).getTime());
+  if (!vivas.length) return null;
+  const r = vivas[0];
+  const destino = r.canal ? `/comunidades/${comunidad.id}/canales/${r.canal.id}` : `/comunidades/${comunidad.id}/reuniones`;
+  const nombre = vivas.length > 1 ? `${vivas.length} reuniones en curso` : `En curso: ${r.titulo}`;
+  return <Link to={destino} className="lg pr mt-live" title={nombre} aria-label={r.canal ? `${nombre}. Entrar a ${r.canal.nombre}` : `${nombre}. Ver reuniones`}>
+    <span className="mt-live-dot" aria-hidden="true" /><Icon name="calendario" size={16} stroke={2} /><span className="mt-live-text">{nombre}</span>
+  </Link>;
 }

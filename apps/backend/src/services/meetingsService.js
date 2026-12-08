@@ -8,7 +8,7 @@ import { emitToCommunity } from '../sockets/emitter.js';
 import { env } from '../config/env.js';
 import { sendMeetingEmails } from '../utils/mailer.js';
 
-export const MEETING_EVENTS = { CHANGED: 'community:meetings-changed', SETTINGS: 'community:meetings-settings' };
+export const MEETING_EVENTS = { CHANGED: 'community:meetings-changed' };
 const ADMINS = ['ADMIN', 'PROPIETARIO'];
 const MAX_LIST = 50;
 // Una reunion en curso sigue en la lista hasta que termina; 8 h cubre la duracion maxima.
@@ -217,34 +217,6 @@ export async function setAttendance(idComunidad, idReunion, idUsuario, asiste) {
   });
   emitToCommunity(idComunidad, MEETING_EVENTS.CHANGED, { idComunidad, idReunion });
   return toMeeting(await findMeeting(prisma, idComunidad, idReunion), idUsuario, member);
-}
-
-export async function getMeetingSettings(idComunidad, idUsuario) {
-  await requireCommunityPermission(idComunidad, idUsuario, 'GESTIONAR_MODERACION');
-  const comunidad = await prisma.comunidad.findUnique({
-    where: { id: idComunidad },
-    select: {
-      agendaRoles: true, agendaRolesPersonalizados: { select: { idRol: true } },
-      rolesPersonalizados: { orderBy: { nombre: 'asc' }, select: { id: true, nombre: true } },
-    },
-  });
-  return {
-    roles: comunidad.agendaRoles,
-    rolesPersonalizados: comunidad.agendaRolesPersonalizados.map((r) => r.idRol),
-    disponibles: comunidad.rolesPersonalizados,
-  };
-}
-
-export async function replaceMeetingSettings(idComunidad, idUsuario, { roles, rolesPersonalizados }) {
-  await prisma.$transaction(async (tx) => {
-    await requireCommunityPermission(idComunidad, idUsuario, 'GESTIONAR_MODERACION', tx);
-    const ids = await checkReferences(tx, idComunidad, { audiencia: { rolesPersonalizados } });
-    await tx.comunidad.update({ where: { id: idComunidad }, data: { agendaRoles: [...new Set(roles)] } });
-    await tx.agendaRolPersonalizado.deleteMany({ where: { idComunidad } });
-    if (ids.length) await tx.agendaRolPersonalizado.createMany({ data: ids.map((idRol) => ({ idRol, idComunidad })) });
-  });
-  emitToCommunity(idComunidad, MEETING_EVENTS.SETTINGS, { idComunidad });
-  return getMeetingSettings(idComunidad, idUsuario);
 }
 
 // Reclama cada aviso con un update condicional: con varias instancias se manda una sola vez.

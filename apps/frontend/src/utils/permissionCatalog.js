@@ -1,4 +1,4 @@
-export const permissionLabels={ESCRIBIR:'Escribir',HABLAR:'Hablar',CAMARA:'Activar cámara',PANTALLA:'Compartir pantalla',ELIMINAR_MENSAJES:'Eliminar mensajes ajenos',SILENCIAR:'Silenciar usuarios',GESTIONAR_CANALES:'Gestionar canales',EXPULSAR:'Expulsar usuarios',AGENDAR_REUNIONES:'Gestionar reuniones'};
+export const permissionLabels={ESCRIBIR:'Escribir',HABLAR:'Hablar',CAMARA:'Activar cámara',PANTALLA:'Compartir pantalla',ELIMINAR_MENSAJES:'Eliminar mensajes ajenos',SILENCIAR:'Silenciar usuarios',GESTIONAR_CANALES:'Gestionar canales',EXPULSAR:'Expulsar usuarios',AGENDAR_REUNIONES:'Agendar reuniones'};
 // Solo para roles personalizados: no depende de un canal.
 export const communityPermissions=['AGENDAR_REUNIONES'];
 export const basePermissions=['ESCRIBIR','HABLAR','CAMARA','PANTALLA'];

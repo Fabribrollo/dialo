@@ -80,7 +80,6 @@ export function CommunitiesProvider({ children }) {
       [EVENTS.COMMUNITY_ROLE_CREATED]: invalidate,
       [EVENTS.COMMUNITY_ROLE_UPDATED]: invalidate,
       [EVENTS.COMMUNITY_ROLE_DELETED]: invalidate,
-      [EVENTS.COMMUNITY_MEETINGS_SETTINGS]: invalidate,
     };
     Object.entries(handlers).forEach(([event, handler]) => socket.on(event, handler));
     return () => Object.entries(handlers).forEach(([event, handler]) => socket.off(event, handler));

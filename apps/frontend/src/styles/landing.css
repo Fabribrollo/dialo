@@ -241,6 +241,7 @@
 
 @media (max-width: 760px), (pointer: coarse) { .landing-inicio .landing-bajar { display: none; } }
 
+.landing-en-final .landing-subtitulos { visibility: hidden; }
 @media (max-width: 760px) {
   .landing-nav :is(.landing-entrar, .landing-boton),
   .landing-acciones > .landing-boton,

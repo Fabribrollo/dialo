@@ -21,10 +21,9 @@ import ChannelRail from '../components/channels/ChannelRail.jsx';
 import CreateChannelWizard from '../components/channels/CreateChannelWizard.jsx';
 import ChannelChat from '../components/channel-chat/ChannelChat.jsx';
 import CallPanel from '../components/calls/CallPanel.jsx';
-import VoiceSidePanel from '../components/calls/VoiceSidePanel.jsx';
 import ChatSearch from '../components/chat/ChatSearch.jsx';
-import { SharedToggle } from '../components/shell/SharedSidePanel.jsx';
-import { MeetingsButton } from '../components/communities/CommunityMeetings.jsx';
+import { SidePanelToggle } from '../components/shell/SharedSidePanel.jsx';
+import { LiveMeetingButton } from '../components/communities/CommunityMeetings.jsx';
 import Button from '../components/ui/Button.jsx';
 import Dialog from '../components/ui/Dialog.jsx';
 import Icon from '../components/ui/Icon.jsx';
@@ -177,15 +176,15 @@ function ChannelsWorkspace({ comunidad, refreshCommunity, compact }) {
       {locked && <LockedChannel key={selected.id} canal={selected} onChanged={list.reload}/>}
       {!mobile && (
         <ChannelRail items={list.items} base={base} selectedId={selected.id}>
-          {!mode && <>{selected.tipo === 'TEXTO' && !locked && <ChatSearch key={selected.id} value={buscar} onChange={setBuscar} />}<MeetingsButton comunidad={comunidad} canales={list.items} /><SharedToggle canal={selected} /></>}
+          {!mode && <><LiveMeetingButton comunidad={comunidad} />{selected.tipo === 'TEXTO' && !locked && <><ChatSearch key={selected.id} value={buscar} onChange={setBuscar} /><SidePanelToggle canal={selected} /></>}</>}
         </ChannelRail>
       )}
       {selected.tipo === 'TEXTO' && !locked && !selected.misPermisos.includes('ESCRIBIR') && (['TEXTO', 'AMBOS'].includes(comunidad.miSilencio?.alcance)
         ? <Notice tone="conflicto" title="Te silenciaron en esta comunidad">{silenceUntil(comunidad.miSilencio)} Podés leer, pero no escribir.</Notice>
         : <Notice tone="conflicto" title="Este canal es de solo lectura para tu cuenta">Podés leer, pero no escribir.</Notice>)}
       {selected.tipo !== 'TEXTO' && !locked && !mode && <CallPanel key={selected.id} canal={selected} />}
-      {selected.tipo === 'TEXTO' && !locked && <VoiceSidePanel canales={list.items.filter((c) => c.tipo !== 'TEXTO' && c.misPermisos.includes('VER'))} base={base} />}
       {selected.tipo === 'TEXTO' && !locked && !mode && <ChannelChat key={selected.id} canal={selected} buscar={buscar} setBuscar={setBuscar} draft={drafts[selected.id] ?? ''}
+        voces={list.items.filter((c) => c.tipo !== 'TEXTO' && c.misPermisos.includes('VER'))} base={base}
         setDraft={(value) => setDrafts((old) => ({ ...old, [selected.id]: typeof value === 'function' ? value(old[selected.id] ?? '') : value }))} />}
       {canManage && mode === 'requests' && <ChannelRequests key={selected.id} canal={selected} onChanged={refresh} onCancel={()=>{setMode(null);navigate(`${base}/${selected.id}`,{replace:true});}}/>}
       {canManage && mode === 'edit' && <div className="chd-panel"><ChannelForm key={`${selected.id}-edit-${seed}`} canal={selected} version={list.version(selected.id)}

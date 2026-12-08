@@ -61,7 +61,7 @@ function DesktopChannelRail({ items, base, selectedId, children }) {
   const voces = items.filter((c) => c.tipo !== 'TEXTO');
   const index = textos.findIndex((c) => c.id === selectedId);
   const strip = useRef(null);
-  const [bordes, setBordes] = useState({ izq: false, der: false });
+  const [bordes, setBordes] = useState({ izq: false, der: false, sobra: false });
   const [menu, setMenu] = useState(false);
   const [cuentas, setCuentas] = useState({});
   const contar = useCallback((id, n) => setCuentas((c) => (c[id] === n ? c : { ...c, [id]: n })), []);
@@ -69,8 +69,8 @@ function DesktopChannelRail({ items, base, selectedId, children }) {
   function medir() {
     const el = strip.current;
     if (!el) return;
-    const izq = el.scrollLeft > 4, der = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
-    setBordes((b) => (b.izq === izq && b.der === der ? b : { izq, der }));
+    const izq = el.scrollLeft > 4, der = el.scrollLeft + el.clientWidth < el.scrollWidth - 4, sobra = el.scrollWidth > el.clientWidth + 4;
+    setBordes((b) => (b.izq === izq && b.der === der && b.sobra === sobra ? b : { izq, der, sobra }));
   }
 
   useEffect(() => {
@@ -81,11 +81,14 @@ function DesktopChannelRail({ items, base, selectedId, children }) {
     medir();
     const rueda = (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) { e.preventDefault(); el.scrollLeft += e.deltaY; } };
     el.addEventListener('wheel', rueda, { passive: false });
+    const observador = typeof ResizeObserver === 'function' ? new ResizeObserver(medir) : null;
+    [el, ...el.children].forEach((nodo) => observador?.observe(nodo));
     window.addEventListener('resize', medir);
-    return () => { el.removeEventListener('wheel', rueda); window.removeEventListener('resize', medir); };
+    return () => { el.removeEventListener('wheel', rueda); window.removeEventListener('resize', medir); observador?.disconnect(); };
   }, [selectedId, items.length]);
 
   useEffect(() => setMenu(false), [selectedId]);
+  useEffect(() => { if (!bordes.sobra) setMenu(false); }, [bordes.sobra]);
 
   return (
     <nav className="chr" aria-label="Canales de la comunidad">
@@ -110,7 +113,7 @@ function DesktopChannelRail({ items, base, selectedId, children }) {
         ))}
       </div>
       {children && <span className="chr-tools">{children}</span>}
-      <span className="chr-menu-wrap">
+      {bordes.sobra && <span className="chr-menu-wrap">
         <button type="button" className={`lg pr ib chr-menu-btn ${menu ? 'is-open' : ''}`} aria-label="Todos los canales" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}><Icon name="menu" size={18} stroke={2} /></button>
         <Menu open={menu} onClose={() => setMenu(false)} label="Todos los canales" className="chr-menu">
           {textos.length > 0 && <span className="lbl menu-lbl">Canales de texto</span>}
@@ -127,7 +130,7 @@ function DesktopChannelRail({ items, base, selectedId, children }) {
             </Link>
           ))}
         </Menu>
-      </span>
+      </span>}
     </nav>
   );
 }

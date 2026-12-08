@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import CommunityMeetings from '../components/communities/CommunityMeetings.jsx';
-import MeetingSettings from '../components/communities/MeetingSettings.jsx';
+import PermissionPills from '../components/channels/PermissionPills.jsx';
 import { contenidoDelAviso } from '../components/shell/NotificationToasts.jsx';
 import * as service from '../services/meetingsService.js';
 
@@ -10,7 +10,7 @@ vi.mock('../hooks/useSocket.js', () => ({ useSocket: () => null }));
 vi.mock('../services/communityRolesService.js', () => ({ getCommunityRoles: async () => ({ items: [{ id: 3, nombre: 'Equipo' }] }) }));
 vi.mock('../services/meetingsService.js', () => ({
   getMeetings: vi.fn(), createMeeting: vi.fn(), updateMeeting: vi.fn(), cancelMeeting: vi.fn(),
-  setMeetingAttendance: vi.fn(), getMeetingSettings: vi.fn(), saveMeetingSettings: vi.fn(),
+  setMeetingAttendance: vi.fn(),
 }));
 
 const comunidad = { id: 4, nombre: 'Club', miRol: 'INTEGRANTE' };
@@ -70,14 +70,9 @@ it('los avisos de reunion explican el evento y llevan a la llamada al empezar', 
   expect(contenidoDelAviso({ tipo: 'reunion', distincion: 'nueva' }).principal).toBe('Entendido');
 });
 
-it('moderacion elige que roles pueden agendar', async () => {
-  service.getMeetingSettings.mockResolvedValue({ roles: ['MODERADOR'], rolesPersonalizados: [], disponibles: [{ id: 3, nombre: 'Equipo' }] });
-  service.saveMeetingSettings.mockResolvedValue({ roles: ['MODERADOR'], rolesPersonalizados: [3], disponibles: [{ id: 3, nombre: 'Equipo' }] });
-  render(<MeetingSettings id={4} />);
-  expect(await screen.findByLabelText('Moderador')).toBeChecked();
-  expect(screen.getByLabelText('Admin')).toBeDisabled();
-  fireEvent.click(screen.getByLabelText('Equipo'));
-  fireEvent.click(screen.getByRole('button', { name: /Guardar/ }));
-  await waitFor(() => expect(service.saveMeetingSettings).toHaveBeenCalledWith(4, { roles: ['MODERADOR'], rolesPersonalizados: [3] }));
-  expect(await screen.findByText('Permisos de reuniones guardados')).toBeInTheDocument();
+it('agendar reuniones se elige desde el rol', () => {
+  const onChange = vi.fn();
+  render(<PermissionPills tipo="ROL" label="Permisos del rol" value={[]} onChange={onChange} />);
+  fireEvent.click(screen.getByLabelText('Permisos del rol: Agendar reuniones'));
+  expect(onChange).toHaveBeenCalledWith(['AGENDAR_REUNIONES']);
 });

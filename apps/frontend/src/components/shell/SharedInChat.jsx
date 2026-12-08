@@ -59,17 +59,26 @@ function Archivo({ m, destino, autor }) {
   );
 }
 
-export default function SharedInChat({ idConversacion, idCanal, miId, otro, siempre = false, onVerTodo, compact = false, alIr }) {
+export default function SharedInChat({ idConversacion, idCanal, miId, otro, siempre = false, onVerTodo, compact = false, alIr, accion }) {
   const destino = { ...(idCanal ? { tipo: 'canal', id: idCanal } : { tipo: 'conversacion', id: idConversacion }), alIr };
   const { items } = useCompartidos(destino.tipo, destino.id);
   const autor = (m) => (m.idAutor === miId ? 'Vos' : m.autor?.nombreVisible?.split(' ')[0] ?? otro?.nombreVisible?.split(' ')[0] ?? '');
   const titulo = (
     <div className="sic-head">
-      <h3 id="sic-titulo" className="sic-title">Compartido</h3>
-      {onVerTodo && items?.length > 0 && <button type="button" className={'sic-all' + (compact ? ' sic-all-labeled' : '')}
-        onClick={onVerTodo} aria-label="Ver todo lo compartido">
-        {compact && <span>Ver todo</span>}<Icon name="flecha" size={16} stroke={2.2} />
-      </button>}
+      {compact ? <>
+        <h3 id="sic-titulo" className="sic-title">Compartido</h3>
+        {onVerTodo && items?.length > 0 && <button type="button" className={'sic-all' + (compact ? ' sic-all-labeled' : '')}
+          onClick={onVerTodo} aria-label="Ver todo lo compartido">
+          {compact && <span>Ver todo</span>}<Icon name="flecha" size={16} stroke={2.2} />
+        </button>}
+      </> : <>
+        <span className="sic-name">
+          <h3 id="sic-titulo" className="sic-title">{onVerTodo && items?.length > 0
+            ? <button type="button" className="sic-ver" onClick={onVerTodo} title="Ver todo lo compartido">Compartido<Icon name="chevron" size={15} stroke={2.4} /></button>
+            : 'Compartido'}</h3>
+        </span>
+        {accion}
+      </>}
     </div>
   );
   if (!items?.length) return siempre && items ? (

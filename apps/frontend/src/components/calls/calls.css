@@ -131,6 +131,8 @@
 
 .ct-screen-own { outline: 2px solid var(--acc); outline-offset: -2px; }
 .ct-own-mark { position: absolute; right: 10px; bottom: 10px; z-index: 2; width: 28px; height: 28px; border-radius: 14px; display: grid; place-items: center; background: rgba(19, 19, 22, .72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; pointer-events: none; }
+.vsp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.vsp-head .vsp-title { min-width: 0; }
 
 @media (max-width: 767px), (max-width: 1023px) and (max-height: 550px) {
   .call-card-title, .call-card-text { overflow-wrap: anywhere; }

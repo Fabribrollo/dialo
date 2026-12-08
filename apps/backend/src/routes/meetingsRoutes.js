@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { validate } from '../middlewares/validate.js';
 import { communityIdParamsSchema } from '../validations/communitiesValidation.js';
-import { attendanceSchema, createMeetingSchema, meetingParamsSchema, meetingSettingsSchema, updateMeetingSchema } from '../validations/meetingsValidation.js';
+import { attendanceSchema, createMeetingSchema, meetingParamsSchema, updateMeetingSchema } from '../validations/meetingsValidation.js';
 import * as meetings from '../services/meetingsService.js';
 import { meetingSuggestionInput, suggestMeeting } from '../services/meetingSuggestionService.js';
 
@@ -9,12 +9,6 @@ import { meetingSuggestionInput, suggestMeeting } from '../services/meetingSugge
 const router = Router({ mergeParams: true });
 const community = { params: communityIdParamsSchema };
 
-router.get('/settings', validate(community), async (req, res) => {
-  res.json(await meetings.getMeetingSettings(req.validated.params.id, req.user.id));
-});
-router.put('/settings', validate({ ...community, body: meetingSettingsSchema }), async (req, res) => {
-  res.json(await meetings.replaceMeetingSettings(req.validated.params.id, req.user.id, req.validated.body));
-});
 router.post('/suggestion', validate({ ...community, body: meetingSuggestionInput }), async (req, res) => {
   res.json({ propuesta: await suggestMeeting(req.validated.params.id, req.user.id, req.validated.body) });
 });

@@ -38,7 +38,8 @@
     --community-surface: var(--surface-raised);
     --community-edge: var(--line-subtle);
     --community-soft: var(--surface-selected);
-    background: radial-gradient(ellipse at 85% 0%, var(--community-soft), transparent 48%), var(--community-surface);
+    /* Sin luz propia: las luces del fondo son las de siempre. */
+    background: var(--community-surface);
   }
 
   .community-mobile-header {

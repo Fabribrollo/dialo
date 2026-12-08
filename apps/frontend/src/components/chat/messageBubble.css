@@ -235,3 +235,50 @@ article.bubble-thread.message-bubble.bubble-removed { background: transparent; b
   /* En pantallas tactiles el area de toque sigue siendo grande, pero sin sumar alto a la burbuja. */
   .bubble-thread .bubble-details .message-options-trigger { height: var(--size-touch); margin-block: calc((22px - var(--size-touch)) / 2); }
 }
+
+/* Colores de las burbujas como estaban: la propia en violeta lleno con texto blanco y la ajena blanca con sombra suave. */
+article.bubble-thread.message-bubble.bubble-other {
+  --bubble-fill: light-dark(#fff, #2a2931);
+  color: light-dark(#19171f, #efedf6);
+  box-shadow: 0 2px 8px light-dark(#25173e0c, rgba(0, 0, 0, .115));
+}
+article.bubble-thread.message-bubble.bubble-own {
+  --bubble-acc: light-dark(#6A3CF5, #7a4dff);
+  --bubble-fill: color-mix(in srgb, var(--bubble-acc) 92%, transparent);
+  color: #fff;
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .45), inset 0 -5px 9px -6px rgba(0, 0, 0, .175), 0 4.2px 11.2px -4.2px color-mix(in srgb, var(--bubble-acc) 38%, transparent);
+}
+article.bubble-thread.bubble-own .bubble-text { font-weight: 500; }
+article.bubble-thread.bubble-own :is(.bubble-text a, .chat-mention) { color: #fff; text-decoration: underline; background: none; }
+article.bubble-thread.bubble-own :is(.bubble-meta, .bubble-pin, .msg-deleted) { color: rgba(255, 255, 255, .78); }
+article.bubble-thread.bubble-own .bubble-content .message-quote {
+  background: rgba(255, 255, 255, .16);
+  border-inline-start-color: rgba(255, 255, 255, .7);
+  box-shadow: none;
+  color: #fff;
+}
+article.bubble-thread.bubble-own .message-quote :is(b, .message-quote-link > svg) { color: #fff; }
+article.bubble-thread.bubble-own .message-quote-link:hover { background: rgba(255, 255, 255, .1); }
+article.bubble-thread.bubble-own .bubble-footer .message-reactions button { background: rgba(255, 255, 255, .18); color: #fff; }
+article.bubble-thread.bubble-own .bubble-footer .message-reactions .reaction-own { background: rgba(255, 255, 255, .34); border-color: transparent; }
+article.bubble-thread.bubble-own .bubble-details .message-options-trigger { color: rgba(255, 255, 255, .85); }
+article.bubble-thread.bubble-own .bubble-details .message-options-trigger:is(:hover, [aria-expanded="true"]) { background: rgba(255, 255, 255, .18); color: #fff; }
+article.bubble-thread.bubble-own .voice-message :is(.voice-play, .voice-speed) { background: rgba(255, 255, 255, .18); color: #fff; }
+article.bubble-thread.bubble-own .voice-message .voice-track > :is(.voice-label, .voice-time) { color: rgba(255, 255, 255, .85); }
+article.bubble-thread.bubble-own .voice-message .voice-timeline::before { background: rgba(255, 255, 255, .3); }
+article.bubble-thread.bubble-own .voice-message .voice-timeline::after { background: #fff; }
+article.bubble-thread.bubble-own .poll-card small { color: rgba(255, 255, 255, .85); }
+article.bubble-thread.bubble-own.bubble-media .bubble-content > .attachment-card { background: transparent; }
+article.bubble-thread.message-bubble.bubble-own.bubble-removed {
+  background: transparent;
+  color: light-dark(rgba(19, 19, 22, .5), rgba(239, 237, 246, .55));
+  box-shadow: inset 0 0 0 1px light-dark(rgba(19, 19, 22, .12), rgba(255, 255, 255, .14));
+}
+article.bubble-thread.bubble-own.bubble-removed :is(.msg-deleted, .bubble-meta) { color: inherit; font-style: italic; }
+article.bubble-thread.message-bubble.bubble-own.bubble-media:has(.attachment-format) {
+  --bubble-fill: light-dark(#fff, #302e38);
+  color: var(--ink);
+  box-shadow: 0 5px 18px -10px light-dark(#24194533, rgba(0, 0, 0, .36));
+}
+article.bubble-thread.bubble-own.bubble-media:has(.attachment-format) :is(.bubble-meta, .bubble-text, .message-options-trigger) { color: light-dark(rgba(19, 19, 22, .5), rgba(239, 237, 246, .55)); }
+article.bubble-thread.bubble-own.bubble-media:has(.attachment-format) .bubble-text { color: var(--ink); }

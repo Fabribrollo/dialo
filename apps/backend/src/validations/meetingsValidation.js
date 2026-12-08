@@ -40,8 +40,3 @@ export const meetingParamsSchema = communityIdParamsSchema.extend({
 });
 
 export const attendanceSchema = z.strictObject({ asiste: z.boolean() });
-
-export const meetingSettingsSchema = z.strictObject({
-  roles: baseRoles,
-  rolesPersonalizados: z.array(id).max(50),
-});

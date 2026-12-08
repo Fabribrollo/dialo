@@ -118,6 +118,7 @@ model Usuario {
   participacionLlamada ParticipanteLlamada?
   bloqueosMensaje BloqueoMensaje[]
   tokensAgente TokenAgente[]
+  recordatorios Recordatorio[]
   reunionesCreadas ReunionComunidad[]
   asistenciasReunion AsistenciaReunion[]
 
@@ -151,10 +152,33 @@ model TokenAgente {
   fechaUltimoUso  DateTime? @map("fecha_ultimo_uso")
   fechaRevocacion DateTime? @map("fecha_revocacion")
 
+  recordatorios Recordatorio[]
   usuario Usuario @relation(fields: [idUsuario], references: [id], onDelete: Cascade)
 
   @@index([idUsuario])
   @@map("token_agente")
+}
+
+model Recordatorio {
+  id               Int       @id @default(autoincrement()) @map("id_recordatorio")
+  idUsuario        Int       @map("id_usuario")
+  idTokenAgente    Int?      @map("id_token_agente")
+  texto            String    @db.VarChar(300)
+  fechaAviso       DateTime  @map("fecha_aviso")
+  idCanal          Int?      @map("id_canal")
+  idConversacion   Int?      @map("id_conversacion")
+  fechaCreacion    DateTime  @default(now()) @map("fecha_creacion")
+  fechaEnvio       DateTime? @map("fecha_envio")
+  fechaCancelacion DateTime? @map("fecha_cancelacion")
+
+  usuario      Usuario              @relation(fields: [idUsuario], references: [id], onDelete: Cascade)
+  tokenAgente  TokenAgente?         @relation(fields: [idTokenAgente], references: [id], onDelete: SetNull)
+  canal        Canal?               @relation(fields: [idCanal], references: [id], onDelete: Cascade)
+  conversacion ConversacionPrivada? @relation(fields: [idConversacion], references: [id], onDelete: Cascade)
+
+  @@index([idUsuario])
+  @@index([fechaAviso])
+  @@map("recordatorio")
 }
 
 model RecuperacionCuenta {
@@ -209,6 +233,7 @@ model ConversacionPrivada {
   usuarioA Usuario   @relation("ConversacionUsuarioA", fields: [idUsuarioA], references: [id], onDelete: Cascade)
   usuarioB Usuario   @relation("ConversacionUsuarioB", fields: [idUsuarioB], references: [id], onDelete: Cascade)
   llamadas LlamadaPrivada[]
+  recordatorios Recordatorio[]
   mensajes Mensaje[]
 
   @@unique([idUsuarioA, idUsuarioB])
@@ -468,6 +493,7 @@ model Canal {
   bloqueosMensaje BloqueoMensaje[]
   permisosGlobales PermisoCanal[] @default([VER, ESCRIBIR]) @map("permisos_globales")
   solicitudesAcceso SolicitudAccesoCanal[]
+  recordatorios Recordatorio[]
   reuniones ReunionComunidad[]
 
   @@unique([id, idComunidad])

@@ -62,11 +62,17 @@ export async function createAgentToken(idUsuario, { nombre, permiso, dias, priva
 }
 
 export async function revokeAgentToken(idUsuario, id) {
-  const { count } = await prisma.tokenAgente.updateMany({
-    where: { id, idUsuario, fechaRevocacion: null },
-    data: { fechaRevocacion: new Date() },
+  const fecha = new Date();
+  const count = await prisma.$transaction(async (tx) => {
+    const revocados = await tx.tokenAgente.updateMany({ where: { id, idUsuario, fechaRevocacion: null }, data: { fechaRevocacion: fecha } });
+    if (revocados.count) await cancelPendingReminders(tx, { id }, fecha);
+    return revocados.count;
   });
   if (!count) throw new AppError(404, 'AGENT_TOKEN_NOT_FOUND', 'El agente no existe');
+}
+
+function cancelPendingReminders(tx, tokenAgente, fecha) {
+  return tx.recordatorio.updateMany({ where: { tokenAgente, fechaEnvio: null, fechaCancelacion: null }, data: { fechaCancelacion: fecha } });
 }
 
 export async function findAgentByToken(token) {
@@ -83,6 +89,7 @@ export async function findAgentByToken(token) {
   return agente;
 }
 
-export function revokeUserAgentTokens(tx, idUsuario, fecha = new Date()) {
+export async function revokeUserAgentTokens(tx, idUsuario, fecha = new Date()) {
+  await cancelPendingReminders(tx, { idUsuario }, fecha);
   return tx.tokenAgente.updateMany({ where: { idUsuario, fechaRevocacion: null }, data: { fechaRevocacion: fecha } });
 }
