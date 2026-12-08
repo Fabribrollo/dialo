@@ -294,7 +294,7 @@ export function LiveMeetingButton({ comunidad }) {
   const r = vivas[0];
   const destino = r.canal ? `/comunidades/${comunidad.id}/canales/${r.canal.id}` : `/comunidades/${comunidad.id}/reuniones`;
   const nombre = vivas.length > 1 ? `${vivas.length} reuniones en curso` : `En curso: ${r.titulo}`;
-  return <Link to={destino} className="lg pr mt-live" title={nombre} aria-label={r.canal ? `${nombre}. Entrar a ${r.canal.nombre}` : `${nombre}. Ver reuniones`}>
-    <span className="mt-live-dot" aria-hidden="true" /><Icon name="calendario" size={16} stroke={2} /><span className="mt-live-text">{nombre}</span>
+  return <Link to={destino} className="lg pr ib mt-live" title={nombre} aria-label={r.canal ? `${nombre}. Entrar a ${r.canal.nombre}` : `${nombre}. Ver reuniones`}>
+    <Icon name="calendario" size={18} stroke={2} /><span className="mt-live-dot" aria-hidden="true" />
   </Link>;
 }

@@ -282,3 +282,6 @@ article.bubble-thread.message-bubble.bubble-own.bubble-media:has(.attachment-for
 }
 article.bubble-thread.bubble-own.bubble-media:has(.attachment-format) :is(.bubble-meta, .bubble-text, .message-options-trigger) { color: light-dark(rgba(19, 19, 22, .5), rgba(239, 237, 246, .55)); }
 article.bubble-thread.bubble-own.bubble-media:has(.attachment-format) .bubble-text { color: var(--ink); }
+/* En los mensajes de los demas la hora va pegada a la izquierda. */
+article.bubble-thread.bubble-other .bubble-details { margin-inline-start: 0; margin-inline-end: auto; justify-content: flex-start; }
+article.bubble-thread.bubble-other .bubble-meta { justify-content: flex-start; margin-inline-start: 0; }
