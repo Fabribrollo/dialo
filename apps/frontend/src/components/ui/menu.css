@@ -15,3 +15,5 @@
 .mi:hover { background: light-dark(rgba(19, 19, 22, .05), rgba(242,241,245,0.057)); }
 .mi:focus-visible { outline: 2.5px solid var(--acc); outline-offset: -2px; }
 .mi-check { margin-left: auto; display: flex; color: var(--acc-text); }
+/* .lg (position: relative) puede cargar despues que este archivo: el menu tiene que seguir flotando sin empujar la pantalla. */
+.menu.lg { position: absolute; }
