@@ -1,13 +1,13 @@
-.fld { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 0; }
-.fl { font-size: 13px; font-weight: 600; }
+.fld { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; min-width: 0; }
+.fl { font-size: var(--text-label); font-weight: 600; }
 
 .inp {
-  height: 46px; border-radius: 16px; padding: 0 14px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; font-size: 15px;
-  background: light-dark(rgba(255, 255, 255, .82), rgba(42,41,49,0.82)); box-shadow: inset 0 0 0 1px light-dark(rgba(19, 19, 22, .1), rgba(0,0,0,0.2)), inset 0 .5px 1px light-dark(rgba(19, 19, 22, .025), rgba(0,0,0,0.08));
+  height: 46px; border-radius: var(--r-input); padding: 0 14px; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-body);
+  background: var(--surface-field); box-shadow: inset 0 0 0 1px var(--line-field);
 }
 .inp input, .inp textarea, .inp select {
   flex: 1; min-width: 0; width: auto; height: 100%; padding: 0; margin: 0; border: 0; border-radius: 0;
-  background: none; outline: none; font: inherit; color: light-dark(#131316, #efedf6);
+  background: none; outline: none; font: inherit; color: var(--ink);
 }
 .inp select { appearance: none; cursor: pointer; }
 .inp-select { position: relative; }
@@ -18,18 +18,18 @@
 
 .inp:focus-within { box-shadow: inset 0 0 0 2px var(--acc), 0 0 0 5px color-mix(in srgb, var(--acc) 12%, transparent); }
 .inp-error, .inp-error:focus-within { box-shadow: inset 0 0 0 1.5px #D7263D; background: light-dark(rgba(255, 255, 255, .9), rgba(42,41,49,0.9)); }
-.inp-disabled { background: light-dark(rgba(19, 19, 22, .04), rgba(242,241,245,0.046)); color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
+.inp-disabled { background: light-dark(rgba(19, 19, 22, .04), rgba(242,241,245,0.046)); color: var(--ink-2); }
 .inp-disabled input { color: inherit; }
 
-.srch { color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
+.srch { color: var(--ink-2); }
 .srch svg { flex: none; }
 .fld-lg .inp { height: 50px; border-radius: 17px; }
-.fld-eye { display: flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; margin: -6px; border-radius: 50%; border: 0; padding: 0; background: none; cursor: pointer; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
+.fld-eye { display: flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; margin: -6px; border-radius: 50%; border: 0; padding: 0; background: none; cursor: pointer; color: var(--ink-2); }
 .fld-eye:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 3px; border-radius: 4px; }
 
 .fld-error, .fld-note { font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
-.fld-error { color: light-dark(#B4142C, #ff7f80); font-weight: 500; }
-.fld-note { color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
+.fld-error { color: var(--danger-text); font-weight: 500; }
+.fld-note { color: var(--ink-2); }
 
 .chkf { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; position: relative; }
 .chkf-input { position: absolute; opacity: 0; width: 22px; height: 22px; margin: 0; }
@@ -42,14 +42,14 @@
 .chkf-label { font-size: 14.5px; font-weight: 600; }
 
 /* Lista desplegable con el estilo de la app. Los navegadores con select personalizable la dibujan con vidrio; el resto usa al menos los colores del tema. */
-.inp select option { background: light-dark(#fff, #2a2633); color: light-dark(#131316, #efedf6); }
+.inp select option { background: light-dark(#fff, #2a2633); color: var(--ink); }
 @supports (appearance: base-select) {
   .inp select, .inp select::picker(select) { appearance: base-select; }
   .inp select { width: 100%; display: flex; align-items: center; }
   .inp select::picker-icon { display: none; }
   .inp select::picker(select) {
     margin-top: 6px; padding: 6px; border: 0; border-radius: 18px; min-width: anchor-size(width);
-    background: light-dark(rgba(255, 255, 255, .92), rgba(46, 41, 60, .94));
+    background: var(--surface-raised);
     -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(.9 * var(--spec, 1))), inset 0 0 0 1px light-dark(rgba(19, 19, 22, .06), rgba(255, 255, 255, .08)), 0 18px 40px -16px light-dark(rgba(40, 24, 90, .35), rgba(0, 0, 0, .6));
     opacity: 1; transition: opacity .15s, translate .15s;
@@ -66,8 +66,8 @@
 .inp input:-webkit-autofill,
 .inp input:-webkit-autofill:hover,
 .inp input:-webkit-autofill:focus {
-  -webkit-text-fill-color: light-dark(#131316, #efedf6);
-  caret-color: light-dark(#131316, #efedf6);
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
   -webkit-box-shadow: 0 0 0 1000px transparent inset;
   box-shadow: 0 0 0 1000px transparent inset;
   transition: background-color 600000s 0s, color 600000s 0s;

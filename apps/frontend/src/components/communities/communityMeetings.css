@@ -26,3 +26,57 @@
 @media (max-width: 480px) { .mt-row { grid-template-columns: 1fr; } }
 .mt-panel .cd-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .mt-panel .cd-head h2 { margin: 0; }
+
+.mt-editor-fields { display: flex; flex-direction: column; gap: 12px; }
+
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 550px) {
+  .dlg.mt-editor {
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+    overflow: hidden;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .mt-editor > h3 { flex: none; }
+  .mt-editor > .dlg-form { min-height: 0; gap: 0; }
+  .mt-editor-fields {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 8px;
+    padding: 3px 4px 12px;
+  }
+  .mt-editor-fields > * { flex-shrink: 0; }
+
+  .mt-editor :is(.inp > input, .inp > textarea, .inp > select) {
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .mt-editor .dlg-actions {
+    flex: none;
+    flex-wrap: wrap;
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid light-dark(rgba(34, 26, 50, .12), rgba(244, 237, 255, .15));
+  }
+
+  .mt-editor .dlg-actions > .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+    height: auto;
+    max-width: 100%;
+    padding: 6px 10px;
+    white-space: normal;
+  }
+
+  .mt-item :is(.mt-opt, .mt-lnk, .mt-canal),
+  .mt-editor .mt-aud .cpa-pill {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+  }
+
+  .mt-item .mt-rsvp { flex-wrap: wrap; }
+  .mt-item .mt-title { overflow-wrap: anywhere; }
+}

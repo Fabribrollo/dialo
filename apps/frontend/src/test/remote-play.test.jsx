@@ -242,6 +242,18 @@ describe('botón Jugar', () => {
     expect(screen.queryByText(/^Transmitiendo/)).toBeNull();
   });
 
+  test('el chat de la llamada usa la barra compacta y permite volver al video', () => {
+    render(<Escena />);
+    expect(screen.queryByRole('complementary', { name: 'Llamada activa' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Ver chat' }));
+    const bar = screen.getByRole('complementary', { name: 'Llamada activa' });
+    expect(bar).toHaveTextContent('Ana');
+    fireEvent.click(screen.getByRole('button', { name: 'Finalizar llamada' }));
+    expect(mock.llamada.end).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Ver llamada' }));
+    expect(screen.queryByRole('complementary', { name: 'Llamada activa' })).not.toBeInTheDocument();
+  });
+
   test('mientras transmite la escena no muestra textos sobre la transmisión', () => {
     window.dialoDesktop = { puedeHostear: true, pad: { conectar: vi.fn(), desconectar: vi.fn(async () => {}), actualizar: vi.fn() } };
     mock.stream = { ...mock.stream, transmitiendo: true };

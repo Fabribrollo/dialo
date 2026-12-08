@@ -1,3 +1,4 @@
+import MobileStepCaption from '../ui/MobileStepCaption.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useUnsavedChanges } from '../../context/UnsavedChangesContext.jsx';
@@ -264,7 +265,8 @@ export default function CreateCommunityWizard() {
         {etapas.map((e, i) => {
           const estado = i < etapa ? 'hecho' : i === etapa ? 'actual' : '';
           const lleno = i < etapa ? 1 : i === etapa ? Math.max(0.12, parcial) : 0;
-          return <li key={e} className={estado} aria-current={i === etapa ? 'step' : undefined}>
+          return <li key={e} className={estado} aria-current={i === etapa ? 'step' : undefined}
+            aria-label={'Paso ' + (i + 1) + ' de ' + etapas.length + ': ' + NOMBRES_ETAPA[e][0]}>
             <span className="ccm-paso-barra" aria-hidden="true"><span style={{ transform: `scaleX(${lleno})` }} /></span>
             <span className="ccm-paso-t">
               <span className="ccm-paso-ic" aria-hidden="true"><Icon name={i < etapa ? 'check' : NOMBRES_ETAPA[e][1]} size={13} stroke={2.4} /></span>
@@ -274,6 +276,9 @@ export default function CreateCommunityWizard() {
           </li>;
         })}
       </ol>}
+      {paso !== 'inicio' && paso !== 'listo' && (
+        <MobileStepCaption current={etapa + 1} total={etapas.length} label={NOMBRES_ETAPA[paso][0]} />
+      )}
 
       {paso === 'inicio' && <section className="ccm-screen ccm-start ccw-rise">
         <div className="ccm-choices">

@@ -50,3 +50,24 @@ test('el éxito aparece como popup sin reservar espacio en el contenido',()=>{
  const {container}=render(<MemoryRouter><Notice tone="exito" title="Permisos guardados."/><SystemToasts/></MemoryRouter>);
  expect(container).toBeEmptyDOMElement();expect(screen.getByText('Permisos guardados.').closest('.unified-toast-host')).toBeInTheDocument();
 });
+
+test('el aviso conserva el tiempo restante si el foco sigue en una acción al retirar el cursor', () => {
+  vi.useFakeTimers();
+  try {
+    show();
+    act(() => { avisar({ tipo: 'info', texto: 'Aviso con foco', duracion: 1000, accion: { label: 'Abrir', fn: vi.fn() } }); });
+    const button = screen.getByRole('button', { name: 'Abrir' });
+    const toast = button.closest('li');
+    act(() => vi.advanceTimersByTime(300));
+    fireEvent.mouseEnter(toast);
+    fireEvent.focus(button);
+    fireEvent.mouseLeave(toast);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(button).toBeInTheDocument();
+    fireEvent.blur(button);
+    act(() => vi.advanceTimersByTime(700));
+    expect(button).not.toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+  }
+});

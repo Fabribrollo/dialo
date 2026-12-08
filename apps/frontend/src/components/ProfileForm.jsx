@@ -24,7 +24,7 @@ function fotoError(error) {
 }
 
 // Un solo formulario: identidad arriba, datos y estado en tarjetas del mismo estilo; `aside` suma ajustes debajo del estado.
-export default function ProfileForm({ aside = null }) {
+export default function ProfileForm({ aside = null, compact = false }) {
   const { usuario, updateProfile, updateAvatar, removeAvatar,updateCover,removeCover } = useProfile();
   const cover=useSubmit(updateCover),clearCover=useSubmit(removeCover),coverInput=useRef(null);
   const datos = useSubmit(updateProfile);
@@ -76,6 +76,22 @@ export default function ProfileForm({ aside = null }) {
     elegir(lista[i]);
     event.currentTarget.parentElement.querySelectorAll('[role=radio]')[i]?.focus();
   }
+
+  const statusOptions = (
+    <BentoCard className="pf-status" aria-labelledby="pf-estado-titulo">
+            <header className="set-head"><h2 id="pf-estado-titulo">Estado</h2></header>
+            <div className="pf-status-list" role="radiogroup" aria-labelledby="pf-estado-titulo">
+              {estados.map(([valor, texto]) => (
+                <button key={valor} type="button" role="radio" aria-checked={estado === valor} tabIndex={estado === valor ? 0 : -1}
+                  aria-label={texto} className="pf-st" onClick={() => setEstado(valor)}
+                  onKeyDown={(e) => moverRadio(e, estados.map(([v]) => v), estado, setEstado)}>
+                  <span className={`pf-dot pres-${valor}`} aria-hidden="true" />
+                  <span className="pf-st-text" aria-hidden="true"><b>{texto}</b></span>
+                </button>
+              ))}
+            </div>
+          </BentoCard>
+  );
 
   return (
     <form id="perfil-form" className="pf" onSubmit={onSubmit} noValidate>
@@ -144,19 +160,10 @@ export default function ProfileForm({ aside = null }) {
         </BentoCard>
 
         <BentoStack>
-          <BentoCard className="pf-status" aria-labelledby="pf-estado-titulo">
-            <header className="set-head"><h2 id="pf-estado-titulo">Estado</h2></header>
-            <div className="pf-status-list" role="radiogroup" aria-labelledby="pf-estado-titulo">
-              {estados.map(([valor, texto]) => (
-                <button key={valor} type="button" role="radio" aria-checked={estado === valor} tabIndex={estado === valor ? 0 : -1}
-                  aria-label={texto} className="pf-st" onClick={() => setEstado(valor)}
-                  onKeyDown={(e) => moverRadio(e, estados.map(([v]) => v), estado, setEstado)}>
-                  <span className={`pf-dot pres-${valor}`} aria-hidden="true" />
-                  <span className="pf-st-text" aria-hidden="true"><b>{texto}</b></span>
-                </button>
-              ))}
-            </div>
-          </BentoCard>
+          {compact ? <details className="mobile-disclosure profile-status-disclosure">
+            <summary><span>Estado</span><span className="profile-current-status">{estados.find(([value]) => value === estado)?.[1]}</span><Icon name="chevron" size={16} /></summary>
+            {statusOptions}
+          </details> : statusOptions}
           {aside}
         </BentoStack>
       </BentoGrid>

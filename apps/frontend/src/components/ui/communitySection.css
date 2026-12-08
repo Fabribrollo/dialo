@@ -1,0 +1,140 @@
+.community-sheet-body {
+  --section-line: var(--line-subtle);
+  --section-fill: var(--surface-selected);
+  --section-muted: var(--ink-2);
+}
+:is(.community-sheet-body, .community-sheet-body > .route-motion) > * + :is(.community-disclosure, .ci-head, .community-flat-list, .cm-state) {
+  margin-top: 10px;
+}
+.community-sheet-detail .community-sheet-head { padding-bottom: 6px; border-bottom: 1px solid var(--line-subtle); }
+.community-sheet-detail .community-sheet-head h2 { overflow-wrap: anywhere; }
+.community-sheet-detail .community-sheet-body { padding: 6px 3px 4px; }
+.community-sheet-detail .community-sheet-body :is(.inp > input, .inp > textarea, .inp > select) { font-size: var(--text-input); }
+.community-sheet-detail .community-sheet-body :is(.btn, .li-quiet) { min-height: var(--size-touch); }
+.community-sheet-detail .community-sheet-body :is(.btn, .li-quiet):focus-visible { outline-offset: -2px; }
+
+.community-disclosure { min-width: 0; }
+.community-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--size-touch);
+  padding: 5px 10px;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--section-fill);
+  font-size: 13px;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+.community-disclosure > summary::-webkit-details-marker { display: none; }
+.community-disclosure > summary:focus-visible,.community-secondary-action:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+.community-disclosure > summary > svg { flex: none; color: var(--acc-text); }
+.community-disclosure[open] > summary > svg { transform: rotate(180deg); }
+.community-disclosure-content { min-width: 0; padding-top: 6px; }
+
+.community-sheet-detail .member-list > .member-compact {
+  grid-template-columns: 40px minmax(0, 1fr) 44px;
+  grid-template-rows: auto auto;
+  align-items: start;
+  position: relative;
+  gap: 5px 8px;
+  padding: 10px 4px;
+}
+.member-compact .cm-who { grid-column: 2; grid-row: 1; width: auto; }
+.member-compact .cm-roles { grid-column: 2; grid-row: 2; max-width: none; padding: 0; }
+.member-disclosure { grid-column: 1 / -1; }
+.member-disclosure > summary {
+  position: absolute;
+  inset: 6px 4px auto auto;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+.member-disclosure > .community-disclosure-content { grid-column: 1 / -1; }
+.member-disclosure:not([open]) > .community-disclosure-content { display: none; }
+.community-sheet-detail .member-disclosure .member-actions {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 5px 0 0;
+  border: 0;
+  gap: 5px;
+}
+.community-sheet-detail .cm-bar { gap: 6px; }
+.community-sheet-detail .cm-search { width: 100%; }
+.community-sheet-detail .cm-bar-end { width: 100%; justify-content: space-between; gap: 5px; }
+
+.community-secondary-action {
+  display: block;
+  min-height: var(--size-touch);
+  margin: 3px 0;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--section-fill);
+  color: var(--acc-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.community-sheet-detail .channel-compact .chl,
+.community-sheet-detail .community-flat-list {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.community-sheet-detail .channel-compact .chl-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'channel edit' 'visibility order';
+  gap: 2px 6px;
+  padding: 7px 3px;
+  margin: 0;
+}
+.community-sheet-detail .channel-compact .chl-row + .chl-row,
+.community-sheet-detail .community-flat-list > li + li {
+  margin: 0;
+  border-top: 1px solid var(--section-line);
+}
+.channel-compact .chl-link { grid-area: channel; min-height: var(--size-touch); }
+.channel-compact .chl-name { white-space: normal; overflow-wrap: anywhere; }
+.channel-compact .cd-ch-priv { grid-area: visibility; }
+.channel-compact .chl-edit { grid-area: edit; width: 44px; height: 44px; margin: 0; }
+.channel-compact .chl-order { grid-area: order; justify-self: end; }
+.channel-compact .chl-move { width: 44px; height: 44px; }
+.channel-compact .chl-grip { display: none; }
+
+.role-compact-list > li { position: relative; gap: 6px; padding: 8px 51px 8px 5px; min-height: 56px; }
+.role-disclosure { flex-basis: 100%; }
+.role-disclosure > summary { position: absolute; inset: 6px 3px auto auto; justify-content: center; width: 44px; padding: 0; }
+.role-disclosure:not([open]) > .community-disclosure-content { display: none; }
+.role-disclosure > .community-disclosure-content { display: flex; gap: 5px; flex-wrap: wrap; }
+.role-compact-list .li-text { flex: 1 1 115px; min-width: 0; overflow-wrap: anywhere; }
+.community-roles-base .cr-base { display: grid; grid-template-columns: 1fr; gap: 0; }
+.community-roles-base .cr-base-card { background: transparent; border: 0; box-shadow: none; padding: 8px; }
+
+.community-sheet-detail .ci-new { padding: 10px; margin-block: 8px; box-shadow: none; }
+.community-sheet-detail .ci-fields { gap: 8px; }
+.community-sheet-detail .ci-fields .fld { flex: 1 1 100%; min-width: 0; }
+.community-sheet-detail .ci-row { padding: 8px 4px; gap: 6px; }
+.community-sheet-detail .ci-row .ci-text { overflow-wrap: anywhere; }
+
+.community-sheet-detail .cf-compact { display: block; }
+.community-sheet-detail .cf-compact .cf-form { padding: 0; border: 0; box-shadow: none; background: none; }
+.community-sheet-detail .cf-compact .cf-sec { padding: 10px 2px; gap: 8px; }
+.community-sheet-detail .cf-compact .cf-body { padding-left: 0; }
+.community-sheet-detail .cf-compact .cf-opt { min-height: var(--size-touch); }
+
+.community-sheet .mt-panel .mt-list { gap: 8px; }
+.community-sheet .mt-panel .mt-item { border: 1px solid var(--section-line); padding: 8px; gap: 8px; }
+.community-sheet .mt-panel :is(.mt-opt, .mt-lnk) { min-height: var(--size-touch); padding-inline: 8px; }
+.community-sheet .mt-panel .mt-actions { gap: 4px; }
+.meeting-disclosure .community-disclosure-content { display: grid; gap: 4px; padding-inline: 6px; }
+
+.community-sheet-detail .mod-stack :is(.md-card, .administration-log-v2, .blocked-log) { padding: 12px; box-shadow: none; }
+.community-sheet-detail .mod-stack .admin-content { max-height: none; overflow: visible; }

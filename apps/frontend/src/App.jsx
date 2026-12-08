@@ -13,6 +13,7 @@ const RegisterPage = lazy(() => import("./pages/RegisterPage.jsx"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage.jsx"));
 import AuthLayout from "./components/AuthLayout.jsx";
 import SystemToasts from './components/shell/SystemToasts.jsx';
+import { ScreenSkeleton } from './components/ui/Skeleton.jsx';
 import AppShell from "./components/AppShell.jsx";
 import ConversationsPage from "./pages/ConversationsPage.jsx";
 const AmigosPage = lazy(() => import("./pages/AmigosPage.jsx"));
@@ -31,6 +32,7 @@ const CommunityModerationPage = lazy(() => import("./pages/CommunityModerationPa
 
 import './styles/cards.css';
 import './styles/pulido.css';
+import './styles/motion.css';
 
 // La landing (WebGL y animaciones) solo se descarga si alguien entra a /inicio.
 const LandingPage = lazy(() => import("./pages/LandingPage.jsx"));
@@ -46,10 +48,10 @@ export default function App() {
     >
       <UnsavedChangesProvider>
       <SystemToasts />
-      <Suspense fallback={<div className="route-loading" role="status">Cargando vista…</div>}>
+      <Suspense fallback={<ScreenSkeleton kind="form" />}>
       <Routes>
         <Route element={<GuestRoute />}>
-          <Route path="/inicio" element={<Suspense fallback={null}><LandingPage /></Suspense>} />
+          <Route path="/inicio" element={<LandingPage />} />
         </Route>
         <Route element={<AuthLayout />}>
           <Route element={<GuestRoute />}>

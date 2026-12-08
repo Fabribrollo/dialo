@@ -30,3 +30,46 @@
 
 .card.member-list { padding: 12px; gap: 6px; }
 .card.member-list > .li { padding: 12px 14px; }
+
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 550px) {
+  .cm .cm-search { min-height: 44px; }
+  .cm .cm-search input { font-size: 16px; }
+
+  .member-list .cm-who :is(.li-title, .li-sub) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .member-list .member-role-chip {
+    height: auto;
+    min-height: 26px;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .member-list .member-actions > button {
+    min-height: 44px;
+    height: auto;
+    min-width: 44px;
+    max-width: 100%;
+    padding-block: 6px;
+    white-space: normal;
+  }
+
+  .dlg:has(.mr-options) .inp > select { font-size: 16px; }
+  .dlg:has(.mr-options) .dlg-actions { flex-wrap: wrap; }
+  .dlg:has(.mr-options) .dlg-actions > button { min-height: 44px; }
+  .dlg .mr-options label { min-height: 44px; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 600px) {
+  .cm .cm-search { width: 100%; }
+  .member-list .member-actions:not(:empty) {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid light-dark(rgba(35, 27, 47, .09), rgba(245, 238, 255, .12));
+  }
+  .member-list .member-actions > button { flex: 0 1 auto; }
+}

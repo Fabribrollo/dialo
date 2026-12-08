@@ -57,26 +57,29 @@ function Archivo({ m, destino, autor }) {
   );
 }
 
-export default function SharedInChat({ idConversacion, idCanal, miId, otro, siempre = false, onVerTodo }) {
+export default function SharedInChat({ idConversacion, idCanal, miId, otro, siempre = false, onVerTodo, compact = false }) {
   const destino = idCanal ? { tipo: 'canal', id: idCanal } : { tipo: 'conversacion', id: idConversacion };
   const { items } = useCompartidos(destino.tipo, destino.id);
   const autor = (m) => (m.idAutor === miId ? 'Vos' : m.autor?.nombreVisible?.split(' ')[0] ?? otro?.nombreVisible?.split(' ')[0] ?? '');
   const titulo = (
     <div className="sic-head">
       <h3 id="sic-titulo" className="sic-title">Compartido</h3>
-      {onVerTodo && items?.length > 0 && <button type="button" className="sic-all" onClick={onVerTodo} aria-label="Ver todo lo compartido"><Icon name="flecha" size={16} stroke={2.2} /></button>}
+      {onVerTodo && items?.length > 0 && <button type="button" className={'sic-all' + (compact ? ' sic-all-labeled' : '')}
+        onClick={onVerTodo} aria-label="Ver todo lo compartido">
+        {compact && <span>Ver todo</span>}<Icon name="flecha" size={16} stroke={2.2} />
+      </button>}
     </div>
   );
   if (!items?.length) return siempre && items ? (
-    <section className="public-profile-section sic" aria-labelledby="sic-titulo">
+    <section className={compact ? "public-profile-section sic sic-compact" : "public-profile-section sic"} aria-labelledby="sic-titulo">
       {titulo}
       <p className="sic-empty">Todavía no compartieron archivos</p>
     </section>
   ) : null;
-  const medios = items.filter(esMedio).slice(0, 6);
-  const archivos = items.filter((m) => !esMedio(m)).slice(0, 5);
+  const medios = items.filter(esMedio).slice(0, compact ? 3 : 6);
+  const archivos = items.filter((m) => !esMedio(m)).slice(0, compact ? (medios.length ? 1 : 2) : 5);
   return (
-    <section className="public-profile-section sic" aria-labelledby="sic-titulo">
+    <section className={compact ? "public-profile-section sic sic-compact" : "public-profile-section sic"} aria-labelledby="sic-titulo">
       {titulo}
       {medios.length > 0 && <div className="sic-grid">{medios.map((m) => <Miniatura key={m.id} m={m} destino={destino} />)}</div>}
       {archivos.map((m) => <Archivo key={m.id} m={m} destino={destino} autor={autor} />)}

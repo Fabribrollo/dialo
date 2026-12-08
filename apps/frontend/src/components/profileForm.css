@@ -107,3 +107,24 @@
   .pf-fields { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .pf-swatch, .pf-st, .theme-option { transition: none; } }
+
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 550px) {
+  .pf-cover-actions { left: 12px; }
+  .pf-cover-actions > .btn,
+  .pf-photo-actions > .btn,
+  .page-body-profile .blocked-list .btn,
+  .page-body-profile .pf-more .set-head .btn { min-height: 44px; }
+
+  .pf-identity .pf-names { min-width: min(120px, 100%); }
+  .pf-identity .pf-user { overflow-wrap: anywhere; }
+  .pf-fields .inp > input,
+  .pf-fields .inp > textarea { font-size: 16px; }
+
+  .pf-swatches { gap: 12px; }
+  .pf-swatch { width: 44px; height: 44px; flex: none; }
+}
+
+@media (max-width: 600px) {
+  .pf-hero { padding: 0; }
+  .pf-photo-actions { padding-bottom: 0; }
+}

@@ -1,3 +1,4 @@
+import MobileStepCaption from '../components/ui/MobileStepCaption.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useOutletContext } from 'react-router';
 import { api } from '../services/api.js';
@@ -18,6 +19,7 @@ const correoValido = (c) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c);
 const usuarioValido = (u) => /^[a-z0-9_.]{3,32}$/.test(u);
 const limpiarUsuario = (v) => v.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9_.]/g, '').slice(0, 32);
 const PASOS = ['nombre', 'usuario', 'bio', 'foto'];
+const etiquetas = { nombre: 'Nombre visible', usuario: 'Nombre de usuario', bio: 'Descripción', foto: 'Foto de perfil' };
 
 function sugerencias(nombre, correo) {
   const partes = limpiarUsuario(nombre.replace(/\s+/g, '.')).split('.').filter(Boolean);
@@ -179,11 +181,12 @@ export default function RegisterPage() {
   return (
     <div className="rg">
       <form className="rg-form" onSubmit={onSubmit} noValidate>
-        {indice >= 0 && (
-          <div className="rg-puntos" role="progressbar" aria-label="Avance" aria-valuemin={1} aria-valuemax={4} aria-valuenow={indice + 1} aria-valuetext={`Paso ${indice + 1} de 4`}>
+        {indice >= 0 && (<>
+          <div className="rg-puntos" role="progressbar" aria-label="Avance" aria-valuemin={1} aria-valuemax={4} aria-valuenow={indice + 1} aria-valuetext={'Paso ' + (indice + 1) + ' de ' + PASOS.length + ': ' + etiquetas[paso]}>
             {PASOS.map((p, i) => <i key={p} className={i === indice ? 'actual' : i < indice ? 'hecho' : ''} />)}
           </div>
-        )}
+          <MobileStepCaption current={indice + 1} total={PASOS.length} label={etiquetas[paso]} />
+        </>)}
         <div key={paso} className={`rg-paso${atras ? ' atras' : ''}`}>
           {paso === 'nombre' && <>
             <h1 className="dsp rg-h">¿Cómo querés<br />que te llamen?</h1>

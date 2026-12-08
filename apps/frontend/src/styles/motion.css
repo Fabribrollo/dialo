@@ -1,0 +1,55 @@
+.route-motion { display: contents; }
+
+.screen-skeleton {
+  width: min(100%, 960px);
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--space-5);
+}
+.screen-skeleton-head {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.screen-skeleton-body { display: grid; min-width: 0; gap: var(--space-3); }
+.screen-skeleton-form { max-width: 440px; }
+.auth-swap .screen-skeleton, .iv-body .screen-skeleton { padding: 0; }
+.iv-body .screen-skeleton { width: min(72vw, 360px); }
+
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 550px) {
+  .screen-skeleton { padding: var(--space-4); }
+  .shell-home .side, .shell-activity .side {
+    animation: motion-view-in var(--motion-enter) var(--motion-ease);
+  }
+}
+
+@keyframes motion-view-in {
+  from { opacity: .72; translate: 0 6px; }
+}
+@keyframes motion-layer-in {
+  from { opacity: 0; translate: 0 var(--layer-distance, 6px); }
+}
+@keyframes motion-backdrop-in {
+  from { opacity: 0; }
+}
+
+.dlg[open] { animation: motion-layer-in var(--motion-enter) var(--motion-ease); }
+.dlg.community-sheet[open] { --layer-distance: 20px; }
+.dlg[open]::backdrop { animation: motion-backdrop-in var(--motion-enter) var(--motion-ease); }
+.menu, .message-menu, .chat-row-menu, .cn-menu {
+  animation: motion-layer-in var(--motion-fast) var(--motion-ease);
+}
+.shell-right:not(.ssp-in, .ssp-out) { animation: motion-view-in var(--motion-enter) var(--motion-ease); }
+.dm-list:has(> .msg):not(:has(> .dm-skeleton)),
+.iv-body > .iv-in {
+  animation: motion-view-in var(--motion-enter) var(--motion-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dlg[open], .dlg[open]::backdrop,
+  .menu, .message-menu, .chat-row-menu, .cn-menu,
+  .shell .side, .shell-right:not(.ssp-in, .ssp-out),
+  .dm-list:has(> .msg), .iv-body > .iv-in { animation: none; }
+}

@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import ChannelPlanPanel from '../components/channels/ChannelPlanPanel.jsx';
 import Skeleton, { SkeletonMessages, SkeletonRows } from '../components/ui/Skeleton.jsx';
 import {useGuardedAction} from '../context/UnsavedChangesContext.jsx';
@@ -5,8 +6,11 @@ import {useDraftMap} from '../context/DraftsContext.jsx';
 import ChannelSettings from '../components/channels/ChannelSettings.jsx';
 import ChannelMemberActions from '../components/channels/ChannelMemberActions.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useChannels } from '../hooks/useChannels.js';
+import { useAuth } from '../hooks/useAuth.js';
+import { rememberCommunityChannel } from '../utils/communityEntry.js';
+import { useMobileLayout } from '../hooks/useMobileLayout.js';
 import CommunityActionDialog from '../components/communities/CommunityActionDialog.jsx';
 import { useCommunityDetail } from '../components/communities/CommunityLayout.jsx';
 import { CommunityMenu } from '../components/communities/CommunityNav.jsx';
@@ -38,8 +42,9 @@ import '../styles/members.css';
 import '../components/channels/channelList.css';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 
-function ChannelsWorkspace({ comunidad, refreshCommunity }) {
+function ChannelsWorkspace({ comunidad, refreshCommunity, compact, searchSlot }) {
   const { canalId: param } = useParams();
+  const mobile = useMobileLayout();
   const list = useChannels(comunidad.id, true);
   const socket = useSocket();
   // Un silencio nuevo, levantado o vencido cambia lo que esta cuenta puede hacer (F-14).
@@ -54,6 +59,8 @@ function ChannelsWorkspace({ comunidad, refreshCommunity }) {
   const creating = param === 'nuevo';
   const selectedId = /^\d+$/.test(param ?? '') ? Number(param) : NaN;
   const selected = list.items.find((c) => c.id === selectedId);
+  const { usuario } = useAuth() ?? {};
+  useEffect(() => rememberCommunityChannel(usuario?.id, comunidad.id, selected), [usuario?.id, comunidad.id, selected]);
   usePageTitle(selected ? `${selected.nombre} · ${comunidad.nombre}` : null, 2);
   const canManage = ['PROPIETARIO','ADMIN'].includes(comunidad.miRol)||comunidad.misPermisos?.includes('GESTIONAR_CANALES')||selected?.misPermisos.includes('GESTIONAR_CANALES');
   const [drafts, setDrafts] = useDraftMap('canal');
@@ -68,6 +75,7 @@ function ChannelsWorkspace({ comunidad, refreshCommunity }) {
   const navigate = useNavigate();
   const locked = selected && (selected.bloqueado === true || !selected.misPermisos.includes('VER'));
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const { state: routeState } = useLocation();
   const [buscar, setBuscar] = useState('');
   useEffect(() => { setMode(null);setSettingsTab('general'); setConfirm(false); setError(''); setBuscar(''); }, [param]);
   useEffect(()=>{if(search.has('solicitudes')&&canManage&&selected?.privado)setMode('settings-requests');},[param,search,canManage,selected?.privado]);
@@ -116,15 +124,16 @@ function ChannelsWorkspace({ comunidad, refreshCommunity }) {
   const abriendo = !selected && !Number.isNaN(selectedId) && list.loading;
 
   return <>
+    {routeState?.notice && <Notice tone="exito" title={routeState.notice} />}
     {notice && <Notice tone="exito" title={notice} />}
     {error && <Notice tone="error" title={error} />}
     {list.error && <Notice tone="error" title={list.error.message} actionLabel="Reintentar canales" onAction={refresh} />}
 
     {comunidad.miRol==='PROPIETARIO'&&mode==='plan'&&<ChannelPlanPanel id={comunidad.id} onCancel={()=>setMode(null)} onDone={()=>{setMode(null);setNotice('Plan aplicado.');list.reload();}}/>}
     {abriendo && <section className="chd" aria-label="Cargando canal" aria-busy="true">
-      <header className="chd-head">
-        <span className="chd-title"><CommunityMenu comunidad={comunidad} /><Skeleton width={180} height={34} radius={12} /></span>
-      </header>
+      {!mobile && <header className="chd-head">
+        <span className="chd-title"><CommunityMenu comunidad={comunidad} channels={list.items} /><Skeleton width={180} height={34} radius={12} /></span>
+      </header>}
       <SkeletonMessages label="Cargando canal…" />
     </section>}
     {!abriendo && !selected && mode !== 'plan' && mode !== 'access' && !mode?.startsWith('settings') && <>
@@ -137,7 +146,7 @@ function ChannelsWorkspace({ comunidad, refreshCommunity }) {
       </div>
       {list.loading ? <SkeletonRows rows={4} avatar={32} square label="Cargando canales…" /> : <>
         {!list.error && list.items.length === 0 && <EmptyState icon="canalTexto" title="No hay canales disponibles para tu cuenta." />}
-        {list.items.length > 0 && <ChannelList items={list.items} base={base} canManage={canManage} disabled={busy || list.refreshing} onReorder={reorder}
+        {list.items.length > 0 && <ChannelList compact={compact} items={list.items} base={base} canManage={canManage} disabled={busy || list.refreshing} onReorder={reorder}
           onEdit={(canal, el) => { editTrigger.current = el; setEditing(canal);setMode('settings'); }} />}
       </>}
       {param && !creating && !list.loading && !list.refreshing && (
@@ -158,19 +167,23 @@ function ChannelsWorkspace({ comunidad, refreshCommunity }) {
     </Dialog>
 
     {selected && mode !== 'access' && !mode?.startsWith('settings') && <section className="chd" aria-label="Detalle del canal">
-      <header className="chd-head">
+      {!mobile && <header className="chd-head">
         <Link to={base} className="lg pr dm-back" aria-label="Volver"><span><Icon name="chevron" size={18} stroke={2} /></span></Link>
         <span className="chd-title">
-          <CommunityMenu comunidad={comunidad} />
+          <CommunityMenu comunidad={comunidad} channels={list.items} />
           <h1 className="dsp"><Icon name={selected.tipo === 'TEXTO' ? 'canalTexto' : 'canalVoz'} size={26} stroke={2.2} />{selected.nombre}</h1>
         </span>
-      </header>
+      </header>}
 
       {locked && <LockedChannel key={selected.id} canal={selected} onChanged={list.reload}/>}
-      {/* Busqueda, reuniones y compartido van en la misma fila que el menu de canales. */}
-      <ChannelRail items={list.items} base={base} selectedId={selected.id}>
-        {!mode && <>{selected.tipo === 'TEXTO' && !locked && <ChatSearch key={selected.id} value={buscar} onChange={setBuscar} />}<MeetingsButton comunidad={comunidad} canales={list.items} /><SharedToggle /></>}
-      </ChannelRail>
+      {mobile && searchSlot && !mode && !locked && selected.tipo === 'TEXTO' && createPortal(
+        <ChatSearch key={selected.id} onChange={setBuscar} />, searchSlot
+      )}
+      {!mobile && (
+        <ChannelRail items={list.items} base={base} selectedId={selected.id}>
+          {!mode && <>{selected.tipo === 'TEXTO' && !locked && <ChatSearch key={selected.id} value={buscar} onChange={setBuscar} />}<MeetingsButton comunidad={comunidad} canales={list.items} /><SharedToggle /></>}
+        </ChannelRail>
+      )}
       {selected.tipo === 'TEXTO' && !locked && !selected.misPermisos.includes('ESCRIBIR') && (['TEXTO', 'AMBOS'].includes(comunidad.miSilencio?.alcance)
         ? <Notice tone="conflicto" title="Te silenciaron en esta comunidad">{silenceUntil(comunidad.miSilencio)} Podés leer, pero no escribir.</Notice>
         : <Notice tone="conflicto" title="Este canal es de solo lectura para tu cuenta">Podés leer, pero no escribir.</Notice>)}
@@ -201,6 +214,6 @@ export default function CommunityChannelsPage() {
   const detail = useCommunityDetail();
   return <>
     {detail.error && <Notice tone="error" title="No se pudo actualizar la comunidad." actionLabel="Reintentar" onAction={detail.reload} />}
-    <ChannelsWorkspace key={id} comunidad={detail.comunidad} refreshCommunity={detail.reload} />
+    <ChannelsWorkspace key={id} compact={detail.inCommunitySheet} searchSlot={detail.searchSlot} comunidad={detail.comunidad} refreshCommunity={detail.reload} />
   </>;
 }

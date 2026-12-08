@@ -4,6 +4,7 @@ import {createMemoryRouter,RouterProvider,Link} from 'react-router';
 import {DraftsProvider,useDraftMap} from '../context/DraftsContext.jsx';
 import {UnsavedChangesProvider,useUnsavedChanges} from '../context/UnsavedChangesContext.jsx';
 import {useChatReading} from '../hooks/useChatReading.js';
+import RouteMotion from '../components/ui/RouteMotion.jsx';
 import Segmented from '../components/ui/Segmented.jsx';
 import {MediaGalleryProvider} from '../components/chat/MediaGallery.jsx';
 import AttachmentCard from '../components/chat/AttachmentCard.jsx';
@@ -31,4 +32,33 @@ test('beforeunload advierte mientras el formulario está sucio y deja de hacerlo
 });
 test('el límite de borradores conserva el chat que se está escribiendo aunque tenga un ID antiguo',()=>{
  const {result}=renderHook(()=>useDraftMap('conversacion'),{wrapper:DraftsProvider});act(()=>result.current[1](Object.fromEntries(Array.from({length:50},(_,i)=>[100+i,`Texto ${i}`]))));act(()=>result.current[1](old=>({...old,1:'Chat anterior'})));expect(result.current[0][1]).toBe('Chat anterior');expect(Object.keys(result.current[0])).toHaveLength(50);
+});
+
+test('la entrada de ruta conserva el nodo y cancela el movimiento anterior al navegar rápido', () => {
+  const cancel = vi.fn();
+  const animate = vi.fn(() => ({ cancel }));
+  const matchMedia = window.matchMedia;
+  window.matchMedia = vi.fn(() => ({ matches: false }));
+  const original = HTMLElement.prototype.animate;
+  HTMLElement.prototype.animate = animate;
+  try {
+    const view = render(<RouteMotion motionKey="/amigos"><input aria-label="Filtro" /></RouteMotion>);
+    const input = screen.getByLabelText('Filtro');
+    fireEvent.change(input, { target: { value: 'Mica' } });
+    view.rerender(<RouteMotion motionKey="/comunidades"><input aria-label="Filtro" /></RouteMotion>);
+    expect(screen.getByLabelText('Filtro')).toBe(input);
+    expect(input).toHaveValue('Mica');
+    expect(animate).toHaveBeenCalledTimes(2);
+    expect(cancel).toHaveBeenCalledTimes(1);
+
+    window.matchMedia = vi.fn(() => ({ matches: true }));
+    view.rerender(<RouteMotion motionKey="/perfil"><input aria-label="Filtro" /></RouteMotion>);
+    expect(animate).toHaveBeenCalledTimes(2);
+    expect(cancel).toHaveBeenCalledTimes(2);
+    view.unmount();
+  } finally {
+    window.matchMedia = matchMedia;
+    if (original) HTMLElement.prototype.animate = original;
+    else delete HTMLElement.prototype.animate;
+  }
 });

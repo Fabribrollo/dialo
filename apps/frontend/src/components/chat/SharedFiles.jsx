@@ -73,7 +73,7 @@ export default function SharedFiles({tipo,id,canWrite=true,onSent}){
  <input ref={input} type="file" multiple className="sr-only" aria-label="Seleccionar archivo adjunto" tabIndex={-1} onChange={choose}/>
  {open&&createPortal(<div ref={menu} className="attachment-menu lg" role="menu" aria-label="Tipo de adjunto" style={position}>
   <button type="button" role="menuitem" onClick={()=>pick('media')}><span className="attachment-menu-icon"><Icon name="camara" size={20}/></span><span>Fotos y videos<small>Imágenes 5 MB · videos 2 MB</small></span></button>
-  {interactions&&<button type="button" role="menuitem" onClick={()=>{setOpen(false);window.dispatchEvent(new Event('dialo:poll'));}}><span className="attachment-menu-icon"><Icon name="grilla" size={20}/></span><span>Encuesta</span></button>}
+  {interactions&&<button type="button" role="menuitem" onClick={()=>{setOpen(false);window.dispatchEvent(new CustomEvent('dialo:poll', { detail: trigger.current }));}}><span className="attachment-menu-icon"><Icon name="grilla" size={20}/></span><span>Encuesta</span></button>}
   <button type="button" role="menuitem" onClick={()=>pick('audio')}><span className="attachment-menu-icon"><Icon name="microfono" size={20}/></span><span>Audio<small>Hasta 5 MB</small></span></button>
   <button type="button" role="menuitem" onClick={()=>pick('document')}><span className="attachment-menu-icon"><Icon name="subir" size={20}/></span><span>Documento<small>PDF hasta 5 MB</small></span></button>
  </div>,document.body)}

@@ -1,8 +1,8 @@
 /* Panel de compartido que se esconde hacia la derecha. */
 @keyframes ssp-out { to { transform: translateX(110%); opacity: 0; } }
 @keyframes ssp-in { from { transform: translateX(110%); opacity: 0; } }
-.shell-right.ssp-out { animation: ssp-out .22s ease-in forwards; pointer-events: none; }
-.shell-right.ssp-in { animation: ssp-in .26s cubic-bezier(.2, .8, .2, 1); }
+.shell-right.ssp-out { animation: ssp-out var(--motion-exit) var(--motion-ease) forwards; pointer-events: none; }
+.shell-right.ssp-in { animation: ssp-in var(--motion-enter) var(--motion-ease); }
 .ssp-hide { position: absolute; }
 .ssp-hide svg { transform: rotate(-90deg); }
 .sic-solo .sic-head { padding-right: 48px; }

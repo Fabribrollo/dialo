@@ -1,3 +1,4 @@
+import { useMobileLayout } from '../../hooks/useMobileLayout.js';
 import { SkeletonRows } from '../ui/Skeleton.jsx';
 import ChatRowMenu from './ChatRowMenu.jsx';
 import {useChatStates} from '../../context/ChatStateContext.jsx';
@@ -6,7 +7,7 @@ import {leaveCommunity} from '../../services/communitiesService.js';
 import CommunityActionDialog from '../communities/CommunityActionDialog.jsx';
 import {useCommunityActivity} from '../../hooks/useCommunityActivity.js';
 import { useSocket } from '../../hooks/useSocket.js';
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -38,6 +39,19 @@ function preview(c) {
 
 export default function Sidebar() {
   const { pathname } = useLocation();
+  const mobile = useMobileLayout();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchId = useId();
+  const searchInput = useRef(null);
+  const searchToggle = useRef(null);
+  useEffect(() => {
+    if (mobile && searchOpen) searchInput.current?.focus();
+  }, [mobile, searchOpen]);
+  function closeSearch() {
+    setBusqueda('');
+    setSearchOpen(false);
+    searchToggle.current?.focus();
+  }
   const states=useChatStates(),privateCall=usePrivateCall(),navigate=useNavigate();
   const [archivados,setArchivados]=useState(false),[deleting,setDeleting]=useState(null),[menuKey,setMenuKey]=useState(null);const menuTrigger=useRef(null);
   const { usuario } = useAuth();
@@ -117,12 +131,20 @@ export default function Sidebar() {
 
   return (
     <aside className="win side" aria-label="Conversaciones">
-      <div className="side-head">
-        <Link to="/" className="side-brand" aria-label="dialo">
-          <Logo />
-          <span className="dsp">dialo</span>
-        </Link>
+      <div className={mobile ? "side-head mobile-section-header" : "side-head"}>
+        {mobile && pathname === '/' && !activityOpen ? (
+          <h1 className="dsp">Mensajes</h1>
+        ) : (
+          <Link to="/" className="side-brand" aria-label="dialo">
+            <Logo />
+            <span className="dsp">dialo</span>
+          </Link>
+        )}
         <span className="side-actions">
+          {mobile && pathname === '/' && !activityOpen && <button ref={searchToggle} type="button"
+            className="ib lg pr side-mobile-search-toggle" aria-label={searchOpen ? 'Cerrar búsqueda' : 'Buscar conversaciones'}
+            aria-expanded={searchOpen} aria-controls={searchId}
+            onClick={() => searchOpen ? closeSearch() : setSearchOpen(true)}><Icon name={searchOpen ? 'cerrar' : 'buscar'} size={19} /></button>}
           <ActivityCenter panelTarget={activitySlot} onOpenChange={setActivityOpen} />
 
         </span>
@@ -130,13 +152,16 @@ export default function Sidebar() {
 
       <div className="side-activity" ref={setActivitySlot} />
       <div className="side-browser" hidden={activityOpen}>
-      <label className="lg side-search">
+      <label id={searchId} className="lg side-search" hidden={mobile && !searchOpen}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(19,19,22,.6)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><g transform="translate(-.5 -.5)"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></g></svg>
-        <input type="text" placeholder="Buscar" aria-label="Buscar" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+        <input ref={searchInput} type="text" placeholder="Buscar" aria-label="Buscar" value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)} onKeyDown={(event) => {
+            if (mobile && event.key === 'Escape') { event.preventDefault(); closeSearch(); }
+          }} />
       </label>
 
-      <div className="side-filter">
-        <Segmented options={filtros} value={filtro} onChange={setFiltro} label="Filtrar conversaciones" />
+      <div className="side-filter mobile-section-tabs">
+        <Segmented dark={mobile} options={filtros} value={filtro} onChange={setFiltro} label="Filtrar conversaciones" />
       </div>
 
       {conversations.loading && filtro !== 'comunidades' && <SkeletonRows rows={5} avatar={46} className="side-skel" label="Cargando conversaciones…" />}

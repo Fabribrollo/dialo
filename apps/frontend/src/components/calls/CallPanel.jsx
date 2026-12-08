@@ -143,13 +143,16 @@ export default function CallPanel({ canal }) {
   const otraLlamada = call.canal && !enEste && call.estado !== 'ERROR' ? call.canal : null;
   const personas = unirParticipantes(participantes.items, enEste && estado === 'CONECTADO' ? call.participantes : []);
   const dispositivo = enEste && DISPOSITIVOS[call.error?.code];
+  const notaIngreso = canal.misPermisos.includes('HABLAR')
+    ? 'Entrás con el micrófono activado y la cámara apagada.'
+    : 'Entrás para escuchar y ver.';
 
   if (estado === 'ERROR') {
     const [title, text] = errorDeLlamada(call.error);
     const ocupado = call.error?.code === 'ALREADY_IN_CALL';
     return (
       <section className="call" aria-label="Llamada de voz">
-        <CallCard personas={[]} title={ocupado ? 'Ya estás en otra llamada' : title} text={ocupado ? call.error.message : text} alert>
+        <CallCard personas={[]} title={ocupado ? 'Ya estás en otra llamada' : title} text={ocupado ? call.error.message : text} note={notaIngreso} alert>
           {ocupado
             ? <Button onClick={() => call.entrar(canal, { reemplazar: true })}>Salir de la otra llamada y unirme</Button>
             : <Button onClick={() => call.entrar(canal)}>Reintentar</Button>}
@@ -164,15 +167,15 @@ export default function CallPanel({ canal }) {
       <section className="call" aria-label="Llamada de voz">
         {participantes.error && <div className="call-notices"><Notice tone="error" title={participantes.error} /></div>}
         {otraLlamada ? (
-          <CallCard personas={personas} title={`Estás en la llamada de «${otraLlamada.nombre}»`} text="Solo podés estar en una a la vez">
+          <CallCard personas={personas} title={`Estás en la llamada de «${otraLlamada.nombre}»`} text="Solo podés estar en una a la vez" note={notaIngreso}>
             <Button onClick={() => call.entrar(canal)}>Cambiar a esta llamada</Button>
           </CallCard>
         ) : personas.length === 0 ? (
-          <CallCard personas={[]} title="Todavía no hay nadie conectado" text="Entrá y los demás te van a ver en la lista.">
+          <CallCard personas={[]} title="Todavía no hay nadie conectado" text="Entrá y los demás te van a ver en la lista." note={notaIngreso}>
             <Button onClick={() => call.entrar(canal)}>Unirme a la llamada</Button>
           </CallCard>
         ) : (
-          <CallCard personas={personas} title="No estás en esta llamada" text={personasConectadas(personas.length)} note={canal.misPermisos.includes('HABLAR') ? 'Entrás con el micrófono activado y la cámara apagada.' : 'Entrás para escuchar y ver.'}>
+          <CallCard personas={personas} title="No estás en esta llamada" text={personasConectadas(personas.length)} note={notaIngreso}>
             <Button onClick={() => call.entrar(canal)}><Icon name="canalVoz" size={18} stroke={2} />Unirme a la llamada</Button>
           </CallCard>
         )}

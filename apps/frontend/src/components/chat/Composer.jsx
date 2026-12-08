@@ -18,6 +18,7 @@ export default function Composer({ value, onChange, onSend, sending=false, place
         ref={campo}
         id={id}
         rows={1}
+        enterKeyHint="enter"
         maxLength={2000}
         aria-label={label}
         placeholder={placeholder}
@@ -25,7 +26,8 @@ export default function Composer({ value, onChange, onSend, sending=false, place
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+          const usesTouch = window.matchMedia?.('(pointer: coarse) and (hover: none)').matches;
+          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !usesTouch) {
             e.preventDefault();
             onSend();
           }

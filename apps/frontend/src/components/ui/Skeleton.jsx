@@ -6,11 +6,11 @@ export default function Skeleton({ width = '100%', height = 12, radius = 8, clas
 }
 
 // Filas tipo lista (avatar + dos líneas). `label` se anuncia una sola vez a lectores de pantalla.
-export function SkeletonRows({ rows = 3, avatar = 40, square = false, label = 'Cargando…', action = false, className = '' }) {
+export function SkeletonRows({ rows = 3, avatar = 40, square = false, label = 'Cargando…', action = false, className = '', announce = true }) {
   const anchos = ['62%', '48%', '70%', '55%', '66%'];
   return (
-    <div className={`skel-rows ${className}`} role="status">
-      <span className="sr-only">{label}</span>
+    <div className={`skel-rows ${className}`} role={announce ? "status" : undefined}>
+      {announce && <span className="sr-only">{label}</span>}
       {Array.from({ length: rows }, (_, i) => (
         <div className="skel-row" key={i} style={{ '--skel-delay': `${i * 90}ms` }}>
           {avatar > 0 && <Skeleton width={avatar} height={avatar} radius={square ? Math.round(avatar * .3) : '50%'} />}
@@ -36,6 +36,31 @@ export function SkeletonMessages({ count = 6, label = 'Cargando mensajes…' }) 
           <Skeleton width={`${anchos[i % anchos.length]}%`} height={i % 4 === 3 ? 58 : 38} radius={18} />
         </div>
       ))}
+    </div>
+  );
+}
+
+// Reserva el espacio del encabezado y del contenido mientras llega una ruta.
+export function ScreenSkeleton({ kind = 'list', label = 'Cargando vista…' }) {
+  return (
+    <div className={'screen-skeleton screen-skeleton-' + kind} role="status">
+      <span className="sr-only">{label}</span>
+      <div className="screen-skeleton-head" aria-hidden="true">
+        {kind === 'profile' && <Skeleton width={52} height={52} radius="50%" />}
+        <div className="skel-lines">
+          <Skeleton width="min(58%, 210px)" height={24} />
+          <Skeleton width="min(38%, 150px)" height={12} />
+        </div>
+      </div>
+      <div className="screen-skeleton-body" aria-hidden="true">
+        {kind === 'list'
+          ? <SkeletonRows rows={4} avatar={42} action announce={false} />
+          : <>
+            <Skeleton height={kind === 'profile' ? 108 : 44} radius={18} />
+            <Skeleton height={44} radius={16} />
+            <Skeleton width="68%" height={44} radius={16} />
+          </>}
+      </div>
     </div>
   );
 }

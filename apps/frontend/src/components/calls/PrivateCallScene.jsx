@@ -5,6 +5,7 @@ import CallRing from '../ui/CallRing.jsx';
 import CallSurface from '../ui/CallSurface.jsx';
 import Icon from '../ui/Icon.jsx';
 import CallStage from './CallStage.jsx';
+import CallBar from './CallBar.jsx';
 import RemotePlayBanner from './RemotePlayBanner.jsx';
 import RemotePlayPanel, { SelectorVentanas } from './RemotePlayPanel.jsx';
 import RemotePlayStats from './RemotePlayStats.jsx';
@@ -17,7 +18,9 @@ export default function PrivateCallScene({ idConversacion }) {
   useCallScene(`/conversaciones/${idConversacion}`, visible);
   const [panelJuego, setPanelJuego] = useState(false);
   const [selectorJuego, setSelectorJuego] = useState(false);
+  const [chatEnLlamada, setChatEnLlamada] = useState(null);
   if (!visible) return null;
+  const mostrandoChat = chatEnLlamada === c.call.id;
   const { juego, invitado } = c;
   const video = c.call.video;
   const rolJuego = juego.puedeHostear && juego.estado !== 'inactivo' ? 'host' : invitado.estado !== 'inactivo' ? 'invitado' : null;
@@ -28,17 +31,34 @@ export default function PrivateCallScene({ idConversacion }) {
       <Icon name="colgar" size={22} />{llamando ? 'Cancelar' : 'Cortar'}
     </button>
   );
+  const activarAudio = c.adapter?.audioBloqueado && (
+    <button type="button" className="ib pr call-ctl call-ctl-dk pcs-unblock-audio" aria-label="Activar audio" onClick={c.adapter.activarAudio}>
+      <Icon name="canalVoz" size={20} stroke={2.1} />
+    </button>
+  );
+  const sceneClass = c.connected && (mostrandoChat ? 'pcs-on pcs-chat' : 'pcs-on');
   return (
-    <CallSurface label="Llamada privada" className={`pcs ${c.connected ? 'pcs-on' : ''}`}>
+    <CallSurface label="Llamada privada" className={`pcs ${sceneClass || ''}`}>
       {c.connected ? (
         <>
+          <div className="pcs-mobile-header">
+            {mostrandoChat ? (
+              <CallBar title={c.other?.nombreVisible ?? 'Llamada privada'} status="En la llamada"
+                desde={c.desde} backLabel="Ver llamada" onReturn={() => setChatEnLlamada(null)}
+                busy={c.busy} onEnd={c.end} controls={<>{activarAudio}<MicrophoneButton call={c.adapter} /></>} />
+            ) : <>
+              <button type="button" className="pr pcs-chat-toggle" onClick={() => setChatEnLlamada(c.call.id)}>
+                <Icon name="mensajes" size={18} stroke={2} />Ver chat
+              </button>
+            </>}
+          </div>
           <RemotePlayBanner invitado={invitado} nombreOtro={c.other?.nombreVisible ?? 'Tu amigo'} />
           <CallStage personas={c.people} />
           {rolJuego && <RemotePlayStats room={c.room} identidadOtro={c.identidadOtro} rol={rolJuego} />}
           {panelJuego && juego.puedeHostear && juego.estado !== 'inactivo' && <RemotePlayPanel juego={juego} nombreOtro={c.other?.nombreVisible ?? 'Tu amigo'} onCerrar={() => setPanelJuego(false)} onCambiarVentana={() => setSelectorJuego(true)} />}
           {juego.puedeHostear && <SelectorVentanas open={selectorJuego} juego={juego} onCerrar={(transmitiendo) => { setSelectorJuego(false); if (transmitiendo) setPanelJuego(true); }} />}
           <div className="pcs-pill lg dk">
-            {c.adapter.audioBloqueado && <button type="button" className="ib pr call-ctl call-ctl-dk" aria-label="Activar audio" onClick={c.adapter.activarAudio}><Icon name="canalVoz" size={20} stroke={2.1} /></button>}
+            {activarAudio}
             <MicrophoneButton call={c.adapter} dark />
             <CameraButton call={c.adapter} dark />
             {c.canShare && juego.estado === 'inactivo' && <ScreenButton call={c.adapter} dark />}

@@ -1,8 +1,5 @@
-import {useContext} from 'react';
 import {PollCard} from './ChatExtras.jsx';
-import {MessageInteractionContext} from './MessageInteractions.jsx';
-import {openProfile} from '../../utils/profiles.js';
-import {MessageOptions,MessageReactions,ReplyQuote} from './MessageInteractions.jsx';
+import MessageBubble from './MessageBubble.jsx';
 import AttachmentCard from './AttachmentCard.jsx';
 import CallRecord from './CallRecord.jsx';
 
@@ -19,12 +16,10 @@ function hora(fecha) {
 }
 
 function ChatMessage({ mensaje, own, first, connected, onEdit, onDelete, autor }) {
-  const interactions=useContext(MessageInteractionContext);
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const cuando = useMemo(() => new Date(mensaje.fechaCreacion).toLocaleString('es-AR'), [mensaje.fechaCreacion]);
 
   async function save(e) {
     e?.preventDefault();
@@ -41,10 +36,6 @@ function ChatMessage({ mensaje, own, first, connected, onEdit, onDelete, autor }
     }
   }
 
-  const canModify = !mensaje.registroLlamada;
-  const editAction=mensaje.adjunto?undefined:onEdit;
-    const etiquetas = <>{!mensaje.eliminado && mensaje.fechaFijado && <span className="message-pinned">Fijado</span>}{!mensaje.eliminado && !mensaje.adjunto && mensaje.fechaEdicion && <span className="msg-edited">editado</span>}{!mensaje.eliminado && mensaje.viaAgente && <span className="msg-edited">vía agente</span>}</>;
-  const meta = <>{etiquetas}<time dateTime={mensaje.fechaCreacion} title={cuando}>{hora(mensaje.fechaCreacion)}</time></>;
   const forma = `${own ? 'msg-own' : 'msg-other'} ${first ? 'msg-first' : ''}`;
   const conAutor = autor && !own;
   const codigos = useMemo(() => (mensaje.contenido ? [...new Set([...mensaje.contenido.matchAll(INVITE_LINK)].map((m) => m[1]))] : []), [mensaje.contenido]);
@@ -58,12 +49,13 @@ function ChatMessage({ mensaje, own, first, connected, onEdit, onDelete, autor }
   }
 
   return (
-    <li data-message-id={mensaje.id} tabIndex={-1} className={`msg ${own ? 'msg-right' : ''} ${conAutor ? 'msg-author' : ''}`}>
+    <li data-message-id={mensaje.id} tabIndex={-1} className={`msg ${first ? "msg-group-start" : "msg-continuation"} ${own ? 'msg-right' : ''} ${conAutor ? 'msg-author' : ''}`}>
       {conAutor && (first ? <Avatar idUsuario={autor.id} nombre={autor.nombreVisible} foto={autor.fotoUrl} color={autor.colorAvatar} size={38} className="msg-av" /> : <span className="msg-av-gap" />)}
       <div className="msg-col">
-      <article className={`message-bubble ${own?'bubble-own':'bubble-other'} ${mensaje.adjunto?'bubble-media':''}`}>
-      {conAutor&&first&&<button type="button" className="bubble-author profile-name" onClick={()=>openProfile(autor.id)}>{autor.nombreVisible}</button>}
-      {!mensaje.eliminado&&<ReplyQuote message={mensaje}/>}
+      <MessageBubble message={mensaje} own={own} first={first} author={autor}
+        connected={connected} onDelete={onDelete}
+        onEdit={onEdit ? () => { setText(mensaje.contenido); setEditing(true); } : undefined}
+        hideOptions={editing}>
       {mensaje.eliminado ? (
         <span className={`msg-deleted ${forma}`}>{mensaje.eliminadoPorModerador ? 'Mensaje eliminado por moderación' : 'Este mensaje se eliminó'}</span>
       ) : editing && !mensaje.adjunto ? (
@@ -93,14 +85,12 @@ function ChatMessage({ mensaje, own, first, connected, onEdit, onDelete, autor }
       ) : (
         <>
           {mensaje.adjunto&&<AttachmentCard file={mensaje.adjunto}/>}
-          {conTexto&&<span className="bubble-text">{contenido}<span className="bubble-spacer" aria-hidden="true">{etiquetas}<span>{hora(mensaje.fechaCreacion)}</span></span><span className="bubble-meta bubble-meta-inline">{meta}</span></span>}
+          {conTexto&&<span className="bubble-text">{contenido}</span>}
           {mensaje.encuesta&&<PollCard message={mensaje}/>}
-          <MessageOptions message={mensaje} connected={connected} onEdit={canModify&&editAction?()=>{setText(mensaje.contenido);setEditing(true);}:undefined} onDelete={onDelete}/>
           {codigos.map(c=><InviteEmbed key={c} codigo={c}/>)}
         </>
       )}
-      <footer className="bubble-footer"><MessageReactions message={mensaje}/>{!conTexto&&<span className="bubble-meta">{meta}</span>}</footer>
-      </article>
+      </MessageBubble>
       </div>
     </li>
   );

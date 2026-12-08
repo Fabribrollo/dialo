@@ -23,7 +23,7 @@ export function activeTab(pathname) {
 export default function MobileNav() {
   const { pathname } = useLocation();
   const actual = activeTab(pathname);
-  const { noLeidas, abrir, expanded } = useNotificationsSummary();
+  const { noLeidas } = useNotificationsSummary();
   const previa = useRef(actual);
   const haciaDerecha = actual > previa.current;
   useEffect(() => { previa.current = actual; }, [actual]);
@@ -33,13 +33,6 @@ export default function MobileNav() {
     transition: haciaDerecha ? `right ${FAST}, left ${SLOW}` : `left ${FAST}, right ${SLOW}`,
   };
   return (
-    <>
-    {pathname !== '/' && !expanded && abrir && (
-      <button type="button" className="lg pr m-bell" onClick={abrir} aria-label={`Notificaciones: ${noLeidas} sin leer`}>
-        <Icon name="campana" size={20} stroke={2} />
-        {noLeidas > 0 && <span className="m-bell-count" aria-hidden="true">{noLeidas > 99 ? '99+' : noLeidas}</span>}
-      </button>
-    )}
     <nav className="lg m-nav" aria-label="Secciones">
       <span className="m-lens" aria-hidden="true" style={lens} />
       {TABS.map(([to, label, icon], i) => (
@@ -49,6 +42,19 @@ export default function MobileNav() {
         </Link>
       ))}
     </nav>
-    </>
+  );
+}
+
+export function MobileNotificationsButton() {
+  const { noLeidas, abrir, expanded } = useNotificationsSummary();
+  if (!abrir) return null;
+
+  return (
+    <button type="button" className="lg pr act-bell mobile-header-bell"
+      onClick={(event) => abrir(event.currentTarget)} aria-haspopup="dialog" aria-expanded={expanded}
+      aria-label={`Notificaciones: ${noLeidas} sin leer`}>
+      <Icon name="campana" size={19} stroke={2} />
+      {noLeidas > 0 && <span className="m-bell-count" aria-hidden="true">{noLeidas > 99 ? '99+' : noLeidas}</span>}
+    </button>
   );
 }

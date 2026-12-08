@@ -1,3 +1,5 @@
+import { MobileNotificationsButton } from '../components/shell/MobileNav.jsx';
+import { useMobileLayout } from '../hooks/useMobileLayout.js';
 import { SkeletonRows } from '../components/ui/Skeleton.jsx';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useCommunities } from '../context/CommunitiesContext.jsx';
@@ -15,6 +17,7 @@ export const COMMUNITY_ROLES = { PROPIETARIO: 'Propietario', ADMIN: 'Admin', MOD
 
 export default function CommunitiesPage() {
   usePageTitle('Comunidades');
+  const mobile = useMobileLayout();
   const { items, loading, error, reload } = useCommunities();
   const { state } = useLocation();
   const navigate = useNavigate();
@@ -27,6 +30,7 @@ export default function CommunitiesPage() {
           <h1 className="dsp">Comunidades</h1>
           <span className="cl-sub">Las comunidades a las que pertenecés.</span>
         </span>
+        {mobile && <MobileNotificationsButton />}
         <Button onClick={crear}><Icon name="mas" size={15} stroke={2.2} />Crear comunidad</Button>
       </header>
       <div className="page-body cl-body">
@@ -39,7 +43,7 @@ export default function CommunitiesPage() {
             Podés crear una o entrar con un enlace de invitación.
           </EmptyState>
         ) : (
-          <Card as="ul">
+          <Card as="ul" className="cl-list">
             {items.map((c) => (
               <ListRow as="li" key={c.id}>
                 <Link className="cl-link" to={`/comunidades/${c.id}`}>
@@ -47,7 +51,8 @@ export default function CommunitiesPage() {
                   <RowText title={c.nombre}>
                     {c.tipo === 'PUBLICA' ? 'Pública' : 'Privada'} · {c.cantidadIntegrantes} {c.cantidadIntegrantes === 1 ? 'integrante' : 'integrantes'}
                   </RowText>
-                  <span className="cl-role">{COMMUNITY_ROLES[c.miRol]}</span>
+                  {COMMUNITY_ROLES[c.miRol] && <span className="cl-role">{COMMUNITY_ROLES[c.miRol]}</span>}
+                  <span className="cl-enter" aria-hidden="true"><Icon name="chevron" size={16} /></span>
                 </Link>
                 <Link className="btn lg sm pr cl-quick" to={`/comunidades/${c.id}/canales`}><Icon name="canalTexto" size={14} stroke={2} />Canales</Link>
               </ListRow>

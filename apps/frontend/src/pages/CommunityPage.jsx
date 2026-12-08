@@ -1,6 +1,9 @@
 import Skeleton, { SkeletonRows } from '../components/ui/Skeleton.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
+import { useMobileLayout } from '../hooks/useMobileLayout.js';
+import { useAuth } from '../hooks/useAuth.js';
+import CommunityChatPreview from '../components/communities/CommunityChatPreview.jsx';
 import CommunityDashboard from '../components/communities/CommunityDashboard.jsx';
 import { useCommunityDetail } from '../components/communities/CommunityLayout.jsx';
 import { useCommunities } from '../context/CommunitiesContext.jsx';
@@ -43,6 +46,20 @@ export function useLostCommunity(lost) {
 }
 
 export default function CommunityPage() {
+  const { comunidad, mobileChannels } = useCommunityDetail();
+  const { state } = useLocation();
+  const { usuario } = useAuth() ?? {};
+  const mobile = useMobileLayout();
+  if (mobile && mobileChannels) {
+    return <>
+      {state?.notice && <Notice tone="exito" title={state.notice} />}
+      <CommunityChatPreview communityId={comunidad.id} userId={usuario?.id} channels={mobileChannels} />
+    </>;
+  }
+  return <CommunityOverview />;
+}
+
+function CommunityOverview() {
   const { id: param } = useParams();
   const id = /^\d+$/.test(param ?? '') ? Number(param) : NaN;
   const detail = useCommunityDetail();

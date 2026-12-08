@@ -19,3 +19,153 @@
   .cn-head { padding: 20px 16px 0; }
   .cn-title h1 { font-size: 30px; }
 }
+
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 550px) {
+  .cn-config > .csn { display: none; }
+  .shell .cn-config { grid-template-columns: minmax(0, 1fr); }
+  .shell .cn-switch.cn-mobile-switch {
+    min-height: var(--size-touch);
+    max-width: 100%;
+    padding: 5px 10px 5px 6px;
+    border-radius: 22px;
+  }
+  .cn-mobile-switch .cn-switch-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cn-mobile-switch > svg { flex: none; }
+}
+
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 550px) {
+  .community-mobile-page {
+    --community-surface: var(--surface-raised);
+    --community-edge: var(--line-subtle);
+    --community-soft: var(--surface-selected);
+    background: radial-gradient(ellipse at 85% 0%, var(--community-soft), transparent 48%), var(--community-surface);
+  }
+
+  .community-mobile-header {
+    flex: none;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  }
+
+  .community-mobile-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    border: 1px solid var(--community-edge);
+    border-radius: var(--r-card);
+    background: var(--community-surface);
+    box-shadow: inset 0 1px var(--glass-edge), var(--shadow-card);
+  }
+
+  .community-mobile-back {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    color: var(--acc-text);
+    background: transparent;
+    box-shadow: none;
+  }
+  .community-mobile-identity { flex: 1; min-width: 0; }
+  .shell .community-mobile-identity .cn-mobile-switch {
+    width: 100%;
+    height: auto;
+    min-height: 46px;
+    margin: 0;
+    padding: 3px 2px;
+    gap: 6px;
+    background: none;
+    box-shadow: none;
+    border-radius: 14px;
+    text-align: left;
+  }
+  .community-mobile-labels { display: grid; flex: 1; min-width: 0; gap: 1px; }
+  .community-mobile-labels :is(.cn-switch-name, strong) {
+    min-width: 0;
+    max-width: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+  .community-mobile-labels .cn-switch-name { font-size: 11px; }
+  .community-mobile-labels strong { color: var(--ink); font-size: 14px; }
+  .community-mobile-bar .chr-mobile { padding: 0; border: 0; }
+  .community-mobile-bar .chr-mobile-trigger {
+    gap: 5px;
+    padding-inline: 8px;
+    font-size: 12px;
+    background: var(--community-soft);
+    box-shadow: none;
+  }
+  .community-mobile-search:empty { display: none; }
+  .community-mobile-search { flex: none; }
+  .community-mobile-search > button {
+    width: var(--size-touch);
+    height: var(--size-touch);
+    background: transparent;
+    box-shadow: none;
+    color: var(--ink-2);
+  }
+  .community-mobile-search > button::before,
+  .community-mobile-search > button::after { display: none; }
+  .community-mobile-search > button:is(:hover, [aria-expanded="true"]) {
+    background: var(--community-soft);
+    color: var(--acc-text);
+  }
+  .community-mobile-search > button:focus-visible { outline: var(--focus-line); outline-offset: -2px; }
+  .shell .community-mobile-page .cn-body:not(.cn-body-canal) { padding: 8px 12px 18px; }
+  .shell .community-mobile-page .chd { gap: 8px; }
+
+  .community-sheet-group summary { list-style: none; }
+  .community-sheet-group summary::-webkit-details-marker { display: none; }
+  .community-sheet-group summary::after { content: '▾'; color: var(--acc-text); }
+  .community-sheet-group[open] summary::after { content: '▴'; }
+  .community-sheet-subrow { padding-inline-start: 36px; }
+
+  .community-chat-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--community-edge);
+    border-radius: var(--r-card);
+    color: var(--ink);
+    background: var(--surface-plain);
+  }
+  .community-preview-head { display: flex; align-items: center; gap: 10px; }
+  .community-preview-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--acc-text); background: var(--community-soft); border-radius: 15px; }
+  .community-chat-preview h2 { margin: 0; font-size: 20px; line-height: 1.15; overflow-wrap: anywhere; }
+  .community-preview-head p,.community-preview-empty { margin: 2px 0 0; color: var(--ink-2); font-size: 13px; }
+  .community-preview-messages { display: grid; gap: 13px; padding: 14px 0 0; margin: 0; border-top: 1px solid var(--community-edge); list-style: none; }
+  .community-preview-messages li { display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 9px; align-items: start; }
+  .community-preview-message { min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+  .community-preview-message > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 7px; }
+  .community-preview-message p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 2px 0 0; }
+  .community-preview-message time { color: var(--ink-2); font-size: 11px; }
+  .community-preview-open { min-height: var(--size-touch); align-self: stretch; color: #fff; }
+  .community-preview-open:hover { text-decoration: none; }
+}
+
+@supports (backdrop-filter: blur(16px)) {
+  .community-mobile-bar {
+      background: color-mix(in srgb, var(--community-surface) 89%, transparent);
+      backdrop-filter: var(--glass-blur);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .community-mobile-bar { background: var(--community-surface); backdrop-filter: none; }
+}
+
+.shell.shell-chat .community-mobile-bar > .chr.chr-mobile { display: flex; }
+
+@media (max-width: 375px) {
+  .community-mobile-bar:has(.community-mobile-search:not(:empty), .mobile-header-bell) .chr-mobile-trigger {
+    width: var(--size-touch);
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .community-mobile-bar:has(.community-mobile-search:not(:empty), .mobile-header-bell) .chr-mobile-trigger > span {
+    display: none;
+  }
+}

@@ -50,3 +50,30 @@
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--acc) 35%, transparent), 0 0 14px color-mix(in srgb, var(--acc) 22%, transparent);
   transition: background-color .15s, box-shadow .15s, color .15s;
 }
+
+@media (max-width: 767px) {
+  .chr .chr-menu-btn { width: 44px; height: 44px; }
+  .chr .chr-menu { max-width: calc(100vw - 28px); overscroll-behavior: contain; }
+  .chr .chr-menu .chr-mi { min-height: 44px; }
+  .chr .chr-menu .chr-mi-name { white-space: normal; overflow-wrap: anywhere; }
+}
+
+.chr.chr-mobile { flex: none; gap: 6px; flex-wrap: wrap; }
+.shell .chd > .chr.chr-mobile { padding: 0 12px 8px; }
+.chr-mobile-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 24px;
+  color: var(--acc-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.chr-mobile-trigger:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.chr-mobile .chr-tools { margin-inline-start: auto; gap: 4px; }
+.chr-mobile .chr-tools .mt-toggle { display: none; }
