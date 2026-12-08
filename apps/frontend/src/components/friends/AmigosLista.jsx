@@ -6,11 +6,26 @@ import { useConversations } from '../../context/ConversationsContext.jsx';
 import Card, { ListRow } from '../ui/Card.jsx';
 import SearchInput from '../ui/SearchInput.jsx';
 import Icon from '../ui/Icon.jsx';
+import Menu from '../ui/Menu.jsx';
+import './amigosMenu.css';
 import EmptyState from '../ui/EmptyState.jsx';
 import { ConfirmDialog } from '../ui/Dialog.jsx';
 import { BotonAccion } from './BotonAccion.jsx';
 import { UsuarioInfo } from './UsuarioInfo.jsx';
 import { presenciaDe, textoPresencia } from '../../utils/presence.js';
+
+// Menu flotante de opciones en el celular: no empuja ni desacomoda la tarjeta.
+function OpcionesAmigo({ usuario, onEliminar }) {
+  const [open, setOpen] = useState(false);
+  return <span className="friend-more">
+    <button type="button" className={`lg pr ib friend-more-btn ${open ? 'is-open' : ''}`} aria-label={'Opciones de ' + usuario.nombreVisible} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <Icon name="puntos" size={19} />
+    </button>
+    <Menu open={open} onClose={() => setOpen(false)} label={'Opciones de ' + usuario.nombreVisible} className="friend-more-menu">
+      <button type="button" role="menuitem" className="mi friend-more-danger" aria-label={`Eliminar a ${usuario.nombreVisible} de tus amigos`} onClick={() => { setOpen(false); onEliminar(usuario); }}>Eliminar de amigos</button>
+    </Menu>
+  </span>;
+}
 
 
 export function AmigosLista({ friends }) {
@@ -56,10 +71,7 @@ export function AmigosLista({ friends }) {
             }}>
               <Icon name="mensajes" size={15} stroke={2} />Conversar
             </BotonAccion>
-            {mobile ? <details className="mobile-disclosure friend-actions">
-              <summary aria-label={'Opciones de ' + usuario.nombreVisible}><Icon name="puntos" size={19} /></summary>
-              <button type="button" className="li-quiet pr" aria-label={`Eliminar a ${usuario.nombreVisible} de tus amigos`} onClick={() => setEliminando(usuario)}>Eliminar</button>
-            </details> : <button type="button" className="li-quiet pr" aria-label={`Eliminar a ${usuario.nombreVisible} de tus amigos`} onClick={() => setEliminando(usuario)}>Eliminar</button>}
+            {mobile ? <OpcionesAmigo usuario={usuario} onEliminar={setEliminando} /> : <button type="button" className="li-quiet pr" aria-label={`Eliminar a ${usuario.nombreVisible} de tus amigos`} onClick={() => setEliminando(usuario)}>Eliminar</button>}
 
           </ListRow>
         ))}

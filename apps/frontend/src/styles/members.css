@@ -21,7 +21,8 @@
 /* Columnas fijas en escritorio: el rol y las acciones quedan alineados en todas las filas, tengan o no botones. */
 /* La lista comparte columnas (subgrid): el nombre se lleva el espacio libre y roles y acciones miden lo que ocupa la fila más ancha. */
 @media (min-width: 1101px) {
-  .card.member-list { display: grid; grid-template-columns: 40px minmax(160px, 1fr) auto auto; column-gap: 12px; }
+  /* La primera columna suma el padding de la fila: con subgrid ese padding sale de la columna y el avatar pisaba el nombre. */
+  .card.member-list { display: grid; grid-template-columns: 54px minmax(160px, 1fr) auto auto; column-gap: 12px; }
   .member-list.member-list > .li { grid-column: 1 / -1; grid-template-columns: subgrid; }
   .member-list .cm-roles { justify-self: start; max-width: 240px; }
   .member-list .member-actions { justify-self: stretch; justify-content: flex-end; }

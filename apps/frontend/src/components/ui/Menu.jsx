@@ -8,7 +8,13 @@ export default function Menu({ open, onClose, label, className = '', children })
   useEffect(() => {
     if (!open) return;
     function onKey(e) { if (e.key === 'Escape') onClose?.(); }
-    function onDown(e) { if (!ref.current?.contains(e.target)) onClose?.(); }
+    function onDown(e) {
+      if (ref.current?.contains(e.target)) return;
+      // El boton que abrio el menu lo cierra con su propio click; si cerramos aca, ese click lo vuelve a abrir.
+      const trigger = e.target.closest?.('[aria-expanded="true"]');
+      if (trigger?.parentElement?.contains(ref.current)) return;
+      onClose?.();
+    }
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onDown);
     return () => {

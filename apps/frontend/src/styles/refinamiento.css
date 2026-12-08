@@ -26,3 +26,4 @@
 .profile-card-v2 .public-profile-identity { margin-top: 0; }
 .profile-card-v2 .public-profile-identity > .av { margin-top: calc(-1 * var(--space-4)); }
 .profile-card-v2 .public-profile-name { margin-top: 0; }
+.search-loading{display:flex;align-items:center;gap:8px}

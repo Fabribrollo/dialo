@@ -4,10 +4,11 @@ import { Link } from 'react-router';
 import { useSocket } from '../../hooks/useSocket.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { api } from '../../services/api.js';
+import { useNotificationsSummary } from '../shell/notificationsStore.js';
 import '../../styles/moderation.css';
 import { EVENTS } from '../../constants/events.js';
 import { getCommunityRoles } from '../../services/communityRolesService.js';
-import { cancelMeeting, createMeeting, getMeetings, setMeetingAttendance, updateMeeting } from '../../services/meetingsService.js';
+import { cancelMeeting, createMeeting, getMeetings, setMeetingAttendance, suggestMeeting, updateMeeting } from '../../services/meetingsService.js';
 import { COMMUNITY_ROLES } from '../../pages/CommunitiesPage.jsx';
 import { BentoCard } from '../ui/Bento.jsx';
 import Button from '../ui/Button.jsx';
@@ -77,6 +78,22 @@ function MeetingForm({ comunidad, canales, reunion, onClose, onSaved }) {
     return () => { alive = false; };
   }, [comunidad.id]);
   const toggle = (list, set, value, on) => set(on ? [...list, value] : list.filter((v) => v !== value));
+  const [pedido, setPedido] = useState(''), [pensando, setPensando] = useState(false), [ia, setIa] = useState('');
+  // La IA solo completa el formulario: la reunion se crea recien cuando tocan Agendar.
+  async function completarConIa() {
+    if (pedido.trim().length < 5 || pensando) return;
+    setPensando(true); setIa(''); setError('');
+    try {
+      const { propuesta: p } = await suggestMeeting(comunidad.id, pedido.trim());
+      const d = new Date(p.fechaInicio);
+      setTitulo(p.titulo); setDescripcion(p.descripcion ?? '');
+      setFecha(localDate(d)); setHoraInicio(localTime(d));
+      setDuracion(p.duracionMinutos); setRecordatorio(p.recordatorioMinutos);
+      setIdCanal(p.idCanal && canales.some((c) => c.id === p.idCanal) ? p.idCanal : '');
+      setTodos(p.audiencia.todos); setRoles(p.audiencia.roles); setPersonalizados(p.audiencia.rolesPersonalizados);
+      setIa(p.enElPasado ? 'Listo, pero la fecha quedó en el pasado: revisala antes de agendar.' : 'Listo. Revisá los datos y tocá Agendar.');
+    } catch (e) { setError(e.message); } finally { setPensando(false); }
+  }
   const sinAudiencia = !todos && !roles.length && !personalizados.length;
 
   async function submit(event) {
@@ -104,7 +121,18 @@ function MeetingForm({ comunidad, canales, reunion, onClose, onSaved }) {
     <h3>{reunion ? 'Editar reunión' : 'Agendar reunión'}</h3>
     <form className="dlg-form" onSubmit={submit} aria-busy={busy}>
       <div className="mt-editor-fields">
-        <fieldset className="dlg-fieldset" disabled={busy}>
+        {!reunion && <div className="mt-ia">
+          <label className="mt-ia-label" htmlFor="mt-ia-pedido"><Icon name="ia" size={15} stroke={2} />Agendar con IA</label>
+          <div className="mt-ia-row">
+            <textarea id="mt-ia-pedido" className="mt-ia-input" rows={2} maxLength={600} value={pedido} disabled={pensando || busy}
+              placeholder="Ej: repaso del parcial el jueves a las 19, una hora y media, en Sala 1, solo para Equipo"
+              onChange={(e) => setPedido(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); completarConIa(); } }} />
+            <Button size="sm" variant="secundario" loading={pensando} disabled={pedido.trim().length < 5 || busy} onClick={completarConIa}>{pensando ? 'Armando…' : 'Completar'}</Button>
+          </div>
+          {ia && <span className="mt-ia-ok" role="status">{ia}</span>}
+        </div>}
+        <fieldset className="dlg-fieldset" disabled={busy || pensando}>
           <Field label="Título" value={titulo} maxLength={80} required autoFocus onChange={(e) => setTitulo(e.target.value)} placeholder="Ej: Reunión semanal" />
           <Field as="textarea" label="Mensaje para los invitados" value={descripcion} maxLength={500} rows={3} onChange={(e) => setDescripcion(e.target.value)} placeholder="Temario, links o lo que tengan que preparar" />
           <div className="mt-row">
@@ -254,9 +282,13 @@ export default function CommunityMeetings({ comunidad, canales, enDialogo = fals
 // Acceso desde el encabezado del canal, junto a la busqueda y compartido.
 export function MeetingsButton({ comunidad, canales }) {
   const [abierto, setAbierto] = useState(false);
+  const { reuniones, leerReuniones } = useNotificationsSummary();
+  const sinLeer = reuniones?.[comunidad.id] ?? 0;
+  const abrir = () => { setAbierto(true); if (sinLeer) leerReuniones?.(comunidad.id); };
   return <>
-    <button type="button" className={`lg pr ib mt-toggle ${abierto ? 'is-open' : ''}`} aria-label="Ver reuniones" title="Reuniones" aria-haspopup="dialog" onClick={() => setAbierto(true)}>
+    <button type="button" className={`lg pr ib mt-toggle ${abierto ? 'is-open' : ''}`} aria-label={sinLeer ? `Ver reuniones, ${sinLeer} con avisos sin leer` : 'Ver reuniones'} title="Reuniones" aria-haspopup="dialog" onClick={abrir}>
       <Icon name="calendario" size={18} stroke={2} />
+      {sinLeer > 0 && <span className="mt-count" aria-hidden="true">{sinLeer > 9 ? '9+' : sinLeer}</span>}
     </button>
     <Dialog open={abierto} onClose={() => setAbierto(false)} label="Reuniones" className="dlg-confirm mt-dialog">
       {/* Ir al canal de la reunion cierra el dialogo. */}

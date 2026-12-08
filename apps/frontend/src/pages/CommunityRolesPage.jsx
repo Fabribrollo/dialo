@@ -113,7 +113,7 @@ function RolesCatalog({ detail }) {
       }}>
       {action.type==='create'&&<section className="role-ai"><Field as="textarea" label="¿Qué tarea tendrá este rol? (opcional)" value={description} maxLength={800} onChange={e=>setDescription(e.target.value)} disabled={suggesting}/><Button variant="secundario" size="sm" loading={suggesting} disabled={description.trim().length<5} onClick={suggest}>Proponer permisos con IA</Button>{suggestionError&&<Notice title={suggestionError}/>}{summary&&<p role="status">{summary} Revisá los permisos antes de guardar.</p>}</section>}
       <Field label="Nombre del rol" value={nombre} maxLength={32} onChange={(e) => setNombre(e.target.value)} autoFocus required />
-      <div className="role-permissions"><PermissionPills tipo="TODOS" label="Permisos del rol" value={permisos} onChange={setPermisos}/></div>
+      <div className="role-permissions"><PermissionPills tipo="ROL" label="Permisos del rol" value={permisos} onChange={setPermisos}/></div>
     </CommunityRoleFormDialog>}
     {action?.type === 'delete' && <CommunityRoleFormDialog title={`¿Eliminar ${action.role.nombre}?`}
       destructive confirmLabel="Eliminar rol" blocked={blocked||(suggesting?'Esperando la propuesta…':'')} onClose={close} returnFocusRef={trigger} fallbackFocusRef={heading}

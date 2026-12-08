@@ -12,6 +12,9 @@ import Icon from '../ui/Icon.jsx';
 import Menu from '../ui/Menu.jsx';
 import { MobileNotificationsButton } from '../shell/MobileNav.jsx';
 import ChannelRail from '../channels/ChannelRail.jsx';
+import SharedInChat, { SharedDirectory } from '../shell/SharedInChat.jsx';
+import { setSearchOpen } from '../chat/ChatSearch.jsx';
+import { useAuth } from '../../hooks/useAuth.js';
 import { useChannels } from '../../hooks/useChannels.js';
 import '../../styles/page.css';
 import './communityNav.css';
@@ -46,8 +49,11 @@ export function CommunityMenu({ comunidad, channels = [] }) {
     : <DesktopCommunityMenu comunidad={comunidad} />;
 }
 
-function MobileCommunityMenu({ comunidad, channels, subtitle, section }) {
+function MobileCommunityMenu({ comunidad, channels, subtitle, section, canal }) {
   const [menu, setMenu] = useState(null);
+  const { usuario } = useAuth() ?? {};
+  const [todo, setTodo] = useState(false);
+  const buscable = canal?.tipo === 'TEXTO' && canal.misPermisos?.includes('VER');
   const [leaving, setLeaving] = useState(false);
   const trigger = useRef(null);
   const leaveTrigger = useRef(null);
@@ -72,10 +78,10 @@ function MobileCommunityMenu({ comunidad, channels, subtitle, section }) {
     ? 'info'
     : !section && navigation.state?.communityMenu === 'admin' && administration.length ? 'admin' : null;
   const active = panel ?? (menu?.key === navigation.key ? null : returnedMenu);
-  const title = section?.title ?? (active === 'admin' ? 'Administrar' : active === 'meetings' ? 'Reuniones' : 'Información');
+  const title = section?.title ?? (active === 'admin' ? 'Administrar' : active === 'meetings' ? 'Reuniones' : active === 'shared' ? 'Archivos compartidos' : 'Información');
 
   const close = () => {
-    openMenu(null);
+    openMenu(null); setTodo(false);
     if (section) navigate(origin, { replace: true });
   };
   const back = () => {
@@ -104,6 +110,13 @@ function MobileCommunityMenu({ comunidad, channels, subtitle, section }) {
         onBack={active && active !== 'info' ? back : undefined}>
         {active === 'section' && section.content}
         {active === 'info' && <>
+          {/* Buscar y compartido del canal abierto viven aca para no llenar la barra del celular. */}
+          {buscable && <button type="button" className="community-sheet-row" onClick={() => { close(); setSearchOpen(true); }}>
+            <Icon name="buscar" size={18} /><span>Buscar mensajes</span>
+          </button>}
+          {canal && usuario && <button type="button" className="community-sheet-row" onClick={() => openMenu('shared')}>
+            <Icon name="grilla" size={18} /><span>Archivos compartidos</span>
+          </button>}
           {links(information, 'info')}
           <button type="button" className="community-sheet-row" onClick={() => openMenu('meetings')}>
             <Icon name="calendario" size={18} /><span>Reuniones</span>
@@ -125,6 +138,11 @@ function MobileCommunityMenu({ comunidad, channels, subtitle, section }) {
             </details>
           : links([item], 'admin'))}
         {active === 'meetings' && <CommunityMeetings comunidad={comunidad} canales={channels} enDialogo />}
+        {active === 'shared' && canal && usuario && <div className="public-profile profile-card-v2 sic-solo community-sheet-shared">
+          {todo
+            ? <SharedDirectory idCanal={canal.id} alIr={close} miId={usuario.id} onVolver={() => setTodo(false)} volverLabel="Volver" />
+            : <SharedInChat idCanal={canal.id} alIr={close} miId={usuario.id} siempre onVerTodo={() => setTodo(true)} />}
+        </div>}
         {active === 'info' && leaving && <CommunityActionDialog title={'¿Abandonar «' + comunidad.nombre + '»?'}
           description="Perderás el acceso a la comunidad y sus canales. Para volver a una comunidad privada vas a necesitar una invitación válida."
           confirmLabel="Abandonar comunidad" returnFocusRef={leaveTrigger} onClose={() => setLeaving(false)}
@@ -198,7 +216,7 @@ export function MobileCommunityHeader({ comunidad, channels, canalId, cover, sec
           <Icon name="atras" size={18} />
         </Link>
         <div className="community-mobile-identity">
-          <MobileCommunityMenu key={comunidad.id} comunidad={comunidad} channels={channels} subtitle={selectedId ? title : null}
+          <MobileCommunityMenu key={comunidad.id} comunidad={comunidad} channels={channels} subtitle={selectedId ? title : null} canal={channel}
             section={sectionContent ? { title: sectionTitle, content: sectionContent } : null} />
           <h1 className="sr-only">{selectedId ? title : comunidad.nombre}</h1>
         </div>

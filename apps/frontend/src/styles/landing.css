@@ -248,3 +248,6 @@
   .landing-nav .landing-entrar,
   .landing-cta-alt { display: inline-flex; align-items: center; }
 }
+/* Celular vertical: el boton va debajo de la palabra, igual que en la escena de vidrio. */
+@media (max-aspect-ratio: 4/5) { .landing-cta { top: 50%; } }
+@media (max-width: 760px) { .landing-cta-alt { justify-content: center; } }

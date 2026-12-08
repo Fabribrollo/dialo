@@ -48,7 +48,8 @@ export function useMessageInteractions({id,event,action,messages,usuario,connect
  useEffect(()=>{const on=e=>{const d=e.detail,c=ref.current;if(d?.tipo===(c.event.startsWith('channel-')?'canal':'conversacion')&&d.id===c.id)locate(d.mensaje);};window.addEventListener('dialo:locate-message',on);return()=>window.removeEventListener('dialo:locate-message',on);},[locate]);
  useEffect(()=>{
   if(!locating)return;
-  const node=document.querySelector(`[data-message-id="${locating.id}"]`);
+  // Si esta escondido dentro de un album (+N), se va a la ultima celda visible de ese album.
+  const node=document.querySelector(`[data-message-id="${locating.id}"]`)??document.querySelector(`[data-album-ids~="${locating.id}"] .album-cell:last-child`);
   if(node){setLocating(null);requestAnimationFrame(()=>{node.scrollIntoView?.({block:'center',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});node.focus?.({preventScroll:true});node.classList.add('message-located');setTimeout(()=>node.classList.remove('message-located'),1800);});return;}
   const c=ref.current;
   if(!hasOlder||!c.loadOlder||locatePages.current>=40){setLocating(null);avisar({tipo:'error',texto:'No encontramos ese mensaje en el historial disponible.'});return;}

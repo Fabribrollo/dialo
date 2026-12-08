@@ -3,6 +3,7 @@ import { AppError } from '../utils/AppError.js';
 import { MEETING_PERMISSION } from '../utils/permissionCatalog.js';
 import { communityPermissions, requireCommunityPermission } from './communityPermissionsService.js';
 import { notifyMany } from './notificationsService.js';
+import { moderateMeetingText } from './communityModerationService.js';
 import { emitToCommunity } from '../sockets/emitter.js';
 import { env } from '../config/env.js';
 import { sendMeetingEmails } from '../utils/mailer.js';
@@ -27,10 +28,12 @@ const endOf = (m) => new Date(m.fechaInicio.getTime() + m.duracionMinutos * 6000
 async function membership(idComunidad, idUsuario, db = prisma) {
   const member = await db.membresia.findUnique({
     where: { idComunidad_idUsuario: { idComunidad, idUsuario } },
-    select: { rol: true, rolesPersonalizados: { select: { idRol: true } } },
+    select: { rol: true, rolesPersonalizados: { select: { idRol: true, rol: { select: { permisos: true } } } } },
   });
   if (!member) throw new AppError(404, 'COMMUNITY_NOT_FOUND', 'La comunidad no existe');
-  return { rol: member.rol, roles: member.rolesPersonalizados.map((r) => r.idRol) };
+  // Gestionar reuniones (rol personalizado) deja editar y cancelar las de cualquiera, como administracion.
+  const gestiona = ADMINS.includes(member.rol) || member.rolesPersonalizados.some((r) => r.rol.permisos.includes(MEETING_PERMISSION));
+  return { rol: member.rol, roles: member.rolesPersonalizados.map((r) => r.idRol), gestiona };
 }
 
 // Admins y quien la creo siempre la ven; el resto segun la audiencia elegida.
@@ -58,7 +61,7 @@ function toMeeting(m, idUsuario, member, now = new Date()) {
     asistentes: m.asistencias.filter((a) => a.asiste).length,
     miAsistencia: mia ? mia.asiste : null,
     enCurso: m.fechaInicio <= now && endOf(m) > now,
-    puedoEditar: ADMINS.includes(member.rol) || m.idCreador === idUsuario,
+    puedoEditar: member.gestiona || m.idCreador === idUsuario,
   };
 }
 
@@ -117,6 +120,9 @@ export async function listMeetings(idComunidad, idUsuario, now = new Date()) {
 
 export async function createMeeting(idComunidad, idUsuario, data) {
   checkDate(data.fechaInicio);
+  // Primero el permiso (barato) y despues la moderacion con IA, fuera de la transaccion.
+  await requireCommunityPermission(idComunidad, idUsuario, MEETING_PERMISSION);
+  await moderateMeetingText(idComunidad, data, idUsuario);
   const { meeting, users, member } = await prisma.$transaction(async (tx) => {
     await requireCommunityPermission(idComunidad, idUsuario, MEETING_PERMISSION, tx);
     const roles = await checkReferences(tx, idComunidad, data);
@@ -139,10 +145,16 @@ export async function createMeeting(idComunidad, idUsuario, data) {
 
 export async function updateMeeting(idComunidad, idReunion, idUsuario, data) {
   if (data.fechaInicio) checkDate(data.fechaInicio);
+  if (data.titulo !== undefined || data.descripcion !== undefined) {
+    const member = await membership(idComunidad, idUsuario);
+    const actual = await findMeeting(prisma, idComunidad, idReunion);
+    if (!member.gestiona && actual.idCreador !== idUsuario) throw new AppError(403, 'INSUFFICIENT_ROLE', 'Solo quien la agendo o quien gestiona reuniones pueden editarla');
+    await moderateMeetingText(idComunidad, { titulo: data.titulo ?? actual.titulo, descripcion: data.descripcion !== undefined ? data.descripcion : actual.descripcion }, idUsuario);
+  }
   const { meeting, users, member, avisar, quitados } = await prisma.$transaction(async (tx) => {
     const member = await membership(idComunidad, idUsuario, tx);
     const actual = await findMeeting(tx, idComunidad, idReunion);
-    if (!ADMINS.includes(member.rol)) {
+    if (!member.gestiona) {
       if (actual.idCreador !== idUsuario) throw new AppError(403, 'INSUFFICIENT_ROLE', 'Solo quien la agendo o administracion pueden editarla');
       await requireCommunityPermission(idComunidad, idUsuario, MEETING_PERMISSION, tx);
     }
@@ -185,7 +197,7 @@ export async function cancelMeeting(idComunidad, idReunion, idUsuario) {
   const { users, actual } = await prisma.$transaction(async (tx) => {
     const member = await membership(idComunidad, idUsuario, tx);
     const actual = await findMeeting(tx, idComunidad, idReunion);
-    if (!ADMINS.includes(member.rol) && actual.idCreador !== idUsuario) throw new AppError(403, 'INSUFFICIENT_ROLE', 'Solo quien la agendo o administracion pueden cancelarla');
+    if (!member.gestiona && actual.idCreador !== idUsuario) throw new AppError(403, 'INSUFFICIENT_ROLE', 'Solo quien la agendo o quien gestiona reuniones pueden cancelarla');
     if (endOf(actual) <= new Date()) throw new AppError(409, 'MEETING_FINISHED', 'La reunion ya termino');
     await tx.reunionComunidad.update({ where: { id: idReunion }, data: { fechaCancelacion: new Date() } });
     return { users: await audience(tx, actual), actual };

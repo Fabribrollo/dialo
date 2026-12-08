@@ -278,7 +278,20 @@ export default function ActivityCenter({ panelTarget, onOpenChange }) {
   const abrirRefPanel = useRef(abrirPanel);
   abrirRefPanel.current = abrirPanel;
   useEffect(() => { notificationsStore.set({ noLeidas: data.noLeidas, abrir: (button) => abrirRefPanel.current(button) }); }, [data.noLeidas]);
-  useEffect(() => () => notificationsStore.set({ noLeidas: 0, abrir: null, cerrar: null, expanded: false }), []);
+  // Reuniones con avisos sin leer por comunidad, para el contador del boton de reuniones.
+  const gruposRef = useRef(grupos);
+  gruposRef.current = grupos;
+  useEffect(() => {
+    const reuniones = {};
+    for (const g of grupos) if (g.tipo === 'reunion' && g.nuevas && g.contexto?.idComunidad) reuniones[g.contexto.idComunidad] = (reuniones[g.contexto.idComunidad] ?? 0) + 1;
+    notificationsStore.set({ reuniones, leerReuniones: async (idComunidad) => {
+      const pendientes = gruposRef.current.filter((g) => g.tipo === 'reunion' && g.nuevas && g.contexto?.idComunidad === idComunidad);
+      if (!pendientes.length) return;
+      try { await Promise.all(pendientes.map((g) => api.post('/notifications/read', { tipo: g.tipo, referencia: g.referencia }))); } catch { /* se reintenta en la proxima carga */ }
+      load();
+    } });
+  }, [grupos]);
+  useEffect(() => () => notificationsStore.set({ noLeidas: 0, abrir: null, cerrar: null, expanded: false, reuniones: {}, leerReuniones: null }), []);
 
   const contador = data.noLeidas > 99 ? '99+' : data.noLeidas;
   const etiqueta = `Notificaciones: ${error && !data.items.length ? 'sin conexión' : `${data.noLeidas} sin leer`}`;

@@ -153,7 +153,8 @@
 
   .auth-stage .auth-stage-volver { min-height: var(--size-touch); }
   .auth-stage .auth-stage-card,
-  .auth-stage.guiado .auth-stage-card { width: min(520px, calc(100% - 28px)); padding: 18px; border-radius: 24px; }
+  .auth-stage.guiado .auth-stage-card { width: min(484px, calc(100% - 64px)); padding: 18px; border-radius: 24px; }
+  /* El ancho descuenta el padding (la tarjeta mide el contenido para animar su alto): asi no se sale de la pantalla. */
   .auth-stage .auth-stage-card.win {
     background: var(--mobile-surface);
     color: var(--ink);

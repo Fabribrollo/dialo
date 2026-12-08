@@ -8,7 +8,8 @@ import './attachmentCard.css';
 export default function AttachmentAlbum({messages,own,first,autor}){
  const gallery=useMediaGallery(),visible=messages.slice(0,4),remaining=messages.length>4?messages.length-3:0;
  const captions=messages.filter(m=>m.contenido&&m.contenido!=='Archivo adjunto');
- return <li className={`msg attachment-album-message ${first ? "msg-group-start" : "msg-continuation"} ${own?'msg-right':''} ${autor&&!own?'msg-author':''}`}>
+ // data-album-ids: los recursos que quedan detras del +N tambien se pueden ubicar.
+ return <li data-album-ids={messages.map(m=>m.id).join(' ')} className={`msg attachment-album-message ${first ? "msg-group-start" : "msg-continuation"} ${own?'msg-right':''} ${autor&&!own?'msg-author':''}`}>
  {autor&&!own&&(first?<Avatar idUsuario={autor.id} nombre={autor.nombreVisible} foto={autor.fotoUrl} color={autor.colorAvatar} size={38} className="msg-av"/>:<span className="msg-av-gap"/>)}
  <div className="msg-col"><MessageBubble message={messages[0]} own={own} first={first} author={autor} albumSize={messages.length}>
  <div className="attachment-album" role="group" aria-label={`Álbum de ${messages.length} recursos`}>
