@@ -50,11 +50,11 @@ export function ScreenThumb({ persona, onClick }) {
   );
 }
 
-export default function CallTile({ persona, big = false, onClick }) {
+export default function CallTile({ persona, big = false, onClick, etiqueta }) {
   const nombre = `${persona.nombre}${persona.local ? ' (vos)' : ''}`;
   return (
     <figure className={`ct ${persona.hablando ? 'is-speaking' : ''}`}>
-      {onClick && <button type="button" className="ct-hit" aria-label={`Ver a ${persona.nombre} en grande`} onClick={onClick} />}
+      {onClick && <button type="button" className="ct-hit" aria-label={etiqueta ?? `Ver a ${persona.nombre} en grande`} onClick={onClick} />}
       {persona.video
         ? <Video track={persona.video} label={`Cámara de ${persona.nombre}`} />
         : <Avatar nombre={persona.nombre} foto={persona.foto} size={big ? 64 : 44} dark={persona.local} />}

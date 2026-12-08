@@ -1,20 +1,20 @@
 .btn, .ib, .lnk { border: 0; margin: 0; font: inherit; cursor: pointer; }
 
 .btn {
-  height: 44px; border-radius: 22px; padding: 0 20px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  font-weight: 600; font-size: 14.5px; white-space: nowrap; box-sizing: border-box; flex: none; color: var(--ink);
+  height: var(--size-touch); border-radius: var(--r-pill); padding: 0 var(--space-5); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-weight: 600; font-size: var(--text-body); white-space: nowrap; box-sizing: border-box; flex: none; color: var(--ink);
 }
 
 .ac {
-  background: color-mix(in srgb, var(--acc) 92%, transparent); color: #fff;
+  background: var(--acc); color: #fff;
   box-shadow: inset 0 0 0 .5px light-dark(rgba(255, 255, 255, .45), rgba(255,255,255,0.045)), inset 0 -5px 9px -6px light-dark(rgba(0, 0, 0, .175), rgba(0,0,0,0.32)), 0 4.2px 11.2px -4.2px color-mix(in srgb, var(--acc) 38%, transparent);
 }
 .dg {
-  background: #D7263D; color: #fff;
+  background: var(--danger); color: #fff;
   box-shadow: inset 0 0 0 .5px light-dark(rgba(255, 255, 255, .45), rgba(255,255,255,0.045)), inset 0 -5px 9px -6px light-dark(rgba(0, 0, 0, .175), rgba(0,0,0,0.32)), 0 4.2px 11.2px -4.2px rgba(215, 38, 61, .27);
 }
 
-.btn:focus-visible, .ib:focus-visible, .lnk:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 3px; }
+.btn:focus-visible, .ib:focus-visible, .lnk:focus-visible { outline: var(--focus-line); outline-offset: 3px; }
 .btn.sm { height: 36px; border-radius: 18px; padding: 0 14px; font-size: 13px; }
 .btn[disabled] { opacity: .42; cursor: not-allowed; transform: none; }
 .btn[aria-busy] { cursor: progress; }
@@ -23,7 +23,7 @@
 .ib.lg.dk, .ib.ac, .ib.dg { color: #fff; }
 
 .lnk {
-  background: none; padding: 0; font-weight: 600; font-size: 14.5px;
+  background: none; padding: 0; font-weight: 600; font-size: var(--text-body);
   text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px;
 }
 .lnk-primario { color: var(--acc-text); }

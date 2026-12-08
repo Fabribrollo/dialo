@@ -60,3 +60,10 @@ test('localizar un fijado antiguo carga la página necesaria antes de enfocarlo'
  function Paged(){const [items,setItems]=useState([messages[1]]);return <SocketContext.Provider value={socket}><Fixture items={items} action={action} hasOlder={items.length===1} loadOlder={async()=>{load();setItems([pin,...items]);}}/></SocketContext.Provider>;}
  render(<Paged/>);fireEvent.click(await screen.findByRole('button',{name:'Ir al mensaje fijado'}));await waitFor(()=>expect(document.querySelector('[data-message-id="88"]')).toHaveFocus());expect(load).toHaveBeenCalledTimes(1);
 });
+
+test('abrir la cita lleva al mensaje original y enfoca su fila', async () => {
+  const reply = { ...messages[1], respuesta: { id: 1, autor: 'Ana', contenido: 'Texto propio' } };
+  render(<Fixture items={[messages[0], reply]} />);
+  fireEvent.click(screen.getByRole('button', { name: /Ir al mensaje original/ }));
+  await waitFor(() => expect(document.querySelector('[data-message-id="1"]')).toHaveFocus());
+});

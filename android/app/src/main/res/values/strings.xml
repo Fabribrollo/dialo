@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Dialo</string>
+    <string name="title_activity_main">Dialo</string>
+    <string name="package_name">ar.com.dialo.debug</string>
+    <string name="custom_url_scheme">ar.com.dialo.debug</string>
+</resources>

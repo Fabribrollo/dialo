@@ -24,7 +24,7 @@ import Avatar from '../ui/Avatar.jsx';
 import Button from '../ui/Button.jsx';
 import EmptyState from '../ui/EmptyState.jsx';
 import Notice from '../ui/Notice.jsx';
-import { distanciaAlFinal, fijarDistanciaAlFinal, formatDay } from '../../utils/chat.js';
+import { distanciaAlFinal, fijarDistanciaAlFinal, formatDay, canContinueMessageGroup } from '../../utils/chat.js';
 import '../../styles/dm.css';
 import './channelChat.css';
 import CommunityActionDialog from '../communities/CommunityActionDialog.jsx';
@@ -84,15 +84,17 @@ export default function ChannelChat({ canal, draft, setDraft, buscar = '',setBus
   const mensajes = useMemo(() => history.messages, [history.messages, buscar]);
   const filas = useMemo(() => {
     let lastDay = '';
-    let lastAuthor = null;
+    let previous = null;
     return groupAttachmentMessages(mensajes).map((m) => {
       const day = formatDay(m.fechaCreacion);
       const divider = day !== lastDay;
-      const first = divider || m.autor.id !== lastAuthor;
-      lastDay = day; lastAuthor = m.autor.id;
+      const unread = m.id === reading.firstUnread || m.album?.some(item => item.id === reading.firstUnread);
+      const first = divider || unread || previous?.autor.id !== m.autor.id || !canContinueMessageGroup(previous, m);
+      lastDay = day;
+      previous = m;
       const own = m.autor.id === usuario.id;
       return <Fragment key={m.id}>
-        {divider && <li className="day-sep">{day}</li>}{(m.id===reading.firstUnread||m.album?.some(item=>item.id===reading.firstUnread))&&<li className="unread-separator">Mensajes nuevos</li>}
+        {divider && <li className="day-sep">{day}</li>}{unread && <li className="unread-separator">Mensajes nuevos</li>}
         <>{m.album?<AttachmentAlbum messages={m.album} own={own} first={first} autor={author(m)}/>:<ChatMessage mensaje={m} autor={author(m)} own={own} first={first} connected={history.connected}
           onEdit={write && own ? editar : undefined} onDelete={mayDelete(m) ? borrar : undefined} />}</>
       </Fragment>;

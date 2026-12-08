@@ -1,3 +1,4 @@
+import CommunityDisclosure from '../components/ui/CommunityDisclosure.jsx';
 import { SkeletonRows } from '../components/ui/Skeleton.jsx';
 import { kickCommunityMember, getCommunitySilences } from '../services/communityModerationService.js';
 import { ModerationAssistant, SilenceMemberDialog, LiftSilenceDialog, canSilence, canSilenceMember, canUseAssistant, silenceLabel } from '../components/communities/MemberModeration.jsx';
@@ -38,6 +39,7 @@ export default function CommunityMembersPage() {
   const silences = useCommunityCollection(id, getCommunitySilences, canSilence(actor, permissions));
   const silenceOf = new Map(silences.items.map((s) => [s.usuario.id, s]));
   const trigger = useRef(null), heading = useRef(null);
+  const compact = detail.inCommunitySheet;
   const active = editing?.id === id ? editing.member : null;
   const banTarget = banning?.id === id ? banning.member : null;
   useEffect(() => {
@@ -64,22 +66,21 @@ export default function CommunityMembersPage() {
             {canUseAssistant(actor, permissions) && !assistant && <Button variant="secundario" onClick={() => setAssistant(true)}><Icon name="ia" size={15} stroke={2} />Moderar con IA</Button>}
           </span>
         </div>
-        {visibles.length > 0 && <Card as="ul" className="member-list">{visibles.map((member) => <ListRow as="li" key={member.usuario.id}>
-          <Avatar idUsuario={member.usuario.id} nombre={member.usuario.nombreVisible} foto={member.usuario.fotoUrl} color={member.usuario.colorAvatar} presence={presenciaDe(member.usuario)} dark={member.usuario.id === usuario.id} />
-          <span className="cm-who"><span className="li-title">{member.usuario.nombreVisible}{member.usuario.id === usuario.id ? ' (vos)' : ''}</span><span className="li-sub">@{member.usuario.nombreUsuario}</span></span>
-          <span className="cm-roles">
-            <span className="bdg bdg-base">{['PROPIETARIO', 'ADMIN'].includes(member.rol) && <Icon name="corona" size={12} stroke={2} />}{COMMUNITY_ROLES[member.rol]}</span>
-            {member.rolesPersonalizados?.map((role) => <span key={role.id} className="bdg bdg-acento member-role-chip" title={role.nombre}><span className="member-role-dot"/>{role.nombre}</span>)}
-            {silenceOf.has(member.usuario.id) && <span className="bdg bdg-silencio" title={silenceLabel(silenceOf.get(member.usuario.id))}><Icon name="silenciado" size={12} stroke={2} />Silenciado</span>}
-          </span>
-          <span className="member-actions">
-          {!list.error && canManageMember(actor, usuario.id, member,permissions) && <Button size="sm" variant="secundario"
+        {visibles.length > 0 && <Card as="ul" className="member-list">{visibles.map((member) => {
+          const editRoles = !list.error && canManageMember(actor, usuario.id, member, permissions);
+          const ban = !list.error && canBanMember(actor, usuario.id, member, permissions);
+          const silence = !list.error && canSilenceMember(actor, usuario.id, member, permissions);
+          const kick = member.usuario.id !== usuario.id && member.rol !== 'PROPIETARIO'
+            && (member.rol !== 'ADMIN' || actor === 'PROPIETARIO') && ['ADMIN', 'PROPIETARIO'].includes(actor);
+          const actions = (
+            <div className="member-actions">
+          {editRoles && <Button size="sm" variant="secundario"
             aria-label={`Editar roles de ${member.usuario.nombreVisible}`} onClick={(e) => {
               trigger.current = e.currentTarget;
               setNotice(null);
               setEditing({ id, member });
             }}>Editar roles</Button>}
-          {!list.error && canBanMember(actor, usuario.id, member,permissions) && <button type="button" className="li-quiet cm-ban pr"
+          {ban && <button type="button" className="li-quiet cm-ban pr"
             aria-label={`Banear a ${member.usuario.nombreVisible}`} onClick={(e) => {
               trigger.current = e.currentTarget;
               setNotice(null);
@@ -91,9 +92,23 @@ export default function CommunityMembersPage() {
               setNotice(null);
               setSilencing({ id, member, silencio: silenceOf.get(member.usuario.id) ?? null });
             }}>{silenceOf.has(member.usuario.id) ? 'Quitar silencio' : 'Silenciar'}</button>}
-          {member.usuario.id!==usuario.id&&member.rol!=='PROPIETARIO'&&(member.rol!=='ADMIN'||actor==='PROPIETARIO')&&['ADMIN','PROPIETARIO'].includes(actor)&&<button type="button" className="li-quiet cm-ban pr" onClick={e=>{trigger.current=e.currentTarget;setKicking(member);}}>Expulsar</button>}
+          {kick &&<button type="button" className="li-quiet cm-ban pr" onClick={e=>{trigger.current=e.currentTarget;setKicking(member);}}>Expulsar</button>}
+          </div>
+          );
+          return <ListRow as="li" key={member.usuario.id} className={compact ? 'member-compact' : ''}>
+          <Avatar idUsuario={member.usuario.id} nombre={member.usuario.nombreVisible} foto={member.usuario.fotoUrl} color={member.usuario.colorAvatar} presence={presenciaDe(member.usuario)} dark={member.usuario.id === usuario.id} />
+          <span className="cm-who"><span className="li-title">{member.usuario.nombreVisible}{member.usuario.id === usuario.id ? ' (vos)' : ''}</span><span className="li-sub">@{member.usuario.nombreUsuario}</span></span>
+          <span className="cm-roles">
+            <span className="bdg bdg-base">{['PROPIETARIO', 'ADMIN'].includes(member.rol) && <Icon name="corona" size={12} stroke={2} />}{COMMUNITY_ROLES[member.rol]}</span>
+            {member.rolesPersonalizados?.map((role) => <span key={role.id} className="bdg bdg-acento member-role-chip" title={role.nombre}><span className="member-role-dot"/>{role.nombre}</span>)}
+            {silenceOf.has(member.usuario.id) && <span className="bdg bdg-silencio" title={silenceLabel(silenceOf.get(member.usuario.id))}><Icon name="silenciado" size={12} stroke={2} />Silenciado</span>}
           </span>
-        </ListRow>)}</Card>}
+          {compact && (editRoles || ban || silence || kick)
+            ? <CommunityDisclosure accessibleLabel={'Acciones de ' + member.usuario.nombreVisible} icon="puntos" className="member-disclosure">{actions}</CommunityDisclosure>
+            : actions}
+        </ListRow>;
+        })}</Card>}
+        {compact && busqueda.trim() && list.items.length > 0 && !visibles.length && <span className="cm-state">No encontramos integrantes con ese nombre.</span>}
         {!list.error && list.items.length === 0 && <span className="cm-state">No hay integrantes para mostrar.</span>}
       </>}
       {canManageBans(actor,permissions) && <CommunityBans key={id} id={id} />}

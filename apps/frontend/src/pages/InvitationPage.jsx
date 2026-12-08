@@ -6,7 +6,8 @@ import { EVENTS } from '../constants/events.js';
 import * as service from '../services/invitationsService.js';
 import { clearPendingInvitation, validInvitationCode } from '../utils/invitations.js';
 import Button from '../components/ui/Button.jsx';
-import Icon, { Spinner } from '../components/ui/Icon.jsx';
+import Icon from '../components/ui/Icon.jsx';
+import { ScreenSkeleton } from '../components/ui/Skeleton.jsx';
 import Notice from '../components/ui/Notice.jsx';
 import { initials } from '../components/ui/Avatar.jsx';
 import '../styles/invitationPage.css';
@@ -140,7 +141,7 @@ export default function InvitationPage() {
           {valid && ![400, 401, 404, 410].includes(current.error.status) && <Button className="iv-btn" onClick={reload}>Reintentar</Button>}
           <Button variant="secundario" className="iv-btn" onClick={() => navigate('/')}>Ir al inicio</Button>
         </div>
-      </div> : !current ? <span className="iv-loading" role="status"><Spinner size={17} />Cargando…</span>
+      </div> : !current ? <ScreenSkeleton kind="form" label="Cargando invitación…" />
         : rejected ? <div className="iv-in iv-state">
           <h1 className="dsp iv-h-md">Rechazaste la invitación</h1>
           <span className="iv-sub">Si cambiás de idea, volvé a abrir el enlace mientras siga activo.</span>

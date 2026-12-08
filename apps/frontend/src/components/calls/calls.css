@@ -24,7 +24,7 @@
 .call-pill-text span { font-size: 12px; color: rgba(255, 255, 255, .6); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
 .call-pill .call-ctl { width: 50px; height: 50px; }
 .call-pill-sep { width: 1px; height: 30px; background: light-dark(rgba(255, 255, 255, .18), rgba(42,41,49,0.18)); margin: 0 4px; flex: none; }
-.call-leave { height: 50px; border: 0; border-radius: 25px; padding: 0 20px; display: flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; font-size: 14.5px; background: #D7263D; color: #fff; cursor: pointer; flex: none; }
+.call-leave { height: 50px; border: 0; border-radius: 25px; padding: 0 20px; display: flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; font-size: 14.5px; background: var(--danger); color: #fff; cursor: pointer; flex: none; }
 .call-leave[disabled] { opacity: .5; cursor: not-allowed; }
 .call-leave:focus-visible { outline: 2.5px solid light-dark(#fff, #3e3b46); outline-offset: 2px; }
 
@@ -57,7 +57,7 @@
 .ct-float { height: 34px; border: 0; padding: 0 14px; border-radius: 17px; display: flex; align-items: center; gap: 7px; background: light-dark(rgba(19, 19, 22, .72), rgba(50,50,53,0.72)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .ct-screen-tag { z-index: 2; max-width: calc(100% - 28px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ct-more { border: 0; flex-direction: column; gap: 2px; background: light-dark(rgba(19, 19, 22, .08), rgba(242,241,245,0.092)); color: light-dark(#131316, #efedf6); font: inherit; cursor: pointer; }
-.ct-more-n { font-family: 'Schibsted Grotesk', sans-serif; font-weight: 800; font-size: 26px; }
+.ct-more-n { font-family: var(--font-display); font-weight: 800; font-size: 26px; }
 .cs-strip .ct-more-n { font-size: 20px; }
 .ct-more-l { font-size: 12.5px; font-weight: 600; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
 .ct-float:focus-visible, .ct-more:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
@@ -71,7 +71,7 @@
 .acb-back { height: 44px; border-radius: 22px; padding: 0 16px; display: flex; align-items: center; font-weight: 600; font-size: 13.5px; background: light-dark(rgba(255, 255, 255, .12), rgba(42,41,49,0.12)); color: #fff; text-decoration: none; }
 .acb-back:hover { text-decoration: none; }
 .acb-back:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
-.acb-leave { width: 44px; height: 44px; border: 0; background: #D7263D; color: #fff; cursor: pointer; }
+.acb-leave { width: 44px; height: 44px; border: 0; background: var(--danger); color: #fff; cursor: pointer; }
 .acb-people { height: 44px; border: 0; border-radius: 22px; padding: 0 12px 0 8px; display: flex; align-items: center; gap: 8px; background: light-dark(rgba(255, 255, 255, .12), rgba(42,41,49,0.12)); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .acb-people .avg { --avg-ring: light-dark(#2A2B31, #e2dfec); }
 .acb-chev { display: flex; transition: transform .2s; }
@@ -131,3 +131,22 @@
 
 .ct-screen-own { outline: 2px solid var(--acc); outline-offset: -2px; }
 .ct-own-mark { position: absolute; right: 10px; bottom: 10px; z-index: 2; width: 28px; height: 28px; border-radius: 14px; display: grid; place-items: center; background: rgba(19, 19, 22, .72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; pointer-events: none; }
+
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 550px) {
+  .call-card-title, .call-card-text { overflow-wrap: anywhere; }
+  .call-card-actions { max-width: 100%; }
+  .call-card-actions .btn {
+    min-height: 44px;
+    height: auto;
+    max-width: 100%;
+    padding: 8px 14px;
+    white-space: normal;
+  }
+
+  .ct-screen-tools .ct-float, .cs-grid-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .call[data-call-root]:fullscreen { padding: 10px 12px 14px; }
+}

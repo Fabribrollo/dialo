@@ -1,8 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { Logo } from './shell/BootScreen.jsx';
+import { ScreenSkeleton } from './ui/Skeleton.jsx';
 import Icon from './ui/Icon.jsx';
 import './auth.css';
+import '../styles/mobileExperience.css';
 
 const LADOS = { '/login': 'entrar', '/register': 'crear' };
 
@@ -31,7 +33,7 @@ function useMorfo(tarjeta, boton) {
   const [fase, setFase] = useState(boton ? 'creciendo' : null);
   useLayoutEffect(() => {
     const card = tarjeta.current; const vidrio = fantasma.current;
-    if (!boton || !card || !vidrio || typeof vidrio.animate !== 'function') { setFase(null); return undefined; }
+    if (!boton || !card || !vidrio || typeof vidrio.animate !== 'function' || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) { setFase(null); return undefined; }
     const destino = card.getBoundingClientRect();
     const radioFinal = getComputedStyle(card).borderRadius;
     const desde = { left: `${boton.left}px`, top: `${boton.top}px`, width: `${boton.width}px`, height: `${boton.height}px`, borderRadius: boton.radio || '999px' };
@@ -76,7 +78,9 @@ export default function AuthLayout() {
               <Link to="/register" replace state={conDestino} aria-current={lado === 'crear' ? 'page' : undefined}>Crear cuenta</Link>
             </nav>
           )}
-          <div key={pathname} className={`auth-swap${lado ? ` desde-${lado}` : ''}`}><Outlet context={{ setGuiado }} /></div>
+          <div key={pathname} className={`auth-swap${lado ? ` desde-${lado}` : ''}`}><Suspense fallback={<ScreenSkeleton kind="form" label="Cargando formulario…" />}>
+            <Outlet context={{ setGuiado }} />
+          </Suspense></div>
         </div>
       </main>
     </div>

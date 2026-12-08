@@ -1,3 +1,4 @@
+import CommunityDisclosure from '../ui/CommunityDisclosure.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useSocket } from '../../hooks/useSocket.js';
@@ -96,71 +97,76 @@ function MeetingForm({ comunidad, canales, reunion, onClose, onSaved }) {
     }
   }
 
-  return <Dialog open onClose={busy ? undefined : onClose} label={reunion ? 'Editar reunión' : 'Agendar reunión'} className="dlg-confirm mt-dialog">
+  return <Dialog open onClose={busy ? undefined : onClose} label={reunion ? 'Editar reunión' : 'Agendar reunión'} className="dlg-confirm mt-dialog mt-editor">
     <h3>{reunion ? 'Editar reunión' : 'Agendar reunión'}</h3>
     <form className="dlg-form" onSubmit={submit} aria-busy={busy}>
-      <fieldset className="dlg-fieldset" disabled={busy}>
-        <Field label="Título" value={titulo} maxLength={80} required autoFocus onChange={(e) => setTitulo(e.target.value)} placeholder="Ej: Reunión semanal" />
-        <Field as="textarea" label="Mensaje para los invitados" value={descripcion} maxLength={500} rows={3} onChange={(e) => setDescripcion(e.target.value)} placeholder="Temario, links o lo que tengan que preparar" />
-        <div className="mt-row">
-          <Field label="Fecha" type="date" value={fecha} min={localDate(new Date())} required onChange={(e) => setFecha(e.target.value)} />
-          <Field label="Hora" type="time" value={horaInicio} required onChange={(e) => setHoraInicio(e.target.value)} />
-        </div>
-        <div className="mt-row">
-          <Field as="select" label="Duración" value={duracion} onChange={(e) => setDuracion(e.target.value)}>
-            {DURACIONES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      <div className="mt-editor-fields">
+        <fieldset className="dlg-fieldset" disabled={busy}>
+          <Field label="Título" value={titulo} maxLength={80} required autoFocus onChange={(e) => setTitulo(e.target.value)} placeholder="Ej: Reunión semanal" />
+          <Field as="textarea" label="Mensaje para los invitados" value={descripcion} maxLength={500} rows={3} onChange={(e) => setDescripcion(e.target.value)} placeholder="Temario, links o lo que tengan que preparar" />
+          <div className="mt-row">
+            <Field label="Fecha" type="date" value={fecha} min={localDate(new Date())} required onChange={(e) => setFecha(e.target.value)} />
+            <Field label="Hora" type="time" value={horaInicio} required onChange={(e) => setHoraInicio(e.target.value)} />
+          </div>
+          <div className="mt-row">
+            <Field as="select" label="Duración" value={duracion} onChange={(e) => setDuracion(e.target.value)}>
+              {DURACIONES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </Field>
+            <Field as="select" label="Recordatorio" value={recordatorio} onChange={(e) => setRecordatorio(e.target.value)}>
+              {RECORDATORIOS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </Field>
+          </div>
+          <Field as="select" label="Canal de voz" value={idCanal} onChange={(e) => setIdCanal(e.target.value)} note="Opcional: al empezar, el aviso lleva directo a la llamada.">
+            <option value="">Sin canal</option>
+            {canales.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
           </Field>
-          <Field as="select" label="Recordatorio" value={recordatorio} onChange={(e) => setRecordatorio(e.target.value)}>
-            {RECORDATORIOS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          </Field>
-        </div>
-        <Field as="select" label="Canal de voz" value={idCanal} onChange={(e) => setIdCanal(e.target.value)} note="Opcional: al empezar, el aviso lleva directo a la llamada.">
-          <option value="">Sin canal</option>
-          {canales.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-        </Field>
-        <fieldset className="cpa-row mt-aud">
-          <legend className="fl">Invitados</legend>
-          <span className="cpa-pills">
-            <label className={`cpa-pill ${todos ? 'cpa-on' : ''}`}><input type="checkbox" checked={todos} onChange={(e) => setTodos(e.target.checked)} />Toda la comunidad</label>
-            {!todos && BASE.map((r) => <label key={r} className={`cpa-pill ${roles.includes(r) ? 'cpa-on' : ''}`}><input type="checkbox" checked={roles.includes(r)} onChange={(e) => toggle(roles, setRoles, r, e.target.checked)} />{COMMUNITY_ROLES[r]}</label>)}
-            {!todos && disponibles.map((r) => <label key={r.id} className={`cpa-pill ${personalizados.includes(r.id) ? 'cpa-on' : ''}`}><input type="checkbox" checked={personalizados.includes(r.id)} onChange={(e) => toggle(personalizados, setPersonalizados, r.id, e.target.checked)} />{r.nombre}</label>)}
-          </span>
-          {!todos && <span className="fld-note">Administración siempre está invitada.</span>}
+          <fieldset className="cpa-row mt-aud">
+            <legend className="fl">Invitados</legend>
+            <span className="cpa-pills">
+              <label className={`cpa-pill ${todos ? 'cpa-on' : ''}`}><input type="checkbox" checked={todos} onChange={(e) => setTodos(e.target.checked)} />Toda la comunidad</label>
+              {!todos && BASE.map((r) => <label key={r} className={`cpa-pill ${roles.includes(r) ? 'cpa-on' : ''}`}><input type="checkbox" checked={roles.includes(r)} onChange={(e) => toggle(roles, setRoles, r, e.target.checked)} />{COMMUNITY_ROLES[r]}</label>)}
+              {!todos && disponibles.map((r) => <label key={r.id} className={`cpa-pill ${personalizados.includes(r.id) ? 'cpa-on' : ''}`}><input type="checkbox" checked={personalizados.includes(r.id)} onChange={(e) => toggle(personalizados, setPersonalizados, r.id, e.target.checked)} />{r.nombre}</label>)}
+            </span>
+            {!todos && <span className="fld-note">Administración siempre está invitada.</span>}
+          </fieldset>
         </fieldset>
-      </fieldset>
-      {error && <Notice tone="error" title={error} />}
+        {error && <Notice tone="error" title={error} />}
+      </div>
       <div className="dlg-actions">
         <Button variant="secundario" size="sm" disabled={busy} onClick={onClose}>Cancelar</Button>
-        <Button type="submit" size="sm" loading={busy} disabled={!titulo.trim() || sinAudiencia}>{busy ? 'Guardando…' : reunion ? 'Guardar cambios' : 'Agendar'}</Button>
+        <Button type="submit" size="sm" loading={busy} disabled={busy || !titulo.trim() || sinAudiencia}>{busy ? 'Guardando…' : reunion ? 'Guardar cambios' : 'Agendar'}</Button>
       </div>
     </form>
   </Dialog>;
 }
 
-function MeetingItem({ comunidad, reunion, onEdit, onCancel, onError }) {
+function MeetingItem({ comunidad, reunion, onEdit, onCancel, onError, compact }) {
   const inicio = new Date(reunion.fechaInicio);
   const [busy, setBusy] = useState(false);
   async function answer(asiste) {
     setBusy(true);
     try { await setMeetingAttendance(comunidad.id, reunion.id, asiste); } catch (e) { onError(e.message); } finally { setBusy(false); }
   }
-  return <li className={`mt-item ${reunion.enCurso ? 'is-live' : ''}`}>
-    <span className="mt-date" aria-hidden="true">
-      <b>{inicio.getDate()}</b>
-      <span>{inicio.toLocaleDateString('es-AR', { month: 'short' }).replace('.', '')}</span>
-    </span>
-    <span className="mt-body">
-      <span className="mt-title">{reunion.titulo}{reunion.enCurso && <span className="bdg bdg-acento">En curso</span>}</span>
-      <span className="mt-meta">
-        <time dateTime={reunion.fechaInicio}>{inicio.toLocaleDateString('es-AR', { weekday: 'long' })} · {hora(reunion.fechaInicio)} a {hora(reunion.fechaFin)}</time>
-        {reunion.canal && <Link className="mt-canal" to={`/comunidades/${comunidad.id}/canales/${reunion.canal.id}`}><Icon name="canalVoz" size={13} stroke={2} />{reunion.canal.nombre}</Link>}
-      </span>
+  const details = <>
       {reunion.descripcion && <span className="mt-desc">{reunion.descripcion}</span>}
       <span className="mt-meta">
         <span>{audienceLabel(reunion.audiencia)}</span>
         <span>{reunion.asistentes} {reunion.asistentes === 1 ? 'confirmó' : 'confirmaron'}</span>
         {reunion.creador && <span>Agendó {reunion.creador.nombreVisible}</span>}
       </span>
+  </>;
+  return <li className={`mt-item ${reunion.enCurso ? 'is-live' : ''}`}>
+    <span className="mt-date" aria-hidden="true">
+      <b>{inicio.getDate()}</b>
+      <span>{inicio.toLocaleDateString('es-AR', { month: 'short' }).replace('.', '')}</span>
+    </span>
+    <div className="mt-body">
+      <span className="mt-title">{reunion.titulo}{reunion.enCurso && <span className="bdg bdg-acento">En curso</span>}</span>
+      <span className="mt-meta">
+        <time dateTime={reunion.fechaInicio}>{inicio.toLocaleDateString('es-AR', { weekday: 'long' })} · {hora(reunion.fechaInicio)} a {hora(reunion.fechaFin)}</time>
+        {reunion.canal && <Link className="mt-canal" to={`/comunidades/${comunidad.id}/canales/${reunion.canal.id}`}><Icon name="canalVoz" size={13} stroke={2} />{reunion.canal.nombre}</Link>}
+      </span>
+      {compact ? <CommunityDisclosure label="Detalles" className="meeting-disclosure">{details}</CommunityDisclosure> : details}
       <span className="mt-actions">
         <span className="mt-rsvp" role="group" aria-label={`¿Vas a ${reunion.titulo}?`}>
           <button type="button" className={`pr mt-opt ${reunion.miAsistencia === true ? 'is-on' : ''}`} aria-pressed={reunion.miAsistencia === true} disabled={busy} onClick={() => answer(true)}><Icon name="check" size={13} stroke={2.4} />Voy</button>
@@ -171,7 +177,7 @@ function MeetingItem({ comunidad, reunion, onEdit, onCancel, onError }) {
           <button type="button" className="lnk mt-lnk mt-danger" onClick={() => onCancel(reunion)}>Cancelar</button>
         </>}
       </span>
-    </span>
+    </div>
   </li>;
 }
 
@@ -205,7 +211,7 @@ export default function CommunityMeetings({ comunidad, canales, enDialogo = fals
     {error && !cancelando && <Notice tone="error" title={error} />}
     {!meetings.loading && !meetings.error && !meetings.items.length && <span className="cd-state"><Icon name="reloj" size={15} stroke={2} />{meetings.puedoAgendar ? 'No hay reuniones agendadas. Agendá una y avisamos a los invitados.' : 'No hay reuniones agendadas para vos.'}</span>}
     {visibles.length > 0 && <ul className="mt-list">
-      {visibles.map((r) => <MeetingItem key={r.id} comunidad={comunidad} reunion={r} onError={setError}
+      {visibles.map((r) => <MeetingItem key={r.id} comunidad={comunidad} reunion={r} compact={enDialogo} onError={setError}
         onEdit={(x) => { setAviso(''); setForm({ reunion: x }); }} onCancel={(x) => { setError(''); setCancelando(x); }} />)}
     </ul>}
     {meetings.items.length > VISIBLES && <button type="button" className="lnk cd-more" onClick={() => setTodas((v) => !v)}>{todas ? 'Ver menos' : `Ver las ${meetings.items.length}`}</button>}

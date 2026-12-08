@@ -1,6 +1,6 @@
 .m-nav {
-  display: none; position: fixed; left: 18px; right: 18px; bottom: 24px; height: 66px; border-radius: 33px; padding: 5px; box-sizing: border-box; z-index: 40;
-  background: light-dark(rgba(255, 255, 255, .58), rgba(42,41,49,0.58)); -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%);
+  display: none; position: fixed; left: 18px; right: 18px; bottom: 24px; height: 66px; border-radius: var(--r-panel); padding: 5px; box-sizing: border-box; z-index: 40;
+  background: light-dark(rgba(255, 255, 255, .58), rgba(42,41,49,0.58)); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   box-shadow: inset 0 0 0 1px light-dark(rgba(255, 255, 255, .7), rgba(255,255,255,0.07)), inset 0 1px 0 light-dark(rgba(255, 255, 255, .95), rgba(255,255,255,0.095)), inset 0 -1px 0 light-dark(rgba(19, 19, 22, .04), rgba(0,0,0,0.104)), 0 16px 34px -14px light-dark(rgba(19, 19, 22, .32), rgba(0,0,0,0.552)), 0 2px 6px -2px light-dark(rgba(19, 19, 22, .08), rgba(0,0,0,0.168));
 }
 .m-lens {
@@ -18,14 +18,9 @@
 .m-tab:active svg { transform: scale(.86); }
 .m-tab-on { color: light-dark(#131316, #efedf6); }
 .m-tab-on svg { color: var(--acc-text); transform: translateY(-1px) scale(1.14); }
-.m-tab:focus-visible { outline: 2.5px solid var(--acc); outline-offset: -4px; border-radius: 28px; }
-@media (prefers-reduced-motion: reduce) { .m-lens, .m-tab svg { transition: none; } }
-@keyframes mIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+.m-tab:focus-visible { outline: var(--focus-line); outline-offset: -4px; border-radius: 28px; }
+@media (prefers-reduced-motion: reduce) { .m-lens, .m-tab, .m-tab svg { transition: none !important; } }
 
 .m-tab-ic { position: relative; display: flex; }
 .m-dot { position: absolute; top: -2px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 2px light-dark(#fff, rgba(255,255,255,0.1)); }
-.m-bell { display: none; position: fixed; bottom: 102px; right: 18px; z-index: 41; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; align-items: center; justify-content: center; color: light-dark(#131316, #efedf6); cursor: pointer; }
-.m-bell svg { flex: none; }
-.m-bell:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 3px; }
 .m-bell-count { position: absolute; top: -3px; right: -4px; z-index: 4; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: var(--acc); color: #fff; font-size: 11px; font-weight: 700; box-shadow: 0 0 0 2px light-dark(#fff, rgba(255,255,255,0.1)); }
-@media (max-width: 767px) { .m-bell { display: flex; } }

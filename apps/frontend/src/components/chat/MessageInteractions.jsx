@@ -51,7 +51,7 @@ export function useMessageInteractions({id,event,action,messages,usuario,connect
   const node=document.querySelector(`[data-message-id="${locating.id}"]`);
   if(node){setLocating(null);requestAnimationFrame(()=>{node.scrollIntoView?.({block:'center',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});node.focus?.({preventScroll:true});node.classList.add('message-located');setTimeout(()=>node.classList.remove('message-located'),1800);});return;}
   const c=ref.current;
-  if(!hasOlder||!c.loadOlder||locatePages.current>=40){setLocating(null);avisar({tipo:'error',texto:'No se pudo localizar el mensaje en el historial disponible.'});return;}
+  if(!hasOlder||!c.loadOlder||locatePages.current>=40){setLocating(null);avisar({tipo:'error',texto:'No encontramos ese mensaje en el historial disponible.'});return;}
   if(loadingOlder||locatePending.current)return;
   locatePending.current=true;locatePages.current++;const version=generation.current;
   Promise.resolve(c.loadOlder()).catch(()=>{}).finally(()=>{locatePending.current=false;if(version===generation.current)setStep(n=>n+1);});
@@ -65,7 +65,16 @@ const preview=m=>m?.eliminado?'Mensaje eliminado':m?.contenido&&m.contenido!=='A
 export function ReplyQuote({message}){
  const context=useContext(MessageInteractionContext),original=message.respuesta;
  if(!original)return null;const loaded=context?.messageById?.get(original.id),current=loaded??original;
- return <blockquote className="message-quote"><b>{original.autor}</b><span>{preview(current)}</span></blockquote>;
+ const content = <><b>{original.autor || 'Mensaje original'}</b><span>{preview(current)}</span></>;
+ return <blockquote className="message-quote">
+   {original.id && context?.locate ? (
+     <button type="button" className="message-quote-link" onClick={() => context.locate(current)}>
+       <span className="message-quote-copy">{content}</span>
+       <Icon name="chevron" size={16} />
+       <span className="sr-only">Ir al mensaje original</span>
+     </button>
+   ) : content}
+ </blockquote>;
 }
 export function ReplyComposer(){const c=useContext(MessageInteractionContext);return c?.reply?<div className="reply-composer" role="status"><span><b>Respondiendo a {c.reply.autorNombre??c.reply.autor?.nombreVisible??'este mensaje'}</b><small>{preview(c.reply)}</small></span><button type="button" aria-label="Cancelar respuesta" onClick={()=>c.setReply(null)}><Icon name="cerrar" size={16} stroke={2.2}/></button></div>:null;}
 export function PinnedMessages(){
@@ -97,13 +106,14 @@ export function MessageOptions({message,onEdit,onDelete,connected=true}){
   document.addEventListener('pointerdown',outside);document.addEventListener('keydown',key);document.addEventListener('dialo:message-menu',another);window.addEventListener('resize',place);window.addEventListener('scroll',place,true);
   return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);document.removeEventListener('dialo:message-menu',another);window.removeEventListener('resize',place);window.removeEventListener('scroll',place,true);};
  },[open,message.id]);
- useEffect(()=>{const zona=trigger.current?.parentElement?.parentElement;if(!zona||!window.matchMedia?.('(pointer: coarse)').matches)return;
+ useEffect(()=>{const zona=trigger.current?.closest('.bubble-thread');if(!zona||!window.matchMedia?.('(pointer: coarse)').matches)return;
   let timer=null,inicio=null,abierto=false;
   const cancelar=()=>{clearTimeout(timer);timer=null;};
-  const tocar=e=>{if(e.touches.length!==1||e.target.closest?.('a,button:not(.message-options-trigger),input,textarea,video,audio'))return;inicio=[e.touches[0].clientX,e.touches[0].clientY];abierto=false;cancelar();timer=setTimeout(()=>{timer=null;abierto=true;navigator.vibrate?.(12);document.dispatchEvent(new CustomEvent('dialo:message-menu',{detail:message.id}));setOpen(true);},480);};
+  const control = target => target.closest?.('a,button,input,textarea,select,video,audio');
+  const tocar=e=>{if(e.touches.length!==1||control(e.target))return;inicio=[e.touches[0].clientX,e.touches[0].clientY];abierto=false;cancelar();timer=setTimeout(()=>{timer=null;abierto=true;navigator.vibrate?.(12);document.dispatchEvent(new CustomEvent('dialo:message-menu',{detail:message.id}));setOpen(true);},480);};
   const mover=e=>{if(timer&&inicio&&Math.hypot(e.touches[0].clientX-inicio[0],e.touches[0].clientY-inicio[1])>10)cancelar();};
   const soltar=e=>{cancelar();if(abierto){e.preventDefault();abierto=false;}};
-  const menuNativo=e=>e.preventDefault();
+  const menuNativo=e=>{if(!control(e.target))e.preventDefault();};
   zona.addEventListener('touchstart',tocar,{passive:true});zona.addEventListener('touchmove',mover,{passive:true});zona.addEventListener('touchend',soltar);zona.addEventListener('touchcancel',cancelar);zona.addEventListener('contextmenu',menuNativo);
   return()=>{cancelar();zona.removeEventListener('touchstart',tocar);zona.removeEventListener('touchmove',mover);zona.removeEventListener('touchend',soltar);zona.removeEventListener('touchcancel',cancelar);zona.removeEventListener('contextmenu',menuNativo);};
  },[message.id,deleted,available]);

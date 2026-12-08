@@ -1,3 +1,4 @@
+import CommunityDisclosure from '../components/ui/CommunityDisclosure.jsx';
 import { SkeletonRows } from '../components/ui/Skeleton.jsx';
 import PermissionPills from '../components/channels/PermissionPills.jsx';
 import { api } from '../services/api.js';
@@ -63,17 +64,20 @@ function RolesCatalog({ detail }) {
     }
   }
   const base = [['PROPIETARIO', 'Todo, incluso eliminar la comunidad.'], ['ADMIN','Acceso total, excepto eliminar o transferir la comunidad y quitar la administración a otros.'], ['INTEGRANTE', 'Ve y participa en los canales públicos.']];
-  return <>
-    <h2 tabIndex={-1} ref={heading} className="sr-only">Roles</h2>
-    {detail.error && <Notice tone="error" title="No se pudo actualizar la comunidad." actionLabel="Reintentar" onAction={detail.reload} />}
-    {notice && <Notice tone="exito" title={notice} />}
-    <h2 className="page-h2 cr-h2">Roles base</h2>
+  const compact = detail.inCommunitySheet;
+  const baseRoles = (
     <div className="cr-base">
       {base.map(([rol, texto]) => <Card key={rol} className="cr-base-card">
         <span className="cr-base-name">{COMMUNITY_ROLES[rol]}</span>
         {texto && <span className="li-sub">{texto}</span>}
       </Card>)}
     </div>
+  );
+  return <>
+    <h2 tabIndex={-1} ref={heading} className="sr-only">Roles</h2>
+    {detail.error && <Notice tone="error" title="No se pudo actualizar la comunidad." actionLabel="Reintentar" onAction={detail.reload} />}
+    {notice && <Notice tone="exito" title={notice} />}
+    {!compact && <><h2 className="page-h2 cr-h2">Roles base</h2>{baseRoles}</>}
     <div className="cr-custom-head">
       <h2 className="page-h2 cr-h2">Roles personalizados</h2>
       {allowed && !list.loading && !list.error && <Button onClick={(e) => open(e, 'create')}><Icon name="mas" size={15} stroke={2.2} />Crear rol</Button>}
@@ -81,16 +85,22 @@ function RolesCatalog({ detail }) {
     {list.error && <Notice tone="error" title={list.error.message} actionLabel="Reintentar" onAction={() => { detail.reload(); list.reload(); }} />}
     {list.loading ? <SkeletonRows rows={3} avatar={28} label="Cargando roles…" /> : <>
       {!list.error && !list.items.length && <span className="cm-state">Todavía no hay roles personalizados.</span>}
-      {list.items.length > 0 && <Card as="ul">{list.items.map((role) => <ListRow as="li" key={role.id}>
+      {list.items.length > 0 && <Card as="ul" className={compact ? "community-flat-list role-compact-list" : ""}>{list.items.map((role) => <ListRow as="li" key={role.id}>
         <span className="cr-dot" />
         <span className="li-text"><span className="li-title cr-name">{role.nombre}</span><span className="li-sub">{role.permisos?.length?role.permisos.map(p=>permissionLabels[p]).join(' · '):'Sin permisos adicionales'}</span></span>
-        {allowed && !list.error && <>
-          <Button size="sm" variant="secundario" onClick={(e) => open(e, 'edit', role)} aria-label={`Editar ${role.nombre}`}>Editar</Button>
-          <button type="button" className="li-quiet cm-ban pr" onClick={(e) => open(e, 'delete', role)} aria-label={`Eliminar ${role.nombre}`}>Eliminar</button>
-        </>}
+        {allowed && !list.error && (compact
+          ? <CommunityDisclosure accessibleLabel={'Acciones de ' + role.nombre} icon="puntos" className="role-disclosure">
+              <Button size="sm" variant="secundario" onClick={(e) => open(e, 'edit', role)} aria-label={`Editar ${role.nombre}`}>Editar</Button>
+              <button type="button" className="li-quiet cm-ban pr" onClick={(e) => open(e, 'delete', role)} aria-label={`Eliminar ${role.nombre}`}>Eliminar</button>
+            </CommunityDisclosure>
+          : <>
+              <Button size="sm" variant="secundario" onClick={(e) => open(e, 'edit', role)} aria-label={`Editar ${role.nombre}`}>Editar</Button>
+              <button type="button" className="li-quiet cm-ban pr" onClick={(e) => open(e, 'delete', role)} aria-label={`Eliminar ${role.nombre}`}>Eliminar</button>
+            </>)}
       </ListRow>)}</Card>}
     </>}
-    {action && action.type !== 'delete' && <CommunityRoleFormDialog dirty={nombre!==(action.role?.nombre??'')||[...permisos].sort().join()!==[...(action.role?.permisos??[])].sort().join()} signature={JSON.stringify([nombre,permisos])} title={action.type === 'create' ? 'Crear rol' : `Editar ${action.role.nombre}`}
+    {compact && <CommunityDisclosure label="Ver roles base" className="community-roles-base">{baseRoles}</CommunityDisclosure>}
+    {action && action.type !== 'delete'  && <CommunityRoleFormDialog dirty={nombre!==(action.role?.nombre??'')||[...permisos].sort().join()!==[...(action.role?.permisos??[])].sort().join()} signature={JSON.stringify([nombre,permisos])} title={action.type === 'create' ? 'Crear rol' : `Editar ${action.role.nombre}`}
       blocked={blocked||(suggesting?'Esperando la propuesta…':'')} onClose={close} returnFocusRef={trigger} fallbackFocusRef={heading}
       onSave={async () => {
         const name = nombre.trim();

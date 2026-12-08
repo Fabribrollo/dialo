@@ -1,3 +1,7 @@
+import { useLocation } from 'react-router';
+import { useMobileLayout } from '../hooks/useMobileLayout.js';
+import { MobileNotificationsButton } from '../components/shell/MobileNav.jsx';
+import Icon from '../components/ui/Icon.jsx';
 import { SkeletonRows } from '../components/ui/Skeleton.jsx';
 import { useState } from 'react';
 import { AmigosLista } from '../components/friends/AmigosLista.jsx';
@@ -12,7 +16,9 @@ import { usePageTitle } from '../hooks/usePageTitle.js';
 export default function AmigosPage() {
   usePageTitle('Amigos');
   const friends = useFriends();
-  const [tab, setTab] = useState('amigos');
+  const { state } = useLocation();
+  const [tab, setTab] = useState(() => state?.buscarPersonas ? 'buscar' : 'amigos');
+  const mobile = useMobileLayout();
   const pendientes = friends.recibidas.length;
   const tabs = [
     { value: 'amigos', label: 'Mis amigos' },
@@ -21,11 +27,12 @@ export default function AmigosPage() {
   ];
 
   return (
-    <div className="page">
-      <header className="page-head">
+    <div className="page friends-page">
+      <header className="page-head mobile-section-header">
         <h1 className="dsp">Amigos</h1>
+        {mobile && <MobileNotificationsButton />}
       </header>
-      <div className="page-tabs">
+      <div className="page-tabs mobile-section-tabs">
         <Segmented dark className="fr-tabs" options={tabs} value={tab} onChange={setTab} label="Secciones de amigos" />
       </div>
       <div className="page-body">
@@ -36,8 +43,13 @@ export default function AmigosPage() {
           <>
             <h2 className="page-h2">Recibidas</h2>
             <SolicitudesRecibidas friends={friends} />
-            <h2 className="page-h2 page-h2-gap">Enviadas</h2>
-            <SolicitudesEnviadas friends={friends} />
+            {mobile ? <details className="mobile-disclosure friends-sent">
+              <summary><span>Enviadas ({friends.enviadas.length})</span><Icon name="chevron" size={16} /></summary>
+              <SolicitudesEnviadas friends={friends} />
+            </details> : <>
+              <h2 className="page-h2 page-h2-gap">Enviadas</h2>
+              <SolicitudesEnviadas friends={friends} />
+            </>}
           </>
         )}
         {tab === 'buscar' && <BuscadorUsuarios friends={friends} />}

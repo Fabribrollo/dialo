@@ -1,0 +1,35 @@
+.mobile-step-caption { display: none; }
+
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 550px) {
+  .mobile-step-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 0 2px;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .mobile-step-caption > span { font-size: 12px; color: var(--ink-2); }
+  .mobile-step-caption > strong { min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
+
+  .ccm .ccm-pasos .ccm-paso-t { display: none; }
+  .ccm .ccm-pasos { margin-bottom: -4px; }
+  .ccm .ccm-pasos li { min-height: 6px; }
+  .ccw .ccw-step-label { display: none; }
+  .dlg.ccw-dialog .ccw-side { gap: 6px; }
+  .dlg.ccw-dialog .ccw-side .ccw-step {
+    justify-content: center;
+    flex: 1 1 0;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .ccw-main > .mobile-step-caption { margin-bottom: 8px; }
+
+  .ccm .ccm-foot { flex-wrap: wrap; gap: 6px; padding: 7px 8px; }
+  .ccm .ccm-foot :is(.btn, .lnk) { min-height: 44px; }
+  .ccm .ccm-foot .btn { padding-inline: 10px; white-space: normal; }
+  .ccm .ccm-foot .lnk { display: inline-flex; align-items: center; }
+}

@@ -33,7 +33,11 @@ export default function Dialog({ open, onClose, label, className = '', returnFoc
       ref={ref}
       className={`dlg ${className}`}
       aria-label={label}
-      onCancel={(e) => { e.preventDefault(); onClose?.(); }}
+      onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
+        e.preventDefault();
+        onClose?.();
+      }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }}
     >
       {open && children}
@@ -51,7 +55,7 @@ export function ConfirmDialog({
   useEffect(() => { if (!open) setTyped(''); }, [open]);
 
   return (
-    <Dialog open={open} onClose={loading ? undefined : onCancel} label={title} className="dlg-confirm" returnFocusRef={returnFocusRef}>
+    <Dialog open={open} onClose={loading ? undefined : onCancel} label={title} className="dlg-confirm dlg-standard-confirm" returnFocusRef={returnFocusRef}>
       <h3>{title}</h3>
       {children && <span className="dlg-sub">{children}</span>}
       {confirmText !== undefined && (

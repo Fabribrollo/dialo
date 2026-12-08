@@ -13,6 +13,7 @@ import { getCommunityRoles } from '../services/communityRolesService.js';
 import * as channels from '../services/channelsService.js';
 import { useSocket } from '../hooks/useSocket.js';
 import CommunityLayout from '../components/communities/CommunityLayout.jsx';
+import { notificationsStore } from '../components/shell/notificationsStore.js';
 
 const chatMock=vi.hoisted(()=>vi.fn(()=>null));
 vi.mock('../components/communities/CommunityDashboard.jsx', async () => { const { Link } = await import('react-router'); return { default: ({ comunidad, onLeave }) => <>{onLeave && <button type="button" onClick={onLeave}>Abandonar comunidad</button>}<Link to={`/comunidades/${comunidad.id}/canales`}>Ver canales</Link><Link to={`/comunidades/${comunidad.id}/integrantes`}>Ver integrantes</Link></> }; });
@@ -289,4 +290,47 @@ it('público sin VER muestra bloqueo sin ofrecer pedir acceso ni montar mensajes
   items=[{...text,bloqueado:true,misPermisos:[]}];show();
   expect(await screen.findByText('Canal bloqueado')).toBeInTheDocument();
   expect(screen.queryByText('Solicitar acceso')).not.toBeInTheDocument();expect(chatMock).not.toHaveBeenCalled();
+});
+
+it('en móvil la búsqueda vive en la barra del canal de texto y desaparece al pasar a voz', async () => {
+  const previousMedia = window.matchMedia;
+  window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  try {
+    const view = show();
+    const header = await screen.findByRole('banner');
+    const search = await within(header).findByRole('button', { name: 'Buscar en la conversación' });
+    expect(screen.getAllByRole('button', { name: 'Buscar en la conversación' })).toHaveLength(1);
+    expect(search).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(search);
+    expect(search).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(within(header).getByRole('button', { name: 'Canales' }));
+    fireEvent.click(await screen.findByRole('link', { name: 'charla' }));
+    await screen.findByText('Panel de llamada de charla');
+    expect(within(header).queryByRole('button', { name: 'Buscar en la conversación' })).not.toBeInTheDocument();
+    view.unmount();
+  } finally {
+    if (previousMedia) window.matchMedia = previousMedia;
+    else delete window.matchMedia;
+  }
+});
+
+it('la lista de comunidades muestra el contador de notificaciones en el encabezado', async () => {
+  const previousMedia = window.matchMedia;
+  window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  const open = vi.fn();
+  const previous = notificationsStore.get();
+  try {
+    notificationsStore.set({ noLeidas: 4, abrir: open });
+    const view = show('/comunidades');
+    const header = await screen.findByRole('banner');
+    const bell = within(header).getByRole('button', { name: 'Notificaciones: 4 sin leer' });
+    fireEvent.click(bell);
+    expect(open).toHaveBeenCalledWith(bell);
+    expect(within(header).getByRole('button', { name: 'Crear comunidad' })).toBeInTheDocument();
+    view.unmount();
+  } finally {
+    notificationsStore.set(previous);
+    if (previousMedia) window.matchMedia = previousMedia;
+    else delete window.matchMedia;
+  }
 });

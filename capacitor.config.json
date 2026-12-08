@@ -1,0 +1,8 @@
+{
+  "appId": "ar.com.dialo.debug",
+  "appName": "Dialo",
+  "webDir": "apps/frontend/dist",
+  "server": {
+    "url": "https://dialo.com.ar"
+  }
+}

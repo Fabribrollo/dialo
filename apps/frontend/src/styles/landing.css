@@ -240,3 +240,11 @@
 @media (prefers-reduced-motion: reduce) { .landing-inicio .landing-bajar i { animation: none; transform: none; opacity: 1; } }
 
 @media (max-width: 760px), (pointer: coarse) { .landing-inicio .landing-bajar { display: none; } }
+
+@media (max-width: 760px) {
+  .landing-nav :is(.landing-entrar, .landing-boton),
+  .landing-acciones > .landing-boton,
+  .landing-cta-alt { min-height: 44px; }
+  .landing-nav .landing-entrar,
+  .landing-cta-alt { display: inline-flex; align-items: center; }
+}

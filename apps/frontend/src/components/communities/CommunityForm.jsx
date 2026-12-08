@@ -31,7 +31,7 @@ function Tile({ nombre, url, size }) {
   );
 }
 
-export default function CommunityForm({ comunidad }) {
+export default function CommunityForm({ comunidad, compact = false }) {
   const navigate = useNavigate();
   const { remember, removed } = useCommunities();
   const [nombre, setNombre] = useState(comunidad?.nombre ?? '');
@@ -137,7 +137,7 @@ export default function CommunityForm({ comunidad }) {
   const cancelPath = saved.current ? `/comunidades/${saved.current.id}` : '/comunidades';
 
   return (
-    <div className="cf-grid">
+    <div className={compact ? "cf-grid cf-compact" : "cf-grid"}>
       <div>
         {blocked ? (
           <Card className="cf-panel cf-in">
@@ -167,7 +167,7 @@ export default function CommunityForm({ comunidad }) {
             {error && <div className="cf-notice"><Notice tone="error" title={error.message} />{error.details?.length > 0 && <ul>{error.details.map((d, i) => <li key={i}>{d.message}</li>)}</ul>}</div>}
             <fieldset className="cf-fields" disabled={busy}>
             <div className="cf-sec">
-              <span className="cf-hd"><span className="cf-n">1</span><span className="cf-t">Nombre</span></span>
+              <span className="cf-hd">{!compact && <span className="cf-n">1</span>}<span className="cf-t">Nombre</span></span>
               <div className="cf-body">
                 <label className={`inp cf-name ${nameError ? 'inp-error' : ''}`}>
                   <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={64} placeholder="Ej. Taller de Redes" aria-label="Nombre de la comunidad" aria-invalid={Boolean(nameError)} autoFocus disabled={busy} />
@@ -177,7 +177,7 @@ export default function CommunityForm({ comunidad }) {
               </div>
             </div>
             <div className="cf-sec">
-              <span className="cf-hd"><span className="cf-n">2</span><span className="cf-t" id="cf-priv">Privacidad</span></span>
+              <span className="cf-hd">{!compact && <span className="cf-n">2</span>}<span className="cf-t" id="cf-priv">Privacidad</span></span>
               <div className="cf-body cf-opts" role="radiogroup" aria-labelledby="cf-priv">
                 {[['PUBLICA', 'Pública', 'publica', 'Cualquiera puede ver el nombre y la imagen'], ['PRIVADA', 'Privada', 'privado', 'Solo la ven sus integrantes']].map(([valor, texto, icono, detalle]) => (
                   <label key={valor} className={`cf-opt pr ${tipo === valor ? 'cf-opt-on' : ''}`}>
@@ -190,7 +190,7 @@ export default function CommunityForm({ comunidad }) {
               </div>
             </div>
             <div className="cf-sec">
-              <span className="cf-hd"><span className="cf-n">3</span><span className="cf-t">Imagen</span></span>
+              <span className="cf-hd">{!compact && <span className="cf-n">3</span>}<span className="cf-t">Imagen</span></span>
               <div className="cf-body cf-img">
                 <span className="cf-tile-wrap">
                   <Tile nombre={nombre} url={currentImage} size="84" />
@@ -214,7 +214,7 @@ export default function CommunityForm({ comunidad }) {
         )}
       </div>
 
-      <section className="cf-preview" aria-label="Vista previa">
+      {!compact && <section className="cf-preview" aria-label="Vista previa">
         <span className="cf-preview-label">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.8" /></svg>
           Vista previa
@@ -232,7 +232,7 @@ export default function CommunityForm({ comunidad }) {
             </span>
           </span>
         </Card>
-      </section>
+      </section>}
     </div>
   );
 }

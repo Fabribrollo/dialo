@@ -10,3 +10,8 @@
 .icc-mute { position: absolute; top: 12px; right: 12px; z-index: 4; width: 30px; height: 30px; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; }
 .icc button:focus-visible { outline: 2px solid #c2adff; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .icc { animation: none; } }
+
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 550px) {
+  .icc-mute { width: 44px; height: 44px; }
+  .icc-actions { gap: clamp(8px, 5vw, 22px); }
+}

@@ -2,6 +2,11 @@ const tiempo = (m) => {
   const t = Date.parse(m.fechaCreacion);
   return Number.isNaN(t) ? 0 : t;
 };
+export function canContinueMessageGroup(previous, current) {
+  if (!previous || previous.registroLlamada || current.registroLlamada) return false;
+  return tiempo(current) - tiempo(previous) < 5 * 60 * 1000;
+}
+
 const antes = (a, b) => tiempo(a) - tiempo(b) || a.id - b.id;
 
 function ordenada(lista) {

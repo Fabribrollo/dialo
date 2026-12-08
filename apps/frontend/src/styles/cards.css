@@ -1,5 +1,9 @@
 /* Tarjeta de ajustes compartida: perfil, notificaciones, moderación y registros usan la misma superficie y encabezado. */
-.set-card { position: relative; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 26px; background: linear-gradient(150deg, rgba(var(--glass-tint), calc(var(--glass-a) + .2)), rgba(var(--glass-tint), calc(var(--glass-b) + .3))); box-shadow: inset 0 1.5px 1px -.5px rgba(255, 255, 255, calc(.95 * var(--spec))), inset 0 0 0 1px rgba(255, 255, 255, calc(.7 * var(--spec) + .03)), 0 12px 32px -22px light-dark(rgba(38, 20, 82, .4), rgba(0, 0, 0, .6)); backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6); }
+.set-card {
+  position: relative; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column;
+  gap: var(--space-4); padding: var(--space-5); border-radius: var(--r-card);
+  background: var(--surface-raised); box-shadow: var(--edge-raised), var(--shadow-card);
+}
 .set-head { display: flex; flex-direction: column; gap: 4px; }
 .set-head h2 { margin: 0; font-family: var(--font-display); font-size: 18px; letter-spacing: -.02em; line-height: 1.2; }
 .set-head p { margin: 0; font-size: 13px; line-height: 1.45; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
@@ -11,4 +15,4 @@
 .set-icon { width: 44px; height: 44px; border-radius: 14px; flex: none; display: grid; place-items: center; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); background: light-dark(rgba(19, 19, 22, .05), rgba(242,241,245,0.057)); transition: background-color .2s, color .2s; }
 .set-icon.on { color: #fff; background: var(--acc); }
 .mod-stack { display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 880px; }
-@media (max-width: 600px) { .set-card { position: relative; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 26px; background: linear-gradient(150deg, rgba(var(--glass-tint), calc(var(--glass-a) + .2)), rgba(var(--glass-tint), calc(var(--glass-b) + .3))); box-shadow: inset 0 1.5px 1px -.5px rgba(255, 255, 255, calc(.95 * var(--spec))), inset 0 0 0 1px rgba(255, 255, 255, calc(.7 * var(--spec) + .03)), 0 12px 32px -22px light-dark(rgba(38, 20, 82, .4), rgba(0, 0, 0, .6)); backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6); } .mod-stack { gap: 14px; } }
+@media (max-width: 600px) { .set-card { padding: var(--space-4); } .mod-stack { gap: var(--space-3); } }

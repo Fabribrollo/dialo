@@ -39,3 +39,42 @@
   .shell-chat .chd-actions { display: none; }
   .shell-chat .chd > :not(.chd-head) { padding: 0 16px; }
 }
+
+.chl-order { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.chl-move {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: light-dark(rgba(19, 19, 22, .06), rgba(239, 237, 246, .08));
+  color: var(--ink);
+  cursor: pointer;
+}
+.chl-move:disabled { opacity: .35; cursor: default; }
+.chl-move-up svg { transform: rotate(180deg); }
+.chl-move:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
+
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 550px) {
+  .chl .chl-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'channel edit' 'visibility order';
+    gap: 4px 10px;
+    padding: 8px;
+  }
+  .chl .chl-row:not(.chl-dnd) { grid-template-areas: 'channel channel' 'visibility visibility'; }
+  .chl .chl-grip { display: none; }
+  .chl .chl-link { grid-area: channel; min-height: 44px; gap: 8px; }
+  .chl .chl-row > .cd-ch-priv { grid-area: visibility; align-self: center; }
+  .chl .chl-order { grid-area: order; justify-self: end; }
+  .chl .chl-edit {
+    grid-area: edit;
+    justify-self: end;
+    margin-left: 0;
+    opacity: 1;
+  }
+  .chl :is(.chl-move, .chl-edit) { width: 44px; height: 44px; }
+}

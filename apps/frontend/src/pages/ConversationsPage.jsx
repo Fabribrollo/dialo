@@ -9,7 +9,6 @@ import LatestMessages from '../components/chat/LatestMessages.jsx';
 import {useDraftMap} from '../context/DraftsContext.jsx';
 import {useReadChat} from '../context/ChatStateContext.jsx';
 import PrivateCallScene from '../components/calls/PrivateCallScene.jsx';
-import CallBarSlot from '../components/calls/CallBarSlot.jsx';
 import CallRecord from '../components/chat/CallRecord.jsx';
 import MentionPicker from '../components/chat/MentionPicker.jsx';
 import { usePrivateCall } from '../context/PrivateCallContext.jsx';
@@ -24,7 +23,7 @@ import { useMessages } from '../hooks/useMessages.js';
 import { useAutoOlder } from '../hooks/useAutoOlder.js';
 import { useConversations } from '../context/ConversationsContext.jsx';
 import { getConversation } from '../services/conversationsService.js';
-import { distanciaAlFinal, fijarDistanciaAlFinal, formatDay } from '../utils/chat.js';
+import { distanciaAlFinal, fijarDistanciaAlFinal, formatDay, canContinueMessageGroup } from '../utils/chat.js';
 import { EVENTS } from '../constants/events.js';
 import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -118,17 +117,18 @@ function Chat({ id, draft, setDraft }) {
   const mensajes = useMemo(() => history.messages, [history.messages, buscar]);
   const filas = useMemo(() => {
     let lastDay = '';
-    let lastAuthor = null;
+    let previous = null;
     return groupAttachmentMessages(mensajes).map((m) => {
       const day = formatDay(m.fechaCreacion);
       const divider = day !== lastDay;
-      const first = divider || m.idAutor !== lastAuthor;
+      const unread = m.id === reading.firstUnread || m.album?.some(item => item.id === reading.firstUnread);
+      const first = divider || unread || previous?.idAutor !== m.idAutor || !canContinueMessageGroup(previous, m);
       lastDay = day;
-      lastAuthor = m.idAutor;
+      previous = m;
       const own = m.idAutor === usuario.id;
       return (
         <Fragment key={m.id}>
-          {divider && <li className="day-sep">{day}</li>}{(m.id===reading.firstUnread||m.album?.some(item=>item.id===reading.firstUnread))&&<li className="unread-separator">Mensajes nuevos</li>}
+          {divider && <li className="day-sep">{day}</li>}{unread && <li className="unread-separator">Mensajes nuevos</li>}
           <>{m.album?<AttachmentAlbum messages={m.album} own={own} first={first}/>:<ChatMessage mensaje={m} own={own} first={first} connected={connected}
             onEdit={own ? editar : undefined} onDelete={own ? setDeleting : undefined} />}</>
         </Fragment>
@@ -199,7 +199,6 @@ function Chat({ id, draft, setDraft }) {
       </header>
       <PrivateCallScene idConversacion={id}/><PinnedMessages/>
       <div className="dm-body">
-        <CallBarSlot />
         <div className="dm-scroll" ref={viewport} onScroll={reading.onScroll}>
           <SearchResults value={buscar} onChange={setBuscar} search={search} author={(m) => m.idAutor === usuario.id ? usuario.nombreVisible : chat?.otroUsuario?.nombreVisible} />
         <MediaGalleryProvider messages={history.messages} onDelete={id=>setDeleting(id)} canDelete={m=>m.idAutor===usuario.id&&!m.registroLlamada} connected={connected}><ol className="dm-list" aria-label="Historial de mensajes">

@@ -98,10 +98,10 @@
   transition: transform .5s cubic-bezier(.3, 1.4, .4, 1), width .5s; }
 .auth-switch.lado-crear .auth-switch-thumb { transform: translateX(100%); }
 
-.auth-swap { animation: auth-swap .45s cubic-bezier(.2, .9, .3, 1) both; }
-.auth-swap.desde-entrar { --dx: -24px; }
-.auth-swap.desde-crear { --dx: 24px; }
-@keyframes auth-swap { from { opacity: 0; transform: translateX(var(--dx, 0)); filter: blur(4px); } }
+.auth-swap:not(:has(.screen-skeleton)) { animation: auth-swap var(--motion-enter) var(--motion-ease) both; }
+.auth-swap.desde-entrar { --dx: -8px; }
+.auth-swap.desde-crear { --dx: 8px; }
+@keyframes auth-swap { from { opacity: 0; transform: translateX(var(--dx, 0)); } }
 
 .auth-stage-card .auth-form { width: 100%; gap: 16px; }
 .auth-stage-card .auth-head { gap: 4px; margin: 8px 0 6px; }
@@ -123,7 +123,7 @@
   .auth-stage-card { width: calc(100% - 72px); padding: 24px 20px 24px; border-radius: 30px; margin-top: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .auth-stage-card, .auth-stage-glow, .auth-swap, .auth-paso { animation: none; }
+  .auth-stage-card, .auth-stage-glow, .auth-swap:not(:has(.screen-skeleton)), .auth-paso { animation: none; }
   .auth-stage-card, .auth-switch-thumb, .auth-pasos i::after { transition: none; }
 }
 

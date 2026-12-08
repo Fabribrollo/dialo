@@ -1,3 +1,4 @@
+import CommunityDisclosure from '../components/ui/CommunityDisclosure.jsx';
 import { SkeletonRows } from '../components/ui/Skeleton.jsx';
 import { hasCommunityPermission } from '../utils/permissionCatalog.js';
 import { useCommunityDetail } from '../components/communities/CommunityLayout.jsx';
@@ -16,19 +17,11 @@ import { useCommunityCollection } from '../hooks/useCommunityCollection.js';
 import * as service from '../services/invitationsService.js';
 import { invitationStatus } from '../utils/invitations.js';
 const STATES = { ACTIVA: 'Activa', REVOCADA: 'Revocada', VENCIDA: 'Vencida', AGOTADA: 'Agotada' };
-function InvitationRow({ invitacion, idComunidad, onRevoked }) {
+function InvitationRow({ invitacion, idComunidad, onRevoked, compact, now }) {
   const [confirm, setConfirm] = useState(false);
   const trigger = useRef(null);
   const alive = useRef(false);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    if (!invitacion.fechaExpiracion) return;
-    const delay = new Date(invitacion.fechaExpiracion).getTime() - Date.now();
-    if (delay <= 0) { setNow(Date.now()); return; }
-    const timer = setTimeout(() => setNow(Date.now()), Math.min(delay + 20, 2_147_483_647));
-    return () => clearTimeout(timer);
-  }, [invitacion.fechaExpiracion]);
   const status = invitationStatus(invitacion, now);
   const sub = [
     invitacion.usosMaximos === null ? `${invitacion.usos} usos` : `${invitacion.usos} de ${invitacion.usosMaximos} usos`,
@@ -38,7 +31,7 @@ function InvitationRow({ invitacion, idComunidad, onRevoked }) {
     <span className="ci-ic"><Icon name="enlace" size={18} stroke={2} /></span>
     <span className="ci-text"><span className="ci-code">{invitacion.codigo}</span><span className="li-sub">{sub}</span></span>
     {status !== 'ACTIVA' && <span className="bdg bdg-base">{STATES[status]}</span>}
-    <CopyInvitationLink codigo={invitacion.codigo} disabled={status !== 'ACTIVA'} />
+    {(!compact || status === 'ACTIVA') && <CopyInvitationLink codigo={invitacion.codigo} disabled={status !== 'ACTIVA'} />}
     {status === 'ACTIVA' && <button ref={trigger} type="button" className="li-quiet ci-revoke pr" aria-label="Revocar invitación" onClick={() => setConfirm(true)}>Revocar</button>}
     {confirm && <CommunityActionDialog title="¿Revocar esta invitación?" description="El enlace dejará de permitir nuevos ingresos. Las personas que ya ingresaron conservarán su membresía."
       confirmLabel="Revocar invitación" returnFocusRef={trigger} onClose={() => setConfirm(false)} onConfirm={async () => {
@@ -53,6 +46,21 @@ export default function CommunityInvitationsPage() {
   const detail = useCommunityDetail();
   const permitted = hasCommunityPermission(detail.comunidad,'GESTIONAR_INVITACIONES');
   const list = useCommunityCollection(id, service.getInvitations, permitted);
+  const compact = detail.inCommunitySheet;
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const current = Date.now();
+    const next = list.items.reduce((soonest, item) => {
+      const expires = item.fechaExpiracion ? new Date(item.fechaExpiracion).getTime() : 0;
+      return expires > current ? Math.min(soonest, expires) : soonest;
+    }, Infinity);
+    const delay = Number.isFinite(next) ? Math.min(next - current + 20, 2_147_483_647) : null;
+    const timer = delay === null ? null : setTimeout(() => setNow(Date.now()), delay);
+    return () => { if (timer !== null) clearTimeout(timer); };
+  }, [list.items, now]);
+  const currentTime = Math.max(now, Date.now());
+  const active = compact ? list.items.filter((item) => invitationStatus(item, currentTime) === 'ACTIVA') : list.items;
+  const previous = compact ? list.items.filter((item) => invitationStatus(item, currentTime) !== 'ACTIVA') : [];
   const [duration, setDuration] = useState('24'), [uses, setUses] = useState(''), [abierto, setAbierto] = useState(false);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [usesError, setUsesError] = useState('');
   const pending = useRef(false), alive = useRef(false), operation = useRef(0);
@@ -76,6 +84,16 @@ export default function CommunityInvitationsPage() {
     } catch (e) { if (alive.current && version === operation.current) setError(e.message); }
     finally { if (version === operation.current) { pending.current = false; if (alive.current) setBusy(false); } }
   }
+  const renderInvitations = (items) => items.length > 0 && (
+    <Card as="ul" className={compact ? 'community-flat-list invitation-compact-list' : ''}>
+      {items.map((inv) => <InvitationRow key={inv.id} invitacion={inv} idComunidad={id} now={currentTime} compact={compact}
+        onRevoked={(revoked) => {
+          list.mutate((old) => old.map((item) => item.id === revoked ? { ...item, estado: 'REVOCADA' } : item));
+          setNotice('Invitación revocada.');
+        }} />)}
+    </Card>
+  );
+
   return <>
       {!permitted ? <Notice tone="error" title="Tu rol no permite administrar invitaciones." /> : <>
         {detail.error && <Notice tone="error" title="No se pudo actualizar la comunidad." actionLabel="Reintentar" onAction={detail.reload} />}
@@ -97,12 +115,12 @@ export default function CommunityInvitationsPage() {
         {notice && <Notice tone="exito" title={notice} />}
         {list.error && <Notice tone="error" title={list.error.message} actionLabel="Reintentar" onAction={list.reload} />}
         {list.loading ? <SkeletonRows rows={3} avatar={0} action label="Cargando invitaciones…" /> :
-          list.items.length > 0 && <Card as="ul">{list.items.map((inv) => <InvitationRow key={inv.id} invitacion={inv} idComunidad={id}
-            onRevoked={(revoked) => {
-              list.mutate((old) => old.map((item) => item.id === revoked ? { ...item, estado: 'REVOCADA' } : item));
-              setNotice('Invitación revocada.');
-            }} />)}</Card>}
-        {!list.loading && !list.error && list.items.length === 0 && <span className="cm-state">No hay invitaciones creadas.</span>}
+          renderInvitations(compact ? active : list.items)}
+        {compact && !list.loading && previous.length > 0 && (
+          <CommunityDisclosure label={'Invitaciones anteriores (' + previous.length + ')'}>{renderInvitations(previous)}</CommunityDisclosure>
+        )}
+        {!list.loading && !list.error && (compact ? !active.length : !list.items.length)
+          && <span className="cm-state">{compact ? 'No hay invitaciones activas.' : 'No hay invitaciones creadas.'}</span>}
       </>}
   </>;
 }

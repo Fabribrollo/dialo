@@ -1,14 +1,14 @@
 :root {
   color-scheme: light;
-  --acc: light-dark(#6A3CF5, #7a4dff);
+  --acc: light-dark(#6335e5, #7241eb);
   /* El acento como texto necesita más luz sobre fondos oscuros. */
-  --acc-text: light-dark(#6A3CF5, #b69aff);
+  --acc-text: light-dark(#5930c5, #c5afff);
   --ink: light-dark(#131316, #efedf6);
-  --ink-2: light-dark(rgba(19, 19, 22, .56), rgba(239,237,246,0.56));
+  --ink-2: light-dark(#62596d, #c5b9d1);
   --ink-3: light-dark(rgba(19, 19, 22, .5), rgba(239,237,246,0.5));
-  --bg: light-dark(#ECEDF0, #24222b);
-  --bg-board: light-dark(#E0E1E6, #201e26);
-  --chat-bg: light-dark(#F9F9FB, #28272f);
+  --bg: light-dark(#efedf3, #211e28);
+  --bg-board: light-dark(#e7e2ed, #1d1924);
+  --chat-bg: light-dark(#f8f7fb, #25212e);
   --av-bg: light-dark(#D8D9DF, #1d1b23);
   --danger: #D7263D;
   --danger-text: light-dark(#B4142C, #ff7f80);
@@ -21,6 +21,41 @@
   --r-row: 18px;
   --r-input: 16px;
   --r-menu: 24px;
+  --r-card: 24px;
+  --r-dialog: 26px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --size-touch: 44px;
+  --text-small: 12px;
+  --text-label: 13px;
+  --text-body: 15px;
+  --text-input: 16px;
+  --text-section: 18px;
+  --text-dialog: 20px;
+  --text-mobile-title: 30px;
+  --surface-plain: light-dark(#fff, #2c2636);
+  --surface-raised: light-dark(#faf8fd, #292432);
+  --surface-field: light-dark(#fff, #332c3e);
+  --surface-selected: light-dark(#eee6fa, #40334f);
+  --line-subtle: light-dark(#e7dfef, #4b4158);
+  --line-field: light-dark(#dcd4e5, #5a4e68);
+  --glass-edge: light-dark(#ffffffee, #ffffff24);
+  --glass-blur: blur(18px) saturate(1.3);
+  --overlay-scrim: light-dark(#24203655, #13101cc9);
+  --shadow-card: 0 8px 20px -15px light-dark(#26183466, #000a);
+  --shadow-overlay: 0 24px 60px -20px light-dark(#2113347a, #000b);
+  --edge-raised: inset 0 1px var(--glass-edge), inset 0 0 0 1px var(--line-subtle);
+  --motion-fast: 160ms;
+  --motion-enter: 300ms;
+  --motion-exit: 220ms;
+  --motion-lens: 600ms;
+  --motion-ease: cubic-bezier(.2, .8, .25, 1);
+  --motion-spring: cubic-bezier(.3, 1.35, .45, 1);
+  --focus-line: 2px solid var(--acc-text);
 }
 
 :root[data-theme=oscuro] { color-scheme: dark; }

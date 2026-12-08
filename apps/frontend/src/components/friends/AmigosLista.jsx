@@ -1,3 +1,4 @@
+import { useMobileLayout } from '../../hooks/useMobileLayout.js';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { openConversation } from '../../services/conversationsService.js';
@@ -14,6 +15,7 @@ import { presenciaDe, textoPresencia } from '../../utils/presence.js';
 
 export function AmigosLista({ friends }) {
   const navigate = useNavigate();
+  const mobile = useMobileLayout();
   const { remember } = useConversations();
   const [filtro, setFiltro] = useState('');
   const [eliminando, setEliminando] = useState(null);
@@ -54,7 +56,11 @@ export function AmigosLista({ friends }) {
             }}>
               <Icon name="mensajes" size={15} stroke={2} />Conversar
             </BotonAccion>
-            <button type="button" className="li-quiet pr" aria-label={`Eliminar a ${usuario.nombreVisible} de tus amigos`} onClick={() => setEliminando(usuario)}>Eliminar</button>
+            {mobile ? <details className="mobile-disclosure friend-actions">
+              <summary aria-label={'Opciones de ' + usuario.nombreVisible}><Icon name="puntos" size={19} /></summary>
+              <button type="button" className="li-quiet pr" aria-label={`Eliminar a ${usuario.nombreVisible} de tus amigos`} onClick={() => setEliminando(usuario)}>Eliminar</button>
+            </details> : <button type="button" className="li-quiet pr" aria-label={`Eliminar a ${usuario.nombreVisible} de tus amigos`} onClick={() => setEliminando(usuario)}>Eliminar</button>}
+
           </ListRow>
         ))}
       </Card>

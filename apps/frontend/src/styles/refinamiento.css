@@ -21,3 +21,8 @@
 .pp-more-menu{left:0;right:0;width:auto;bottom:calc(100% + 6px)}
 .pp-more-menu .mi{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:none;cursor:pointer;text-align:left;width:100%}
 .pp-more-menu .mi:first-child{color:var(--danger-text)}
+
+.public-profile-name { display: grid; gap: var(--space-1); min-width: 0; }
+.profile-card-v2 .public-profile-identity { margin-top: 0; }
+.profile-card-v2 .public-profile-identity > .av { margin-top: calc(-1 * var(--space-4)); }
+.profile-card-v2 .public-profile-name { margin-top: 0; }

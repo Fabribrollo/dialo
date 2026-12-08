@@ -95,10 +95,17 @@ export default function ActivityCenter({ panelTarget, onOpenChange }) {
   const titulo = useId();
   useEffect(() => {
     onOpenChange?.(open);
-    notificationsStore.set({ expanded: open });
-    if (open) {
-      closeButton.current?.focus();
-    } else if (origen.current?.isConnected) origen.current.focus();
+    notificationsStore.set({ expanded: open, cerrar: open ? () => setOpen(false) : null });
+    const frame = requestAnimationFrame(() => {
+      if (open) {
+        closeButton.current?.focus();
+        return;
+      }
+      const button = origen.current;
+      origen.current = null;
+      if (button?.isConnected && button.getClientRects().length) button.focus();
+    });
+    return () => cancelAnimationFrame(frame);
   }, [open, onOpenChange]);
   const closeButton = useRef(null);
   useEffect(() => {
@@ -260,8 +267,8 @@ export default function ActivityCenter({ panelTarget, onOpenChange }) {
     }
   }
 
-  async function abrirPanel() {
-    origen.current = document.activeElement instanceof HTMLElement ? document.activeElement : trigger.current;
+  async function abrirPanel(button = trigger.current) {
+    origen.current = button;
     setOpen(true);
     setCargando(true);
     await load();
@@ -270,15 +277,15 @@ export default function ActivityCenter({ panelTarget, onOpenChange }) {
 
   const abrirRefPanel = useRef(abrirPanel);
   abrirRefPanel.current = abrirPanel;
-  useEffect(() => { notificationsStore.set({ noLeidas: data.noLeidas, abrir: () => abrirRefPanel.current() }); }, [data.noLeidas]);
-  useEffect(() => () => notificationsStore.set({ noLeidas: 0, abrir: null, expanded: false }), []);
+  useEffect(() => { notificationsStore.set({ noLeidas: data.noLeidas, abrir: (button) => abrirRefPanel.current(button) }); }, [data.noLeidas]);
+  useEffect(() => () => notificationsStore.set({ noLeidas: 0, abrir: null, cerrar: null, expanded: false }), []);
 
   const contador = data.noLeidas > 99 ? '99+' : data.noLeidas;
   const etiqueta = `Notificaciones: ${error && !data.items.length ? 'sin conexión' : `${data.noLeidas} sin leer`}`;
 
   return (
     <>
-      <button type="button" ref={trigger} className="lg pr act-bell" onClick={abrirPanel} aria-label={etiqueta} aria-haspopup="dialog" aria-expanded={open}>
+      <button type="button" ref={trigger} className="lg pr act-bell" onClick={(event) => abrirPanel(event.currentTarget)} aria-label={etiqueta} aria-haspopup="dialog" aria-expanded={open}>
         <Icon name="campana" size={19} stroke={2} />
         {data.noLeidas > 0 && <span className="act-count" aria-hidden="true">{contador}</span>}
       </button>

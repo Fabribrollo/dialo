@@ -7,7 +7,7 @@
 .message-resource{position:relative;max-width:100%;min-width:0}.message-resource>.message-options{position:absolute;right:6px;top:6px;z-index:2}
 /* Un solo contenedor reúne autor, cita, contenido, reacciones y hora. */
 .message-bubble{position:relative;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;min-width:86px;max-width:100%;padding:10px 12px 7px;border-radius:17px;background:light-dark(#fff, #2a2931);box-shadow:0 2px 8px light-dark(#25173e0c, rgba(0,0,0,0.115));color:light-dark(#19171f, #efedf6);overflow-wrap:anywhere}
-.message-bubble.bubble-other{border-top-left-radius:8px}.bubble-text{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;padding-inline-end:20px}.bubble-text a{color:light-dark(#7044e4, #af9cff);overflow-wrap:anywhere}.bubble-author{font-size:12px;color:light-dark(#7044d1, #b59aff);padding-inline-end:24px;line-height:1.4}.message-bubble>.message-options{position:absolute;right:4px;top:4px;z-index:2}.message-bubble>.message-options .message-options-trigger{background:transparent;width:26px;height:24px}.message-bubble>.message-options .message-options-trigger:hover,.message-bubble>.message-options .message-options-trigger[aria-expanded=true]{background:#7445ff15}.bubble-footer{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 12px;min-width:0}.bubble-meta{margin-inline-start:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;font-size:10px;line-height:1.4;color:light-dark(#625a6f, #c4bcd1);min-width:0}.bubble-meta time{white-space:nowrap}.bubble-meta .msg-edited,.bubble-meta .message-pinned{font-size:10px;margin:0;padding:0;color:inherit}.bubble-footer .message-reactions{margin:0;gap:3px}.bubble-footer .message-reactions button{font-size:12px;min-height:25px;padding:2px 7px;background:light-dark(#f4f0fc, #26242d)}.message-bubble .message-quote{margin:0;padding:7px 10px;background:#7445ff0b;border-radius:7px;border-left-width:3px;box-sizing:border-box}.bubble-media>.attachment-card{max-width:100%;width:100%;border-radius:11px;background:transparent;box-shadow:none;border:0;padding:0;margin:0}.bubble-media>.message-options{background:light-dark(#ffffffd9, rgba(42,41,49,0.851));border-radius:50%;right:7px;top:7px}.bubble-media .bubble-text{padding:2px 2px 0}.message-bubble>.msg-deleted{box-shadow:none;padding:0;border-radius:0;font-size:13px}.bubble-album{width:100%;padding:5px;gap:5px}.bubble-album>.bubble-author,.bubble-album>.message-quote{margin:4px 5px 0}.bubble-album .attachment-album{background:transparent;border:0;box-shadow:none;padding:0;border-radius:12px;overflow:visible}.bubble-album .attachment-album-grid{border-radius:12px;gap:3px}.bubble-album .bubble-footer{padding:0 6px 2px}.bubble-album .album-caption{padding:7px 7px 2px}.msg>.msg-col{max-width:min(560px,100%);gap:0}.msg.msg-author>.msg-col{max-width:min(560px,calc(100% - 50px))}.msg.attachment-album-message>.msg-col{max-width:min(380px,100%)}.msg.attachment-album-message.msg-author>.msg-col{max-width:min(380px,calc(100% - 50px))}.msg-col:has(.bubble-media){width:min(360px,86%)}.msg .bubble-media .attachment-preview{max-height:360px;object-fit:contain}.lm-bub{border-radius:17px;border-bottom-right-radius:6px}
+.bubble-text{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;padding-inline-end:20px}.bubble-text a{color:light-dark(#7044e4, #af9cff);overflow-wrap:anywhere}.bubble-author{font-size:12px;color:light-dark(#7044d1, #b59aff);padding-inline-end:24px;line-height:1.4}.message-bubble>.message-options{position:absolute;right:4px;top:4px;z-index:2}.message-bubble>.message-options .message-options-trigger{background:transparent;width:26px;height:24px}.message-bubble>.message-options .message-options-trigger:hover,.message-bubble>.message-options .message-options-trigger[aria-expanded=true]{background:#7445ff15}.bubble-footer{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 12px;min-width:0}.bubble-meta{margin-inline-start:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;font-size:10px;line-height:1.4;color:light-dark(#625a6f, #c4bcd1);min-width:0}.bubble-meta time{white-space:nowrap}.bubble-meta .msg-edited,.bubble-meta .message-pinned{font-size:10px;margin:0;padding:0;color:inherit}.bubble-footer .message-reactions{margin:0;gap:3px}.bubble-footer .message-reactions button{font-size:12px;min-height:25px;padding:2px 7px;background:light-dark(#f4f0fc, #26242d)}.message-bubble .message-quote{margin:0;padding:7px 10px;background:#7445ff0b;border-radius:7px;border-left-width:3px;box-sizing:border-box}.bubble-media>.attachment-card{max-width:100%;width:100%;border-radius:11px;background:transparent;box-shadow:none;border:0;padding:0;margin:0}.bubble-media>.message-options{background:light-dark(#ffffffd9, rgba(42,41,49,0.851));border-radius:50%;right:7px;top:7px}.bubble-media .bubble-text{padding:2px 2px 0}.message-bubble>.msg-deleted{box-shadow:none;padding:0;border-radius:0;font-size:13px}.bubble-album{width:100%;padding:5px;gap:5px}.bubble-album>.bubble-author,.bubble-album>.message-quote{margin:4px 5px 0}.bubble-album .attachment-album{background:transparent;border:0;box-shadow:none;padding:0;border-radius:12px;overflow:visible}.bubble-album .attachment-album-grid{border-radius:12px;gap:3px}.bubble-album .bubble-footer{padding:0 6px 2px}.bubble-album .album-caption{padding:7px 7px 2px}.msg>.msg-col{max-width:min(560px,100%);gap:0}.msg.msg-author>.msg-col{max-width:min(560px,calc(100% - 50px))}.msg.attachment-album-message>.msg-col{max-width:min(380px,100%)}.msg.attachment-album-message.msg-author>.msg-col{max-width:min(380px,calc(100% - 50px))}.msg-col:has(.bubble-media){width:min(360px,86%)}.msg .bubble-media .attachment-preview{max-height:360px;object-fit:contain}.lm-bub{border-radius:17px;border-bottom-right-radius:6px}
 /* El acceso al final ocupa su propia fila antes del compositor y su cita. */
 .dm-body>.latest-message-row{position:relative;flex:none;display:flex;justify-content:flex-end;padding:4px 20px 0;z-index:5}.latest-message-row>.latest-messages.lg{position:relative;inset:auto;transform:none;max-width:100%;padding:8px 12px;font-size:11px;white-space:normal}.reply-composer{margin:0 0 6px;padding:9px 12px;border-radius:16px 16px 9px 9px;flex:none}.reply-composer>span{flex:1}.reply-composer b{overflow-wrap:anywhere}.reply-composer button{display:grid;place-items:center;line-height:1;padding:0}
 @media(max-width:600px){.dm-body>.latest-message-row{padding:4px 12px 0}.message-bubble{padding:9px 10px 6px;border-radius:15px}.bubble-text{font-size:14px}.msg-col:has(.bubble-media){width:min(340px,92%)}.bubble-album{padding:4px}.bubble-meta{font-size:10px}.message-bubble .msg-edit{width:100%}}
@@ -17,27 +17,67 @@
 .latest-message-row .latest-messages svg{transform:none}
 
 .latest-message-row>.latest-messages.lg{width:38px;height:38px;min-width:38px;padding:0;display:grid;place-items:center;border-radius:50%;position:relative}.latest-count{position:absolute;right:-4px;top:-7px;background:var(--acc);color:white;border-radius:10px;font-size:10px;padding:2px 5px}.message-options-trigger{opacity:0;transition:opacity .15s}.message-bubble:hover>.message-options .message-options-trigger,.message-bubble:focus-within>.message-options .message-options-trigger,.album-cell:hover .message-options-trigger,.album-cell:focus-within .message-options-trigger,.message-options-trigger[aria-expanded=true]{opacity:1}.message-bubble>.message-options .message-options-trigger{background:linear-gradient(90deg,transparent,light-dark(#fff9, rgba(42,41,49,0.6)))}@media(hover:none),(pointer:coarse){.message-options-trigger{opacity:1}}
-.message-bubble.bubble-own{border-radius:22px;border-top-right-radius:8px;background:color-mix(in srgb,var(--acc) 92%,transparent);color:#fff;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45),inset 0 -5px 9px -6px rgba(0,0,0,.175),0 4.2px 11.2px -4.2px color-mix(in srgb,var(--acc) 38%,transparent)}
-.message-bubble.bubble-own .bubble-text{font-weight:500}
-.bubble-own :is(.bubble-text a,.chat-mention){color:#fff;text-decoration:underline;background:none}
-.bubble-own .bubble-meta,.bubble-own>.msg-deleted{color:rgba(255,255,255,.78)}
-.bubble-own .message-quote{background:rgba(255,255,255,.16);border-left-color:rgba(255,255,255,.7);color:#fff}
-.bubble-own .message-reactions button{background:rgba(255,255,255,.18);color:#fff}
-.bubble-own .message-reactions .reaction-own{background:rgba(255,255,255,.34)}
-.bubble-own :is(.voice-message-icon,.voice-speed){background:rgba(255,255,255,.18);color:#fff}
-.bubble-own :is(.voice-play,.voice-track>span,.poll-card small){color:rgba(255,255,255,.85)}
-.bubble-own .voice-track input{accent-color:#fff}
-.message-bubble.bubble-other{border-radius:22px;border-top-left-radius:8px}
-.message-bubble.bubble-own:has(>.msg-deleted){background:none;color:light-dark(rgba(19,19,22,.5), rgba(239,237,246,.55));box-shadow:inset 0 0 0 1px light-dark(rgba(19,19,22,.12), rgba(255,255,255,.14))}
-.message-bubble.bubble-own:has(>.msg-deleted)>.msg-deleted,.message-bubble.bubble-own:has(>.msg-deleted) .bubble-meta{color:inherit;font-style:italic}
-.bubble-text{position:relative}
-.bubble-spacer{display:inline-flex;gap:5px;height:0;margin-inline-start:10px;font-size:10px;line-height:1;visibility:hidden;pointer-events:none;user-select:none}
-.bubble-meta.bubble-meta-inline{position:absolute;right:0;bottom:-1px;margin:0;flex-wrap:nowrap;white-space:nowrap}
-.bubble-footer:empty{display:none}
-.message-bubble.bubble-media>.message-options{background:transparent;border-radius:0}
-.message-bubble.bubble-own.bubble-media:has(.attachment-format){background:light-dark(#fff,#302e38);color:var(--ink);box-shadow:0 5px 18px -10px light-dark(#24194533,rgba(0,0,0,.36))}
-.message-bubble.bubble-own.bubble-media:has(.attachment-format) :is(.bubble-meta,.bubble-meta time,.msg-edited,.message-pinned){color:light-dark(rgba(19,19,22,.5),rgba(239,237,246,.55))}
-.message-bubble.bubble-own.bubble-media:has(.attachment-format) .bubble-text{color:var(--ink)}
+.message-bubble {
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--r-card);
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: none;
+  gap: var(--space-1);
+}
+.message-bubble.bubble-own {
+  border-top-right-radius: 8px;
+  background: var(--surface-selected);
+}
+.message-bubble.bubble-other { border-top-left-radius: 8px; }
+.message-bubble .bubble-text {
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+.message-bubble :is(.bubble-text a, .chat-mention) {
+  color: var(--acc-text);
+  text-decoration: underline;
+}
+.message-bubble .bubble-meta { color: var(--ink-2); font-size: 11px; }
+.message-bubble .message-quote {
+  background: var(--surface-plain);
+  border-inline-start-color: var(--acc);
+  color: var(--ink-2);
+}
+.message-bubble :is(.message-quote b, .bubble-author) { color: var(--acc-text); }
+.message-bubble .bubble-footer .message-reactions button { background: var(--surface-plain); }
+.message-bubble .bubble-footer .message-reactions .reaction-own {
+  background: var(--surface-selected);
+  border-color: var(--acc);
+}
+.message-bubble.bubble-own:has(> .msg-deleted) {
+  background: transparent;
+  color: var(--ink-2);
+}
+.message-bubble > .msg-deleted { color: var(--ink-2); }
+.message-bubble.bubble-own:is(.bubble-media, .bubble-album) {
+  background: var(--surface-raised);
+}
+.message-bubble.bubble-media > .message-options { background: transparent; border-radius: 0; }
+.message-bubble.bubble-album { padding: 5px; }
+.bubble-album .attachment-album-grid { gap: var(--space-1); }
+.bubble-album .album-tile { border-radius: 12px; background: var(--surface-plain); }
+.bubble-album .album-tile:focus-visible { outline: var(--focus-line); outline-offset: -3px; }
+.message-bubble :is(.voice-message-icon, .voice-speed) {
+  background: var(--surface-selected);
+  color: var(--acc-text);
+}
+.message-bubble .voice-play { color: var(--acc-text); }
+.message-bubble .voice-track > span { color: var(--ink-2); }
+.message-bubble .voice-track input { accent-color: var(--acc); }
+.lm .lm-bub.lm-rev {
+  background: var(--surface-selected);
+  border-radius: var(--r-card);
+  border-top-right-radius: 8px;
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--line-subtle);
+  opacity: 1;
+}
 
 .shell .msg:not(.msg-right)>.msg-col{margin-inline-start:0}
 .shell .msg.msg-author:not(.msg-right)>.msg-col{margin-inline-start:8px}

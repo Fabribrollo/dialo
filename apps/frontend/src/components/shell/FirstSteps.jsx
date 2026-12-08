@@ -1,3 +1,4 @@
+import { useMobileLayout } from '../../hooks/useMobileLayout.js';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useCommunities } from '../../context/CommunitiesContext.jsx';
@@ -20,6 +21,7 @@ export function codigoDeEnlace(texto) {
 
 export default function FirstSteps() {
   const navigate = useNavigate();
+  const mobile = useMobileLayout();
   const [enlace, setEnlace] = useState('');
   const [error, setError] = useState('');
   const unirme = (e) => {
@@ -28,6 +30,15 @@ export default function FirstSteps() {
     if (!codigo) { setError('Ese enlace no es una invitación de Dialo.'); return; }
     navigate(invitationPath(codigo));
   };
+  const invitationForm = (
+    <form className={mobile ? "fs-card fs-invite-form" : "fs-card"} onSubmit={unirme}>
+          {!mobile && <><span className="fs-ic"><Icon name="enlace" size={20} stroke={2} /></span><b>Unirme con un enlace</b></>}
+          <label className="sr-only" htmlFor="fs-enlace">Enlace de invitación</label>
+          <input id="fs-enlace" className="fs-input" placeholder="Pegá el enlace" value={enlace} aria-invalid={Boolean(error)} aria-describedby={error ? 'fs-error' : undefined} onChange={(e) => { setEnlace(e.target.value); setError(''); }} />
+          {error && <span id="fs-error" className="fs-error" role="alert">{error}</span>}
+          <Button size="sm" variant="secundario" type="submit" disabled={!enlace.trim()}>Unirme</Button>
+        </form>
+  );
   return (
     <section className="fs" aria-labelledby="fs-title">
       <h1 id="fs-title" className="dsp fs-title">Empezá por tu gente</h1>
@@ -37,7 +48,7 @@ export default function FirstSteps() {
           <span className="fs-ic"><Icon name="amigos" size={20} stroke={2} /></span>
           <b>Buscar personas</b>
           <span>Encontrá a alguien por su usuario y empezá a chatear.</span>
-          <Button size="sm" onClick={() => navigate('/amigos')}>Buscar</Button>
+          <Button size="sm" onClick={() => navigate('/amigos', { state: { buscarPersonas: true } })}>Buscar</Button>
         </div>
         <div className="fs-card">
           <span className="fs-ic"><Icon name="comunidades" size={20} stroke={2} /></span>
@@ -45,14 +56,11 @@ export default function FirstSteps() {
           <span>Armá un espacio con canales de texto y de voz.</span>
           <Button size="sm" variant="secundario" onClick={() => navigate('/comunidades/nueva')}>Crear</Button>
         </div>
-        <form className="fs-card" onSubmit={unirme}>
-          <span className="fs-ic"><Icon name="enlace" size={20} stroke={2} /></span>
-          <b>Unirme con un enlace</b>
-          <label className="sr-only" htmlFor="fs-enlace">Enlace de invitación</label>
-          <input id="fs-enlace" className="fs-input" placeholder="Pegá el enlace" value={enlace} aria-invalid={Boolean(error)} aria-describedby={error ? 'fs-error' : undefined} onChange={(e) => { setEnlace(e.target.value); setError(''); }} />
-          {error && <span id="fs-error" className="fs-error" role="alert">{error}</span>}
-          <Button size="sm" variant="secundario" type="submit" disabled={!enlace.trim()}>Unirme</Button>
-        </form>
+        {mobile ? <details className="mobile-disclosure fs-invite">
+          <summary><Icon name="enlace" size={18} /><span>Tengo una invitación</span><Icon name="chevron" size={16} /></summary>
+          {invitationForm}
+        </details> : invitationForm}
+
       </div>
     </section>
   );

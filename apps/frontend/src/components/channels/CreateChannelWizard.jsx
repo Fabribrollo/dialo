@@ -1,3 +1,4 @@
+import MobileStepCaption from '../ui/MobileStepCaption.jsx';
 import {useUnsavedChanges} from '../../context/UnsavedChangesContext.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createChannel, suggestChannel } from '../../services/channelsService.js';
@@ -87,13 +88,14 @@ export default function CreateChannelWizard({ idComunidad, onCreated, onCancel, 
       <nav className="ccw-side" aria-label="Pasos">
         <span className="dsp ccw-title">Nuevo canal</span>
         {PASOS.map((label, i) => (
-          <button key={label} type="button" className={`ccw-step pr ${paso === i ? 'ccw-step-on' : ''}`} aria-current={paso === i ? 'step' : undefined}
+          <button key={label} type="button" className={`ccw-step pr ${paso === i ? 'ccw-step-on' : ''}`} aria-current={paso === i ? 'step' : undefined} aria-label={label}
             disabled={i > paso || paso === 4 || busy} onClick={() => setPaso(i)}>
-            <span className={`ccw-num ${i < paso ? 'ccw-num-done' : paso === i ? 'ccw-num-on' : ''}`}>{i < paso ? <Icon name="check" size={14} stroke={3} /> : i + 1}</span>{label}
+            <span className={`ccw-num ${i < paso ? 'ccw-num-done' : paso === i ? 'ccw-num-on' : ''}`}>{i < paso ? <Icon name="check" size={14} stroke={3} /> : i + 1}</span><span className="ccw-step-label">{label}</span>
           </button>
         ))}
       </nav>
       <div className="ccw-main">
+        {paso < PASOS.length && <MobileStepCaption current={paso + 1} total={PASOS.length} label={PASOS[paso]} />}
         {paso === 0 && <div className="ccw-step-body ccw-rise">
           <h2 className="dsp ccw-h">¿Qué tipo de canal?</h2>
           <div className="ccw-tiles" role="radiogroup" aria-label="Tipo de canal">

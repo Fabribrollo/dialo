@@ -17,6 +17,7 @@
     "dev:desktop": "npm run dev -w apps/desktop"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
     "concurrently": "^10.0.5",
     "jsdom": "26.1.0"
   },
@@ -30,6 +31,8 @@
     "electron@44.11.5": true
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
     "koffi": "^3.3.8"
   }
 }

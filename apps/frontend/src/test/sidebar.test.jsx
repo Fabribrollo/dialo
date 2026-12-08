@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { expect, it, vi } from 'vitest';
 import Sidebar from '../components/shell/Sidebar.jsx';
@@ -44,15 +44,18 @@ it('el filtro Comunidades filtra el lateral y suma la fila Comunidades', () => {
 it('notificaciones reemplaza el contenido lateral y Escape devuelve la lista y el foco', async () => {
   render(<MemoryRouter initialEntries={['/conversaciones/7']}><Sidebar /></MemoryRouter>);
   const bell = screen.getByRole('button', {name:/Notificaciones:/});
-  bell.focus(); fireEvent.click(bell);
+  // jsdom no calcula rectángulos de layout. La campana sigue visible al cerrar el panel.
+  vi.spyOn(bell, 'getClientRects').mockReturnValue([new DOMRect(0, 0, 44, 44)]);
+  bell.focus();
+  fireEvent.click(bell);
   const sidebar = screen.getByRole('complementary');
   const panel = within(sidebar).getByRole('dialog', {name:'Notificaciones'});
   expect(panel).toHaveAttribute('aria-modal','false');
   expect(screen.queryByRole('textbox',{name:'Buscar'})).not.toBeInTheDocument();
   expect(screen.queryByRole('link',{name:/Cande Ríos/})).not.toBeInTheDocument();
-  expect(screen.getByRole('button',{name:'Volver'})).toHaveFocus();
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Volver' })).toHaveFocus());
   fireEvent.keyDown(document,{key:'Escape'});
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.getByRole('textbox',{name:'Buscar'})).toBeInTheDocument();
-  expect(bell).toHaveFocus();
+  await waitFor(() => expect(bell).toHaveFocus());
 });
