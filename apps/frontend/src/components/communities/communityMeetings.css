@@ -80,3 +80,9 @@
   .mt-item .mt-rsvp { flex-wrap: wrap; }
   .mt-item .mt-title { overflow-wrap: anywhere; }
 }
+
+.mt-mail { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding: 12px 14px; border-radius: 18px; background: light-dark(rgba(19, 19, 22, .03), rgba(242, 241, 245, .04)); }
+.mt-mail-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mt-mail-text b { font-size: 14px; }
+.mt-mail-text small { font-size: 12.5px; line-height: 1.4; color: light-dark(rgba(19, 19, 22, .64), rgba(239, 237, 246, .64)); overflow-wrap: anywhere; }
+.mt-mail .notice { flex-basis: 100%; }

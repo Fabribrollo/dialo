@@ -2,6 +2,9 @@ import CommunityDisclosure from '../ui/CommunityDisclosure.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useSocket } from '../../hooks/useSocket.js';
+import { useAuth } from '../../hooks/useAuth.js';
+import { api } from '../../services/api.js';
+import '../../styles/moderation.css';
 import { EVENTS } from '../../constants/events.js';
 import { getCommunityRoles } from '../../services/communityRolesService.js';
 import { cancelMeeting, createMeeting, getMeetings, setMeetingAttendance, updateMeeting } from '../../services/meetingsService.js';
@@ -181,7 +184,30 @@ function MeetingItem({ comunidad, reunion, onEdit, onCancel, onError, compact })
   </li>;
 }
 
+// Preferencia de la cuenta: vale para las reuniones de todas las comunidades.
+function MeetingEmailToggle() {
+  const { usuario, setUsuario } = useAuth() ?? {};
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const activo = Boolean(usuario?.preferencias?.reunionesPorCorreo);
+  async function cambiar() {
+    setBusy(true); setError('');
+    try {
+      const { usuario: u } = await api.patch('/users/me/preferences', { reunionesPorCorreo: !activo });
+      setUsuario(u);
+    } catch (e) { setError(e.message); } finally { setBusy(false); }
+  }
+  return <div className="mt-mail">
+    <span className="mt-mail-text">
+      <b id="mt-mail-label">Avisarme por correo</b>
+      <small>Te mandamos la invitación para tu calendario y un recordatorio el día antes{usuario?.correo ? ` a ${usuario.correo}` : ''}.</small>
+    </span>
+    <button type="button" className={`md-sw ${activo ? 'md-sw-on' : ''}`} role="switch" aria-checked={activo} aria-labelledby="mt-mail-label" disabled={busy} onClick={cambiar}><span /></button>
+    {error && <Notice tone="error" title={error} />}
+  </div>;
+}
+
 export default function CommunityMeetings({ comunidad, canales, enDialogo = false }) {
+  const { usuario } = useAuth() ?? {};
   const meetings = useMeetings(comunidad.id);
   const [form, setForm] = useState(null);
   const [cancelando, setCancelando] = useState(null);
@@ -215,6 +241,7 @@ export default function CommunityMeetings({ comunidad, canales, enDialogo = fals
         onEdit={(x) => { setAviso(''); setForm({ reunion: x }); }} onCancel={(x) => { setError(''); setCancelando(x); }} />)}
     </ul>}
     {meetings.items.length > VISIBLES && <button type="button" className="lnk cd-more" onClick={() => setTodas((v) => !v)}>{todas ? 'Ver menos' : `Ver las ${meetings.items.length}`}</button>}
+    {!meetings.loading && !meetings.error && usuario && <MeetingEmailToggle />}
     {form && <MeetingForm comunidad={comunidad} canales={voz} reunion={form.reunion} onClose={() => setForm(null)}
       onSaved={(_, editada) => { setForm(null); setAviso(editada ? 'Cambios guardados.' : 'Reunión agendada. Avisamos a los invitados.'); meetings.reload(); }} />}
     <ConfirmDialog open={Boolean(cancelando)} title={`¿Cancelar «${cancelando?.titulo ?? ''}»?`} confirmLabel="Cancelar reunión" cancelLabel="Volver"

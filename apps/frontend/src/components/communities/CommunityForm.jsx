@@ -12,6 +12,7 @@ import Notice from '../ui/Notice.jsx';
 import { COMMUNITY_ROLES } from '../../pages/CommunitiesPage.jsx';
 import './communityForm.css';
 import SaveBar from '../ui/SaveBar.jsx';
+import ImageCropper from '../ui/ImageCropper.jsx';
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -37,6 +38,7 @@ export default function CommunityForm({ comunidad, compact = false }) {
   const [nombre, setNombre] = useState(comunidad?.nombre ?? '');
   const [tipo, setTipo] = useState(comunidad?.tipo ?? 'PRIVADA');
   const [imagen, setImagen] = useState(null);
+  const [recorte, setRecorte] = useState(null);
   const [preview, setPreview] = useState('');
   const [imageError, setImageError] = useState('');
   const [error, setError] = useState(null);
@@ -73,14 +75,14 @@ export default function CommunityForm({ comunidad, compact = false }) {
   function selectImage(event) {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!IMAGE_TYPES.includes(file.type) || file.size > 2 * 1024 * 1024) {
-      setImageError('Elegí una imagen JPG, PNG o WebP de hasta 2 MB.');
-      event.target.value = '';
+    event.target.value = '';
+    // El recorte sale en JPG de 512 px, asi que el original puede pesar mas.
+    if (!IMAGE_TYPES.includes(file.type) || file.size > 10 * 1024 * 1024) {
+      setImageError('Elegí una imagen JPG, PNG o WebP de hasta 10 MB.');
       return;
     }
-    setImagen(file);
     setImageError('');
-    setBlocked(false);
+    setRecorte(file);
   }
 
   function done(target) {
@@ -161,6 +163,8 @@ export default function CommunityForm({ comunidad, compact = false }) {
               <Button variant="secundario" onClick={() => done(saved.current)}>{editing ? 'Dejar la anterior' : 'Seguir sin imagen'}</Button>
             </div>
             <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" hidden aria-label="Elegir otra imagen" onChange={selectImage} />
+          {recorte && <ImageCropper file={recorte} aspect={1} ancho={512} titulo="Ajustar imagen de la comunidad"
+            onCancel={() => setRecorte(null)} onConfirm={(f) => { setImagen(f); setRecorte(null); setBlocked(false); }} />}
           </Card>
         ) : (
           <Card as="form" id="comunidad-form" className="cf-form cf-in" onSubmit={submit} aria-busy={busy} noValidate>
@@ -198,6 +202,8 @@ export default function CommunityForm({ comunidad, compact = false }) {
                 </span>
                 <div className="cf-img-btns">
                   <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" hidden aria-label={uploadLabel} onChange={selectImage} />
+          {recorte && <ImageCropper file={recorte} aspect={1} ancho={512} titulo="Ajustar imagen de la comunidad"
+            onCancel={() => setRecorte(null)} onConfirm={(f) => { setImagen(f); setRecorte(null); setBlocked(false); }} />}
                   <Button variant="secundario" disabled={busy} onClick={() => fileInput.current.click()}><Icon name="subir" size={15} stroke={2.2} />{uploadLabel}</Button>
                   {(imagen || imageError) && <button type="button" className="li-quiet cf-quit" onClick={clearImage}>Quitar</button>}
                 </div>

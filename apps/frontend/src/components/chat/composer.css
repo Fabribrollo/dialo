@@ -10,3 +10,6 @@
 .composer-bar textarea::placeholder { color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
 .composer-bar:focus-within { box-shadow: inset 0 0 0 .5px light-dark(rgba(255, 255, 255, .6), rgba(255,255,255,0.06)), 0 0 0 2.5px var(--acc); }
 .composer-bar .ib[disabled] { opacity: .42; cursor: not-allowed; }
+/* Toda la barra invita a escribir, no solo la linea del campo. */
+.composer-bar { cursor: text; }
+.composer-bar button, .composer-bar [role="button"] { cursor: pointer; }

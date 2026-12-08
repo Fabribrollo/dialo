@@ -8,6 +8,7 @@ import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import Notice from '../ui/Notice.jsx';
 import CommunityTile from '../ui/CommunityTile.jsx';
+import ImageCropper from '../ui/ImageCropper.jsx';
 import '../ui/badge.css';
 import '../channels/createChannelWizard.css';
 import './createCommunityWizard.css';
@@ -68,6 +69,7 @@ export default function CreateCommunityWizard() {
   const [nombre, setNombre] = useState('');
   const [tipo, setTipo] = useState('PRIVADA');
   const [imagen, setImagen] = useState(null);
+  const [recorte, setRecorte] = useState(null);
   const [preview, setPreview] = useState('');
   const [pensando, setPensando] = useState(false);
   const [ajustando, setAjustando] = useState(false);
@@ -188,8 +190,8 @@ export default function CreateCommunityWizard() {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    if (!IMAGE_TYPES.includes(file.type) || file.size > 2 * 1024 * 1024) { setError('Elegí una imagen JPG, PNG o WebP de hasta 2 MB.'); return; }
-    setImagen(file); setError('');
+    if (!IMAGE_TYPES.includes(file.type) || file.size > 10 * 1024 * 1024) { setError('Elegí una imagen JPG, PNG o WebP de hasta 10 MB.'); return; }
+    setError(''); setRecorte(file);
   }
 
   async function crear() {
@@ -449,6 +451,8 @@ export default function CreateCommunityWizard() {
             <span className="ccm-avatar-ic"><Icon name="subir" size={15} stroke={2.2} /></span>
           </button>
           <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" hidden aria-label="Elegir imagen" onChange={elegirImagen} />
+          {recorte && <ImageCropper file={recorte} aspect={1} ancho={512} titulo="Ajustar imagen de la comunidad"
+            onCancel={() => setRecorte(null)} onConfirm={(f) => { setImagen(f); setRecorte(null); }} />}
           <div className="ccm-identity-fields">
             <span className="inp ccm-title-inp">
               <input aria-label="Nombre" placeholder="Nombre de la comunidad" value={nombre} maxLength={64} onChange={e => setNombre(e.target.value)} disabled={busy || incierto} />

@@ -10,6 +10,8 @@ import { useSocket } from '../hooks/useSocket.js';
 import CommunityLayout from '../components/communities/CommunityLayout.jsx';
 import CommunityEditPage from '../pages/CommunityEditPage.jsx';
 
+// En jsdom la imagen no carga: el recorte se confirma solo con el mismo archivo.
+vi.mock('../components/ui/ImageCropper.jsx', async () => { const { useEffect } = await import('react'); return { default: ({ file, onConfirm }) => { useEffect(() => { onConfirm(file); }, []); return null; } }; });
 vi.mock('../components/communities/CommunityDashboard.jsx', async () => { const { Link } = await import('react-router'); return { default: ({ comunidad, onLeave }) => <>{onLeave && <button type="button" onClick={onLeave}>Abandonar comunidad</button>}<Link to={`/comunidades/${comunidad.id}/canales`}>Ver canales</Link><Link to={`/comunidades/${comunidad.id}/integrantes`}>Ver integrantes</Link></> }; });
 vi.mock('../hooks/useSocket.js', () => ({ useSocket: vi.fn() }));
 vi.mock('../services/communitiesService.js', () => ({

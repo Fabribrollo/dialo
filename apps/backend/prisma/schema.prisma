@@ -804,6 +804,7 @@ model ReunionComunidad {
   rolesBase           RolComunidad[] @default([]) @map("roles_base")
   recordatorioEnviado Boolean        @default(false) @map("recordatorio_enviado")
   inicioAvisado       Boolean        @default(false) @map("inicio_avisado")
+  correoDiaAntes      Boolean        @default(false) @map("correo_dia_antes")
   fechaCancelacion    DateTime?      @map("fecha_cancelacion")
   fechaCreacion       DateTime       @default(now()) @map("fecha_creacion")
 
