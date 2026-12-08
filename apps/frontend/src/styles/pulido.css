@@ -286,3 +286,6 @@
   }
   .pcs-on:fullscreen .pcs-mobile-header { display: none; }
 }
+/* Sin scroll de mas: la pagina entera nunca scrollea y adentro solo hay scroll vertical si el contenido no entra. */
+html:has(.shell),body:has(.shell){overflow:hidden;overscroll-behavior:none}
+.shell :is(.page-body,.shell-right,.dm-scroll,.side-list,.message-search-scroll,.sic-dir-body,.act-list){overflow-x:hidden}
