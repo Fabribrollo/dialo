@@ -385,13 +385,10 @@ it('la barra deja cortar la pantalla compartida desde otra página', () => {
 });
 
 it('el panel derecho del canal de texto muestra la llamada de voz y deja unirse', async () => {
-  const { default: VoiceSidePanel } = await import('../components/calls/VoiceSidePanel.jsx');
-  const { RightPanelContext } = await import('../components/shell/RightPanel.jsx');
-  const slot = document.createElement('div');
-  document.body.append(slot);
+  const { default: VoiceSection } = await import('../components/calls/VoiceSidePanel.jsx');
   getCallParticipants.mockResolvedValue({ items: Array.from({ length: 7 }, (_, i) => ({ usuario: usuario(i + 1, `P${i + 1}`) })) });
-  render(<MemoryRouter><RightPanelContext.Provider value={slot}><VoiceSidePanel canales={[canal]} base="/comunidades/4/canales" /></RightPanelContext.Provider></MemoryRouter>);
-  const panel = within(slot);
+  const { container } = render(<MemoryRouter><VoiceSection canales={[canal]} base="/comunidades/4/canales" /></MemoryRouter>);
+  const panel = within(container);
   expect(await panel.findByText('P5')).toBeInTheDocument();
   expect(panel.queryByText('P6')).not.toBeInTheDocument();
   fireEvent.click(panel.getByRole('button', { name: /2 más/ }));
@@ -399,7 +396,6 @@ it('el panel derecho del canal de texto muestra la llamada de voz y deja unirse'
   expect(panel.getByRole('link', { name: 'charla' })).toHaveAttribute('href', '/comunidades/4/canales/2');
   fireEvent.click(panel.getByRole('button', { name: 'Unirme a la llamada' }));
   expect(call.entrar).toHaveBeenCalledWith(canal);
-  slot.remove();
 });
 
 function SceneMarker(){useCallScene('/comunidades/4/canales/2',true);return null;}

@@ -5,7 +5,6 @@ import { useCallParticipants } from '../../hooks/useCallParticipants.js';
 import Avatar, { AvatarGroup } from '../ui/Avatar.jsx';
 import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
-import RightPanel from '../shell/RightPanel.jsx';
 import { unirParticipantes } from './CallPanel.jsx';
 import './calls.css';
 
@@ -18,13 +17,13 @@ function estadoDe(p) {
   return null;
 }
 
-export default function VoiceSidePanel({ canales, base }) {
+export default function VoiceSection({ canales = [], base, accion }) {
   const call = useCall();
   if (!call || !canales.length) return null;
-  return <VoicePanel call={call} canales={canales} base={base} />;
+  return <VoicePanel call={call} canales={canales} base={base} accion={accion} />;
 }
 
-function VoicePanel({ call, canales, base }) {
+function VoicePanel({ call, canales, base, accion }) {
   const canal = canales.find((c) => c.id === call.canal?.id) ?? canales[0];
   const participantes = useCallParticipants(canal.id);
   const [abierta, setAbierta] = useState(false);
@@ -34,9 +33,11 @@ function VoicePanel({ call, canales, base }) {
   const resto = personas.length - VISIBLES;
 
   return (
-    <RightPanel label={`Llamada de ${canal.nombre}`}>
-      <div className="vsp">
-        <Link to={`${base}/${canal.id}`} className="vsp-title"><Icon name="canalVoz" size={17} stroke={2} />{canal.nombre}</Link>
+    <section className="vsp" aria-label={`Llamada de ${canal.nombre}`}>
+        <div className="vsp-head">
+          <Link to={`${base}/${canal.id}`} className="vsp-title"><Icon name="canalVoz" size={17} stroke={2} />{canal.nombre}</Link>
+          {accion}
+        </div>
         {personas.length === 0 ? <span className="vsp-empty">Todavía no hay nadie conectado</span> : (
           <ul className="vsp-list" aria-label={`En ${canal.nombre}`}>
             {visibles.map((p) => {
@@ -63,7 +64,6 @@ function VoicePanel({ call, canales, base }) {
         {enEste
           ? <Button variant="oscuro" className="vsp-join" onClick={call.salir}>Salir</Button>
           : <Button variant="oscuro" className="vsp-join" onClick={() => call.entrar(canal)}>Unirme a la llamada</Button>}
-      </div>
-    </RightPanel>
+    </section>
   );
 }

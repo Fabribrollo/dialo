@@ -38,7 +38,8 @@
 .dlg[open] { animation: motion-layer-in var(--motion-enter) var(--motion-ease); }
 .dlg.community-sheet[open] { --layer-distance: 20px; }
 .dlg[open]::backdrop { animation: motion-backdrop-in var(--motion-enter) var(--motion-ease); }
-.menu, .message-menu, .chat-row-menu, .cn-menu {
+/* Los desplegables de canales y de la comunidad abren como siempre, sin esta entrada. */
+.menu:not(.cn-menu, .chr-menu), .message-menu, .chat-row-menu {
   animation: motion-layer-in var(--motion-fast) var(--motion-ease);
 }
 .shell-right:not(.ssp-in, .ssp-out) { animation: motion-view-in var(--motion-enter) var(--motion-ease); }

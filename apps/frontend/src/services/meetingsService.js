@@ -7,5 +7,3 @@ export const updateMeeting = (id, idReunion, body) => api.patch(`${base(id)}/${i
 export const cancelMeeting = (id, idReunion) => api.delete(`${base(id)}/${idReunion}`);
 export const setMeetingAttendance = (id, idReunion, asiste) => api.put(`${base(id)}/${idReunion}/attendance`, { asiste });
 export const suggestMeeting = (id, descripcion) => api.post(`${base(id)}/suggestion`, { descripcion });
-export const getMeetingSettings = (id) => api.get(`${base(id)}/settings`);
-export const saveMeetingSettings = (id, body) => api.put(`${base(id)}/settings`, body);

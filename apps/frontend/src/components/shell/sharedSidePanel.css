@@ -1,15 +1,16 @@
 /* Panel de compartido que se esconde hacia la derecha. */
-@keyframes ssp-out { to { transform: translateX(110%); opacity: 0; } }
-@keyframes ssp-in { from { transform: translateX(110%); opacity: 0; } }
-.shell-right.ssp-out { animation: ssp-out var(--motion-exit) var(--motion-ease) forwards; pointer-events: none; }
-.shell-right.ssp-in { animation: ssp-in var(--motion-enter) var(--motion-ease); }
-.ssp-hide { position: absolute; }
+@keyframes ssp-out { to { flex-basis: 0; margin-left: -16px; opacity: 0; } }
+@keyframes ssp-in { from { flex-basis: 0; margin-left: -16px; opacity: 0; } }
+aside.shell-right.ssp-out { animation: ssp-out .26s cubic-bezier(.4, 0, .2, 1) forwards; pointer-events: none; overflow: hidden; }
+aside.shell-right.ssp-in { animation: ssp-in .26s cubic-bezier(.4, 0, .2, 1); overflow: hidden; }
+.shell-right.ssp-out > *, .shell-right.ssp-in > * { min-width: 296px; box-sizing: border-box; }
 .ssp-hide svg { transform: rotate(-90deg); }
-.sic-solo .sic-head { padding-right: 48px; }
 .ssp-hide:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
-  .shell-right.ssp-out, .shell-right.ssp-in { animation: none; }
+  aside.shell-right.ssp-out, aside.shell-right.ssp-in { animation: none; }
 }
-.profile-card-v2.sic-solo .ssp-hide { top: 20px; right: 20px; }
+.ssp-float { position: absolute; top: 20px; right: 20px; z-index: 1; }
+.ssp-voice { align-self: stretch; text-align: left; padding: 20px 18px 18px; }
+.ssp-voice .vsp { flex: none; }
 .ssp-sheet { width: 520px; max-height: calc(100dvh - 32px); overflow-y: auto; }
 .ssp-sheet .sic-solo { box-shadow: none; background: none; padding: 0; }

@@ -4,7 +4,6 @@ import AdministrationLog from '../components/communities/AdministrationLog.jsx';
 import {useUnsavedChanges} from '../context/UnsavedChangesContext.jsx';
 import { hasCommunityPermission } from '../utils/permissionCatalog.js';
 import BlockedMessages from '../components/communities/BlockedMessages.jsx';
-import MeetingSettings from '../components/communities/MeetingSettings.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../services/api.js';
 import { useParams, useSearchParams } from 'react-router';
@@ -156,7 +155,6 @@ export default function CommunityModerationPage() {
       : actual === 'pendientes' ? <ContentReviewInbox key={`review-${id}`} id={id} onCount={setPendientes} />
       : actual === 'bloqueados' ? <BlockedMessages key={`blocked-${id}`} id={id} />
       : actual === 'reglas' ? <ModerationSettings key={`settings-${id}`} detail={detail} />
-      : actual === 'reuniones' ? <MeetingSettings key={`meetings-${id}`} id={id} />
       : <AdministrationLog key={`log-${id}`} id={id} />}
   </div>;
 }

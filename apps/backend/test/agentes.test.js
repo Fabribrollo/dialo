@@ -152,7 +152,7 @@ test('un token de lectura no ofrece enviar_mensaje', async () => {
   const { token } = await crearAgente(ana);
   const cliente = await conectar(token);
   const { tools } = await cliente.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ['buscar_personas', 'canales', 'leer_mensajes', 'mis_comunidades']);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['buscar_personas', 'canales', 'cancelar_recordatorio', 'crear_recordatorio', 'leer_mensajes', 'mis_comunidades', 'mis_recordatorios', 'resumir_canal']);
   const r = await cliente.callTool({ name: 'enviar_mensaje', arguments: { idCanal: general.id, contenido: 'hola' } });
   assert.equal(r.isError, true);
 });
@@ -228,4 +228,67 @@ test('con privados lee y envía solo a amigos y marca vía agente', async () => 
 
   const ajena = await prisma.conversacionPrivada.create({ data: carla.id < beto.id ? { idUsuarioA: carla.id, idUsuarioB: beto.id } : { idUsuarioA: beto.id, idUsuarioB: carla.id } });
   assert.match((await llamar(lectura, 'leer_privado', { idConversacion: ajena.id })).error, /^NOT_PARTICIPANT/);
+});
+
+const enMinutos = (minutos) => new Date(Date.now() + minutos * 60_000).toISOString();
+const liberarAgentes = () => prisma.tokenAgente.updateMany({ where: { idUsuario: ana.id }, data: { fechaRevocacion: new Date() } });
+
+test('resumir_canal devuelve los mensajes de las últimas horas del más viejo al más nuevo', async () => {
+  await liberarAgentes();
+  const resumen = await prisma.canal.create({ data: { idComunidad: comunidad.id, nombre: 'resumen', posicion: 2 } });
+  await prisma.mensaje.create({ data: { idCanal: resumen.id, idAutor: beto.id, contenido: 'viejo', fechaCreacion: new Date(Date.now() - 30 * 3600_000) } });
+  await prisma.mensaje.create({ data: { idCanal: resumen.id, idAutor: beto.id, contenido: 'primero', fechaCreacion: new Date(Date.now() - 2 * 3600_000) } });
+  await prisma.mensaje.create({ data: { idCanal: resumen.id, idAutor: ana.id, contenido: 'segundo' } });
+  const cliente = await conectar((await crearAgente(ana)).token);
+  const r = await llamar(cliente, 'resumir_canal', { idCanal: resumen.id });
+  assert.equal(r.cantidad, 2);
+  assert.equal(r.completo, true);
+  assert.match(r.mensajes, /beto_agentes: primero\n.*ana_agentes: segundo$/);
+  assert.match((await llamar(cliente, 'resumir_canal', { idCanal: secreto.id })).error, /^CHANNEL_/);
+});
+
+test('recordatorios: crear, listar, cancelar y respetar permisos y tope', async () => {
+  await liberarAgentes();
+  const lectura = await conectar((await crearAgente(ana)).token);
+  const creado = await llamar(lectura, 'crear_recordatorio', { texto: 'tomar agua', cuando: enMinutos(30) });
+  assert.deepEqual(creado.destino, { tipo: 'yo' });
+  assert.match((await llamar(lectura, 'crear_recordatorio', { texto: 'x', cuando: enMinutos(0) })).error, /^INVALID_REMINDER_DATE/);
+  assert.match((await llamar(lectura, 'crear_recordatorio', { texto: 'x', cuando: enMinutos(5), idCanal: general.id })).error, /^AGENT_CANNOT_SEND/);
+  const envio = await conectar((await crearAgente(ana, { permiso: 'enviar' })).token);
+  assert.match((await llamar(envio, 'crear_recordatorio', { texto: 'x', cuando: enMinutos(5), idConversacion: 1 })).error, /^AGENT_NO_PRIVATE/);
+  assert.match((await llamar(envio, 'crear_recordatorio', { texto: 'x', cuando: enMinutos(5), idCanal: secreto.id })).error, /^CHANNEL_|^NO_/);
+  const enCanal = await llamar(envio, 'crear_recordatorio', { texto: 'reunión en 5', cuando: enMinutos(5), idCanal: general.id });
+  assert.equal(enCanal.destino.nombre, 'general');
+  const lista = await llamar(lectura, 'mis_recordatorios');
+  assert.deepEqual(lista.map((r) => r.id), [enCanal.id, creado.id]);
+  assert.deepEqual(await llamar(lectura, 'cancelar_recordatorio', { idRecordatorio: creado.id }), { cancelado: creado.id });
+  assert.match((await llamar(lectura, 'cancelar_recordatorio', { idRecordatorio: creado.id })).error, /^REMINDER_NOT_FOUND/);
+  await prisma.recordatorio.createMany({ data: Array.from({ length: 19 }, () => ({ idUsuario: ana.id, texto: 'relleno', fechaAviso: new Date(Date.now() + 3600_000) })) });
+  assert.match((await llamar(lectura, 'crear_recordatorio', { texto: 'uno más', cuando: enMinutos(10) })).error, /^REMINDER_LIMIT/);
+  await prisma.recordatorio.deleteMany({ where: { idUsuario: ana.id } });
+});
+
+test('los recordatorios vencidos llegan como notificación o como mensaje vía agente', async () => {
+  await liberarAgentes();
+  const { revisarRecordatorios } = await import('../src/services/remindersService.js');
+  const { agente } = await crearAgente(ana, { permiso: 'enviar' });
+  const pasado = new Date(Date.now() - 1000);
+  const aMi = await prisma.recordatorio.create({ data: { idUsuario: ana.id, idTokenAgente: agente.id, texto: 'llamar a mamá', fechaAviso: pasado } });
+  const alCanal = await prisma.recordatorio.create({ data: { idUsuario: ana.id, idTokenAgente: agente.id, texto: 'arranca la reunión', fechaAviso: pasado, idCanal: general.id } });
+  const futuro = await prisma.recordatorio.create({ data: { idUsuario: ana.id, idTokenAgente: agente.id, texto: 'después', fechaAviso: new Date(Date.now() + 3600_000) } });
+  await revisarRecordatorios();
+  await revisarRecordatorios();
+  await drainEffects();
+  const avisos = await request('/notifications', { cookie: ana.cookie });
+  const aviso = avisos.body.items.filter((n) => n.tipo === 'recordatorio' && n.referencia === aMi.id);
+  assert.equal(aviso.length, 1);
+  assert.equal(aviso[0].contexto.nombre, 'llamar a mamá');
+  const enviados = await prisma.mensaje.findMany({ where: { idCanal: general.id, contenido: 'arranca la reunión' } });
+  assert.equal(enviados.length, 1);
+  assert.equal(enviados[0].viaAgente, true);
+  assert.notEqual((await prisma.recordatorio.findUnique({ where: { id: alCanal.id } })).fechaEnvio, null);
+  assert.equal((await prisma.recordatorio.findUnique({ where: { id: futuro.id } })).fechaEnvio, null);
+
+  assert.equal((await request(`/users/me/agentes/${agente.id}`, { method: 'DELETE', cookie: ana.cookie })).status, 204);
+  assert.notEqual((await prisma.recordatorio.findUnique({ where: { id: futuro.id } })).fechaCancelacion, null);
 });

@@ -38,6 +38,7 @@ export function agrupar(items) {
 }
 
 export function describir(g) {
+  if (g.tipo === 'recordatorio') return { titulo: 'Recordatorio', detalle: g.contexto?.nombre ?? '', accion: 'Entendido' };
   if (g.tipo === 'reunion') {
     const aviso = contenidoDelAviso(g);
     return { titulo: aviso.titulo, detalle: g.contexto?.comunidad ? `${g.contexto.comunidad} · ${aviso.texto}` : aviso.texto, accion: aviso.principal };
@@ -205,7 +206,7 @@ export default function ActivityCenter({ panelTarget, onOpenChange }) {
     setError('');
     try {
       let destino = '/amigos';
-      if ((esSeguridad(g.tipo) || g.tipo === 'reunion') && !g.contexto?.idComunidad) {
+      if ((esSeguridad(g.tipo) || g.tipo === 'reunion' || g.tipo === 'recordatorio') && !g.contexto?.idComunidad) {
         await marcar({ tipo: g.tipo, referencia: g.referencia });
         return;
       }
@@ -331,8 +332,8 @@ export default function ActivityCenter({ panelTarget, onOpenChange }) {
               return (
                 <li key={g.key}>
                   <button type="button" className={`act-item ${g.nuevas ? 'is-new' : ''}`} onClick={() => abrir(g)}>
-                    {(g.tipo === 'canal' || g.tipo === 'reunion' || esSeguridad(g.tipo))
-                      ? <span className="act-icon" aria-hidden="true"><Icon name={g.tipo === 'reunion' ? 'reloj' : esSeguridad(g.tipo) ? 'ajustes' : 'canalTexto'} size={18} stroke={2.1} /></span>
+                    {(g.tipo === 'canal' || g.tipo === 'reunion' || g.tipo === 'recordatorio' || esSeguridad(g.tipo))
+                      ? <span className="act-icon" aria-hidden="true"><Icon name={g.tipo === 'reunion' || g.tipo === 'recordatorio' ? 'reloj' : esSeguridad(g.tipo) ? 'ajustes' : 'canalTexto'} size={18} stroke={2.1} /></span>
                       : <Avatar nombre={g.contexto?.nombre ?? '?'} foto={g.contexto?.fotoUrl} size={40} />}
                     <span className="act-text">
                       <span className="act-name">{t}</span>

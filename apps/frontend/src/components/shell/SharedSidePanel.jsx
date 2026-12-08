@@ -5,6 +5,8 @@ import Button from '../ui/Button.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import RightPanel from './RightPanel.jsx';
 import SharedInChat, { SharedDirectory } from './SharedInChat.jsx';
+import VoiceSection from '../calls/VoiceSidePanel.jsx';
+import { useCall } from '../../hooks/useCall.js';
 import { setSearchOpen } from '../chat/ChatSearch.jsx';
 import './sharedSidePanel.css';
 
@@ -30,17 +32,16 @@ function useSharedHidden() {
   return oculto;
 }
 
-// Va en el encabezado del canal, junto a la busqueda; solo hace falta donde el panel existe.
+// Va en el encabezado del canal, junto a la busqueda; en ancho muestra u oculta la barra lateral.
 // conversacion = { id, otro }: en los privados solo hace falta en pantallas angostas (en ancho esta en el perfil).
-export function SharedToggle({ canal, conversacion }) {
+export function SidePanelToggle({ canal, conversacion } = {}) {
   const oculto = useSharedHidden();
   const { usuario } = useAuth() ?? {};
   const [hoja, setHoja] = useState(false), [todo, setTodo] = useState(false);
   // La busqueda usa el mismo lugar del panel: mientras esta abierta, compartido no se ve.
   const [buscando, setBuscando] = useState(false);
   useEffect(() => {
-    // Abrir la busqueda cierra compartido: queda uno solo abierto.
-    const sync = (e) => { setBuscando(Boolean(e.detail)); if (e.detail) setSharedHidden(true); };
+    const sync = (e) => setBuscando(Boolean(e.detail));
     window.addEventListener('dialo:search-toggle', sync);
     return () => window.removeEventListener('dialo:search-toggle', sync);
   }, []);
@@ -72,13 +73,17 @@ export function SharedToggle({ canal, conversacion }) {
   }
   if (conversacion) return null;
   return <button type="button" className={`lg pr ib ssp-toggle ${visible ? 'is-open' : ''}`} aria-pressed={visible}
-    aria-label={visible ? 'Ocultar panel de compartido' : 'Mostrar panel de compartido'} title={visible ? 'Ocultar compartido' : 'Mostrar compartido'}
+    aria-label={visible ? 'Ocultar barra lateral' : 'Mostrar barra lateral'} title={visible ? 'Ocultar barra lateral' : 'Mostrar barra lateral'}
     onClick={() => { if (buscando) { setSearchOpen(false); setSharedHidden(false); } else setSharedHidden(!oculto); }}>
-    <Icon name="grilla" size={18} stroke={2} />
+    <Icon name="panelLateral" size={18} stroke={2} />
   </button>;
 }
 
+// Nombre que usan los privados.
+export const SharedToggle = SidePanelToggle;
+
 export default function SharedSidePanel({ canal, miId, directorio, setDirectorio }) {
+  const call = useCall();
   const oculto = useSharedHidden();
   const [visible, setVisible] = useState(!oculto);
   const [anim, setAnim] = useState('');
@@ -96,14 +101,15 @@ export default function SharedSidePanel({ canal, miId, directorio, setDirectorio
   };
 
   if (!visible) return null;
-  return <RightPanel label={`Compartido en ${canal.nombre}`} className={anim} onAnimationEnd={fin}>
+  const voz = !directorio && Boolean(call) && canal.voces?.length > 0;
+  const ocultar = <button type="button" className="sic-all ssp-hide" onClick={() => setSharedHidden(true)} aria-label="Ocultar barra lateral" title="Ocultar"><Icon name="chevron" size={16} stroke={2.4} /></button>;
+  return <RightPanel label={`Barra lateral de ${canal.nombre}`} className={anim} onAnimationEnd={fin}>
     <div className="public-profile profile-card-v2 sic-solo">
-      <button type="button" className="profile-close ssp-hide" onClick={() => setSharedHidden(true)} aria-label="Ocultar panel de compartido" title="Ocultar">
-        <Icon name="chevron" size={16} stroke={2.4} />
-      </button>
+      {directorio && <span className="ssp-float">{ocultar}</span>}
+      {voz && <div className="ssp-voice"><VoiceSection canales={canal.voces} base={canal.base} accion={ocultar} /></div>}
       {directorio
         ? <SharedDirectory idCanal={canal.id} miId={miId} onVolver={() => setDirectorio(false)} volverLabel="Volver" />
-        : <SharedInChat idCanal={canal.id} miId={miId} siempre onVerTodo={() => setDirectorio(true)} />}
+        : <SharedInChat idCanal={canal.id} miId={miId} siempre onVerTodo={() => setDirectorio(true)} accion={voz ? null : ocultar} />}
     </div>
   </RightPanel>;
 }

@@ -8,10 +8,33 @@ import { listChannelMessages, sendChannelMessage } from '../services/channelMess
 import { searchUsers } from '../services/friendsService.js';
 import { getOrCreateConversation, listConversations, listMessages } from '../services/conversationsService.js';
 import { sendMessage } from '../services/messagesService.js';
+import { cancelReminder, createReminder, listReminders } from '../services/remindersService.js';
 import { createMeeting, listMeetings } from '../services/meetingsService.js';
 import { createMeetingSchema, DURACIONES, RECORDATORIOS } from '../validations/meetingsValidation.js';
 
 const id = z.number().int().positive().max(2_147_483_647);
+const MAXIMO_RESUMEN = 300;
+const PAGINA_RESUMEN = 100;
+
+const hora = (fecha) => new Date(fecha).toISOString().slice(0, 16).replace('T', ' ');
+
+async function mensajesDesde(idCanal, idUsuario, desde) {
+  const lineas = [];
+  let cursor;
+  while (lineas.length < MAXIMO_RESUMEN) {
+    const pagina = await listChannelMessages(idCanal, idUsuario, { cursor, limit: PAGINA_RESUMEN });
+    for (const m of pagina.items) {
+      if (new Date(m.fechaCreacion) < desde) return { lineas: lineas.reverse(), completo: true };
+      if (m.eliminado || m.registroLlamada) continue;
+      const texto = m.contenido?.trim() || (m.adjunto ? `[archivo: ${m.adjunto.nombre}]` : '');
+      if (texto) lineas.push(`[${hora(m.fechaCreacion)}] ${m.autor?.nombreVisible ?? 'Alguien'}: ${texto}`);
+      if (lineas.length >= MAXIMO_RESUMEN) break;
+    }
+    if (!pagina.nextCursor) return { lineas: lineas.reverse(), completo: true };
+    cursor = pagina.nextCursor;
+  }
+  return { lineas: lineas.reverse(), completo: false };
+}
 
 const persona = (usuario) => usuario && { id: usuario.id, usuario: usuario.nombreUsuario, nombre: usuario.nombreVisible };
 
@@ -179,6 +202,45 @@ export function createMcpServer({ usuario, agente }) {
       }));
     }
   }
+
+  server.registerTool('resumir_canal', {
+    title: 'Mensajes para resumir',
+    description: `Devuelve los mensajes de texto de un canal de las últimas horas, del más viejo al más nuevo y en formato compacto (hora UTC, autor y texto), para que los resumas. Trae hasta ${MAXIMO_RESUMEN} mensajes; si completo es false, hubo más y quedaron afuera los más viejos.`,
+    inputSchema: { idCanal: id, horas: z.number().int().min(1).max(168).default(24) },
+    annotations: lectura,
+  }, herramienta(async ({ idCanal, horas = 24 }) => {
+    const desde = new Date(Date.now() - horas * 60 * 60 * 1000);
+    const { lineas, completo } = await mensajesDesde(idCanal, usuario.id, desde);
+    return { desde, cantidad: lineas.length, completo, mensajes: lineas.join('\n') };
+  }));
+
+  server.registerTool('crear_recordatorio', {
+    title: 'Crear recordatorio',
+    description: `Programa un recordatorio. Ahora es ${new Date().toISOString()}. cuando va en ISO 8601 con zona horaria (por ejemplo 2026-12-08T09:00:00-03:00), entre 1 minuto y 1 año a futuro. Sin destino le llega al usuario como notificación de Dialo. Con idCanal o idConversacion, a esa hora se envía el texto ahí como mensaje vía agente.`,
+    inputSchema: {
+      texto: z.string().trim().min(1).max(300),
+      cuando: z.string().min(10).max(40),
+      idCanal: id.optional(),
+      idConversacion: id.optional(),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  }, herramienta(async (datos) => createReminder(usuario.id, datos, agente)));
+
+  server.registerTool('mis_recordatorios', {
+    title: 'Mis recordatorios',
+    description: 'Lista los recordatorios pendientes del usuario, del más próximo al más lejano.',
+    annotations: lectura,
+  }, herramienta(async () => listReminders(usuario.id)));
+
+  server.registerTool('cancelar_recordatorio', {
+    title: 'Cancelar recordatorio',
+    description: 'Cancela un recordatorio pendiente.',
+    inputSchema: { idRecordatorio: id },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  }, herramienta(async ({ idRecordatorio }) => {
+    await cancelReminder(usuario.id, idRecordatorio);
+    return { cancelado: idRecordatorio };
+  }));
 
   return server;
 }

@@ -29,6 +29,7 @@ const CommunityInvitationsPage = lazy(() => import("./pages/CommunityInvitations
 const InvitationPage = lazy(() => import("./pages/InvitationPage.jsx"));
 import CommunityChannelsPage from "./pages/CommunityChannelsPage.jsx";
 const CommunityModerationPage = lazy(() => import("./pages/CommunityModerationPage.jsx"));
+const CommunityMeetingsPage = lazy(() => import("./pages/CommunityMeetingsPage.jsx"));
 
 import './styles/cards.css';
 import './styles/pulido.css';
@@ -76,6 +77,7 @@ export default function App() {
                 <Route path="integrantes" element={<CommunityMembersPage />} />
                 <Route path="invitaciones" element={<CommunityInvitationsPage />} />
                 <Route path="moderacion" element={<CommunityModerationPage />} />
+                <Route path="reuniones" element={<CommunityMeetingsPage />} />
                 <Route path="editar" element={<CommunityEditPage />} />
                 <Route path="canales" element={<CommunityChannelsPage />} />
                 <Route path="canales/:canalId" element={<CommunityChannelsPage />} />

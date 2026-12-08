@@ -42,5 +42,4 @@ export const EVENTS = {
   CALL_PARTICIPANT_JOINED: 'call:participant-joined',
   CALL_PARTICIPANT_LEFT: 'call:participant-left',
   COMMUNITY_MEETINGS_CHANGED: 'community:meetings-changed',
-  COMMUNITY_MEETINGS_SETTINGS: 'community:meetings-settings',
 };

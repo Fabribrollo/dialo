@@ -98,6 +98,7 @@ export default function LandingPage() {
     const p = max > 0 ? el.scrollTop / max : 0;
     escena.current.p = p;
     raiz.current?.style.setProperty('--p', p.toFixed(4));
+    raiz.current?.classList.toggle('landing-en-final', p > 0.75);
     const oculto = p > FIN_INICIO;
     if (oculto !== inicioOculto) setInicioOculto(oculto);
     setFinalVisible(p >= 0.82);

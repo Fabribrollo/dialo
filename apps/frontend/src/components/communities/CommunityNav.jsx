@@ -5,7 +5,7 @@ import { leaveCommunity } from '../../services/communitiesService.js';
 import CommunityActionDialog from './CommunityActionDialog.jsx';
 import { useMobileLayout } from '../../hooks/useMobileLayout.js';
 import CommunitySheet from '../ui/CommunitySheet.jsx';
-import CommunityMeetings from './CommunityMeetings.jsx';
+import CommunityMeetings, { LiveMeetingButton } from './CommunityMeetings.jsx';
 import { Link, useLocation, useNavigate } from 'react-router';
 import CommunityTile from '../ui/CommunityTile.jsx';
 import Icon from '../ui/Icon.jsx';
@@ -23,7 +23,7 @@ export function moderationSections(comunidad) {
   const modera = hasCommunityPermission(comunidad, 'GESTIONAR_MODERACION');
   const registro = ['ADMIN', 'PROPIETARIO'].includes(comunidad.miRol);
   return [
-    ...(modera ? [{ value: 'reglas', label: 'Reglas e IA' }, { value: 'pendientes', label: 'Pendientes' }, { value: 'bloqueados', label: 'Bloqueados' }, { value: 'reuniones', label: 'Reuniones' }] : []),
+    ...(modera ? [{ value: 'reglas', label: 'Reglas e IA' }, { value: 'pendientes', label: 'Pendientes' }, { value: 'bloqueados', label: 'Bloqueados' }] : []),
     ...(registro ? [{ value: 'registro', label: 'Registro' }] : []),
   ];
 }
@@ -36,6 +36,7 @@ export function communitySections(comunidad) {
     ...(canales ? [{ to: `${base}/canales`, label: 'Gestionar canales', title: 'Canales', icon: 'canalTexto', exact: true }] : []),
     { to: `${base}/integrantes`, label: 'Integrantes', icon: 'amigos' },
     { to: `${base}/roles`, label: 'Roles', icon: 'corona' },
+    { to: `${base}/reuniones`, label: 'Reuniones', icon: 'calendario' },
     ...(hasCommunityPermission(comunidad, 'GESTIONAR_INVITACIONES') ? [{ to: `${base}/invitaciones`, label: 'Invitaciones', icon: 'enlace' }] : []),
     ...(hasCommunityPermission(comunidad, 'GESTIONAR_MODERACION') ? [{ to: `${base}/moderacion`, label: 'Moderación', icon: 'moderacion', hijos: moderationSections(comunidad) }] : []),
     ...(hasCommunityPermission(comunidad, 'EDITAR_COMUNIDAD') ? [{ to: `${base}/editar`, label: 'Editar comunidad', icon: 'lapiz', separado: true }] : []),
@@ -64,7 +65,8 @@ function MobileCommunityMenu({ comunidad, channels, subtitle, section, canal }) 
   const base = '/comunidades/' + comunidad.id;
   const rolesInInfo = !hasCommunityPermission(comunidad, 'GESTIONAR_ROLES');
   const information = sections.filter(({ to }) => to === base + '/integrantes' || (rolesInInfo && to === base + '/roles'));
-  const administration = sections.filter((item) => item.to !== base && !information.includes(item));
+  // Reuniones tiene su propio boton en la hoja.
+  const administration = sections.filter((item) => item.to !== base && item.to !== base + '/reuniones' && !information.includes(item));
   const requestedOrigin = navigation.state?.communityOrigin;
   const validOrigin = requestedOrigin === base || (typeof requestedOrigin === 'string'
     && requestedOrigin.startsWith(base + '/canales/') && /^\d+$/.test(requestedOrigin.split('/').at(-1)));
@@ -193,7 +195,7 @@ export function CommunityHeader({ comunidad }) {
         <CommunityMenu comunidad={comunidad} channels={canales.items} />
         <h1 className="dsp">{titulo}</h1>
       </div>
-      <ChannelRail items={canales.items} base={`/comunidades/${comunidad.id}/canales`} selectedId={null} />
+      <ChannelRail items={canales.items} base={`/comunidades/${comunidad.id}/canales`} selectedId={null}><LiveMeetingButton comunidad={comunidad} /></ChannelRail>
     </header>
   );
 }

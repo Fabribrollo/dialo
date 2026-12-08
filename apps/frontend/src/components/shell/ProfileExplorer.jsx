@@ -1,6 +1,6 @@
 import { useMobileLayout } from '../../hooks/useMobileLayout.js';
 import Icon from '../ui/Icon.jsx';
-import {useEffect,useLayoutEffect,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Link,useLocation} from 'react-router';
 import {useAuth} from '../../hooks/useAuth.js';
 import {useSocket} from '../../hooks/useSocket.js';
@@ -20,7 +20,7 @@ import SharedSidePanel from './SharedSidePanel.jsx';
 import { presenciaDe } from '../../utils/presence.js';
 import {openProfile} from '../../utils/profiles.js';
 export {openProfile};
-export function DefaultChannel({canal}){const id=canal?.id,nombre=canal?.nombre;useEffect(()=>{window.dispatchEvent(new CustomEvent('dialo:default-channel',{detail:id?{id,nombre}:null}));return()=>window.dispatchEvent(new CustomEvent('dialo:default-channel',{detail:null}));},[id,nombre]);return null;}
+export function DefaultChannel({canal,voces=[],base}){const id=canal?.id,nombre=canal?.nombre,lista=useRef(voces);lista.current=voces;const clave=voces.map(c=>`${c.id}:${c.nombre}`).join('|');useEffect(()=>{window.dispatchEvent(new CustomEvent('dialo:default-channel',{detail:id?{id,nombre,voces:lista.current,base}:null}));return()=>window.dispatchEvent(new CustomEvent('dialo:default-channel',{detail:null}));},[id,nombre,clave,base]);return null;}
 export function DefaultProfile({user}){useEffect(()=>{window.dispatchEvent(new CustomEvent('dialo:default-profile',{detail:user}));return()=>window.dispatchEvent(new CustomEvent('dialo:default-profile',{detail:null}));},[user]);return null;}
 export default function ProfileExplorer(){
  const mobile=useMobileLayout();

@@ -77,24 +77,19 @@ const base = (c) => `/communities/${c.id}/meetings`;
 const create = (c, as, body) => request(base(c), { method: 'POST', as, body: { titulo: 'Daily', fechaInicio: inMinutes(120), ...body } });
 const notices = (user) => prisma.notificacion.findMany({ where: { idUsuario: user.id, tipo: 'reunion' }, orderBy: { id: 'asc' } });
 
-test('solo admin agenda hasta que moderacion habilita un rol base o personalizado', async () => {
+test('solo propietario y admin agendan hasta que un rol recibe el permiso', async () => {
   const { c, rol } = await setup();
   assert.equal((await create(c, caro)).body.error.code, 'INSUFFICIENT_ROLE');
-  assert.equal((await request(`${base(c)}/settings`, { as: beto })).status, 403);
-  assert.equal((await request(`${base(c)}/settings`, { method: 'PUT', as: ana, body: { roles: ['ADMIN'], rolesPersonalizados: [] } })).status, 400);
-  const otra = await request('/communities', { method: 'POST', as: dani, body: { nombre: 'Otra', tipo: 'PRIVADA' } });
-  const ajena = await prisma.rolPersonalizado.create({ data: { idComunidad: otra.body.comunidad.id, nombre: 'Ajeno' } });
-  assert.equal((await request(`${base(c)}/settings`, { method: 'PUT', as: ana, body: { roles: [], rolesPersonalizados: [ajena.id] } })).body.error.code, 'ROLE_NOT_FOUND');
+  assert.equal((await create(c, beto)).status, 403);
+  assert.equal((await request(`${base(c)}/settings`, { as: ana })).status, 404);
 
-  const saved = await request(`${base(c)}/settings`, { method: 'PUT', as: ana, body: { roles: ['MODERADOR'], rolesPersonalizados: [rol.id] } });
+  const saved = await request(`/communities/${c.id}/roles/${rol.id}`, { method: 'PATCH', as: ana, body: { nombre: 'Equipo', permisos: ['AGENDAR_REUNIONES'] } });
   assert.equal(saved.status, 200);
-  assert.deepEqual(saved.body.roles, ['MODERADOR']);
-  assert.deepEqual(saved.body.rolesPersonalizados, [rol.id]);
-  assert.deepEqual(saved.body.disponibles, [{ id: rol.id, nombre: 'Equipo' }]);
 
   const perms = async (u) => (await request(`/communities/${c.id}`, { as: u })).body.comunidad.misPermisos;
-  assert.ok((await perms(beto)).includes('AGENDAR_REUNIONES'));
+  assert.ok((await perms(ana)).includes('AGENDAR_REUNIONES'));
   assert.ok((await perms(caro)).includes('AGENDAR_REUNIONES'));
+  assert.ok(!(await perms(beto)).includes('AGENDAR_REUNIONES'));
   assert.ok(!(await perms(dani)).includes('AGENDAR_REUNIONES'));
   assert.equal((await create(c, caro)).status, 201);
   assert.equal((await create(c, dani)).status, 403);

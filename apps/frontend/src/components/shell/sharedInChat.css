@@ -30,3 +30,10 @@
    El botón de ver todo no agranda la fila del título. */
 .sic-head { margin-bottom: -6px; }
 .sic-head .sic-all { margin: -7px 0; }
+.sic-name { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.sic-ver { display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; cursor: pointer; }
+.sic-ver svg { flex: none; }
+.sic-ver:hover { color: var(--acc-text); }
+.sic-ver:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
+.public-profile-section.sic { padding-top: 20px; padding-bottom: 20px; }
+.sic-ver svg { transform: rotate(-90deg); }

@@ -119,7 +119,7 @@ async function visibleDestinations(user, db) {
   const refs = await db.notificacion.findMany({
     where: { idUsuario: user }, distinct: ['tipo', 'referencia'], select: { tipo: true, referencia: true },
   });
-  const ids = { canal: [], conversacion: [], amistad: [], acceso: [], acceso_aceptado: [], solicitud_canal: [], roles: [], reunion: [] };
+  const ids = { canal: [], conversacion: [], amistad: [], acceso: [], acceso_aceptado: [], solicitud_canal: [], roles: [], reunion: [], recordatorio: [] };
   for (const r of refs) ids[r.tipo]?.push(r.referencia);
 
   const [canales, conversaciones, solicitudes] = await Promise.all([
@@ -168,6 +168,10 @@ async function visibleDestinations(user, db) {
       select: { id: true, idComunidad: true, titulo: true, fechaInicio: true, fechaCancelacion: true, canal: { select: { id: true, nombre: true } }, comunidad: { select: { nombre: true } } },
     });
     for (const r of meetings) context.set(`reunion:${r.id}`, { nombre: r.titulo, comunidad: r.comunidad.nombre, idComunidad: r.idComunidad, fechaInicio: r.fechaInicio, cancelada: Boolean(r.fechaCancelacion), canal: r.canal });
+  }
+  if (ids.recordatorio.length) {
+    const reminders = await db.recordatorio.findMany({ where: { id: { in: ids.recordatorio }, idUsuario: user }, select: { id: true, texto: true } });
+    for (const r of reminders) context.set(`recordatorio:${r.id}`, { nombre: r.texto });
   }
   for (const c of canales) {
     const m = byCommunity.get(c.idComunidad);
