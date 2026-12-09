@@ -1,13 +1,31 @@
-.fs { width: min(760px, 100%); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.fs { width: min(760px, 100%); display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
 .fs-title { margin: 0; font-size: 34px; line-height: 1.1; }
-.fs-sub { margin: 0 0 14px; font-size: 14.5px; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
-.fs-cards { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-.fs-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px; border-radius: 24px; text-align: left; background: light-dark(rgba(255, 255, 255, .7), rgba(42,41,49,0.7)); box-shadow: inset 0 0 0 1px light-dark(rgba(19, 19, 22, .06), rgba(255,255,255,.06)); }
-.fs-card b { font-size: 15.5px; }
-.fs-card > span:not(.fs-ic):not(.fs-error) { flex: 1; font-size: 13px; line-height: 1.45; color: light-dark(rgba(19, 19, 22, .64), rgba(239,237,246,0.64)); }
-.fs-card .btn { margin-top: 4px; }
-.fs-ic { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: light-dark(rgba(19, 19, 22, .05), rgba(242,241,245,0.057)); }
+.fs-bento { width: 100%; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: auto auto; gap: 12px; text-align: left; }
+.fs-tile { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 22px; border: 0; border-radius: 26px; font: inherit; color: inherit; text-align: left; }
+.fs-tile b { font-size: 17px; }
+.fs-desc { font-size: 13px; line-height: 1.45; opacity: .66; }
+.fs-row { width: 100%; display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.fs-row .fs-input { flex: 1; min-width: 0; }
+.fs-tile b.fs-big { font-size: 30px; line-height: 1.05; letter-spacing: -.02em; }
+.fs-buscar, .fs-invitacion { background: light-dark(rgba(255, 255, 255, .78), rgba(42, 41, 49, .78)); box-shadow: inset 0 0 0 1px light-dark(rgba(19, 19, 22, .06), rgba(255, 255, 255, .06)), 0 12px 30px light-dark(rgba(19, 19, 22, .06), rgba(0, 0, 0, .2)); }
+.fs-buscar { grid-row: span 2; justify-content: flex-end; min-height: 300px; }
+.fs-buscar .fs-ic { margin-bottom: auto; width: 44px; height: 44px; border-radius: 15px; display: grid; place-items: center; color: var(--acc); background: light-dark(rgba(106, 60, 245, .08), rgba(122, 77, 255, .16)); }
+.fs-crear { cursor: pointer; color: #fff; background: radial-gradient(120% 120% at 0% 0%, rgba(255, 255, 255, .18), transparent 55%), var(--acc); box-shadow: 0 14px 32px rgba(106, 60, 245, .28); transition: transform .18s ease, box-shadow .18s ease; }
+.fs-crear .fs-desc { opacity: .8; }
+.fs-crear:hover { transform: translateY(-2px); box-shadow: 0 18px 38px rgba(106, 60, 245, .36); }
+.fs-crear:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
+.fs-deco { position: absolute; right: -14px; bottom: -18px; color: rgba(255, 255, 255, .16); pointer-events: none; }
+.fs-pill { margin-top: 10px; height: 34px; padding: 0 16px; border: 0; border-radius: 999px; display: inline-grid; place-items: center; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: #131316; background: #fff; box-shadow: 0 1px 2px rgba(19, 19, 22, .12), inset 0 0 0 1px rgba(19, 19, 22, .06); }
+.fs-row .fs-pill { margin-top: 0; flex: none; }
+.fs-pill:disabled { cursor: default; opacity: .6; }
 .fs-input { width: 100%; height: 40px; box-sizing: border-box; border: 0; border-radius: 14px; padding: 0 12px; font: inherit; font-size: 13.5px; color: inherit; background: light-dark(rgba(19, 19, 22, .04), rgba(242,241,245,0.06)); box-shadow: inset 0 0 0 1px light-dark(rgba(19, 19, 22, .1), rgba(255,255,255,.1)); }
 .fs-input:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 1px; }
 .fs-input[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px #D7263D; }
 .fs-error { font-size: 12.5px; color: light-dark(#B4142C, #ff7f80); }
+@media (max-width: 767px) {
+  .fs-bento { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .fs-buscar { grid-row: auto; min-height: 240px; }
+  .fs-tile { padding: 18px; border-radius: 22px; }
+  .fs-tile b.fs-big { font-size: 26px; }
+  .fs-input, .fs-pill { min-height: var(--size-touch, 44px); font-size: var(--text-input, 16px); }
+}

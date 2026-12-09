@@ -35,7 +35,7 @@ export function communitySections(comunidad) {
     { to: base, label: 'Resumen', icon: 'grilla', exact: true },
     ...(canales ? [{ to: `${base}/canales`, label: 'Gestionar canales', title: 'Canales', icon: 'canalTexto', exact: true }] : []),
     { to: `${base}/integrantes`, label: 'Integrantes', icon: 'amigos' },
-    { to: `${base}/roles`, label: 'Roles', icon: 'corona' },
+    ...(hasCommunityPermission(comunidad, 'GESTIONAR_ROLES') ? [{ to: `${base}/roles`, label: 'Roles', icon: 'corona' }] : []),
     { to: `${base}/reuniones`, label: 'Reuniones', icon: 'calendario' },
     ...(hasCommunityPermission(comunidad, 'GESTIONAR_INVITACIONES') ? [{ to: `${base}/invitaciones`, label: 'Invitaciones', icon: 'enlace' }] : []),
     ...(hasCommunityPermission(comunidad, 'GESTIONAR_MODERACION') ? [{ to: `${base}/moderacion`, label: 'Moderación', icon: 'moderacion', hijos: moderationSections(comunidad) }] : []),
@@ -63,8 +63,7 @@ function MobileCommunityMenu({ comunidad, channels, subtitle, section, canal }) 
   const { forget } = useCommunities();
   const sections = communitySections(comunidad);
   const base = '/comunidades/' + comunidad.id;
-  const rolesInInfo = !hasCommunityPermission(comunidad, 'GESTIONAR_ROLES');
-  const information = sections.filter(({ to }) => to === base + '/integrantes' || (rolesInInfo && to === base + '/roles'));
+  const information = sections.filter(({ to }) => to === base + '/integrantes');
   // Reuniones tiene su propio boton en la hoja.
   const administration = sections.filter((item) => item.to !== base && item.to !== base + '/reuniones' && !information.includes(item));
   const requestedOrigin = navigation.state?.communityOrigin;
@@ -132,11 +131,13 @@ function MobileCommunityMenu({ comunidad, channels, subtitle, section, canal }) 
         </>}
         {active === 'admin' && administration.map((item) => item.hijos?.length
           ? <details key={item.to} className="community-sheet-group">
-              <summary className="community-sheet-row"><Icon name={item.icon} size={18} /><span>{item.label}</span></summary>
-              {item.hijos.map((child) => (
-                <Link key={child.value} to={item.to + '?seccion=' + child.value} state={returnState('admin')}
-                  className="community-sheet-row community-sheet-subrow">{child.label}</Link>
-              ))}
+              <summary className="community-sheet-row"><Icon name={item.icon} size={18} /><span>{item.label}</span><Icon name="chevron" size={16} /></summary>
+              <div className="community-sheet-children">
+                {item.hijos.map((child) => (
+                  <Link key={child.value} to={item.to + '?seccion=' + child.value} state={returnState('admin')}
+                    className="community-sheet-row community-sheet-subrow">{child.label}</Link>
+                ))}
+              </div>
             </details>
           : links([item], 'admin'))}
         {active === 'meetings' && <CommunityMeetings comunidad={comunidad} canales={channels} enDialogo />}
@@ -223,8 +224,10 @@ export function MobileCommunityHeader({ comunidad, channels, canalId, cover, sec
           <h1 className="sr-only">{selectedId ? title : comunidad.nombre}</h1>
         </div>
         {searchRef && <div ref={searchRef} className="community-mobile-search" />}
-        <ChannelRail items={channels} base={base + '/canales'} selectedId={selectedId} />
         {cover && <MobileNotificationsButton />}
+      </div>
+      <div className="community-mobile-channels">
+        <ChannelRail items={channels} base={base + '/canales'} selectedId={selectedId} siempreLista />
       </div>
     </header>
   );

@@ -2,6 +2,7 @@ import {useCallScene} from '../../context/CallOriginContext.jsx';
 import { useCall } from '../../hooks/useCall.js';
 import { useCallParticipants } from '../../hooks/useCallParticipants.js';
 import { useCallTime } from '../../hooks/useCallTime.js';
+import { useCommunities } from '../../context/CommunitiesContext.jsx';
 import { useEffect, useState } from 'react';
 import { AvatarGroup } from '../ui/Avatar.jsx';
 import Button from '../ui/Button.jsx';
@@ -93,10 +94,11 @@ export function FullscreenButton() {
 
 function CallPill({ call, canal, puedeHablar, puedeCamara, puedePantalla }) {
   const tiempo = useCallTime(call.desde);
+  const comunidad = useCommunities()?.items?.find((c) => c.id === canal.idComunidad)?.nombre;
   return (
     <div className="lg dk call-pill">
       <span className="call-pill-text">
-        <b>{PILL[call.estado]}</b>
+        <b>{call.estado === 'CONECTADO' && comunidad ? comunidad : PILL[call.estado]}</b>
         <span>{canal.nombre}{tiempo && ` · ${tiempo}`}</span>
       </span>
       {puedeHablar && <MicrophoneButton call={call} dark />}
@@ -143,9 +145,7 @@ export default function CallPanel({ canal }) {
   const otraLlamada = call.canal && !enEste && call.estado !== 'ERROR' ? call.canal : null;
   const personas = unirParticipantes(participantes.items, enEste && estado === 'CONECTADO' ? call.participantes : []);
   const dispositivo = enEste && DISPOSITIVOS[call.error?.code];
-  const notaIngreso = canal.misPermisos.includes('HABLAR')
-    ? 'Entrás con el micrófono activado y la cámara apagada.'
-    : 'Entrás para escuchar y ver.';
+  const notaIngreso = canal.misPermisos.includes('HABLAR') ? null : 'Entrás para escuchar y ver.';
 
   if (estado === 'ERROR') {
     const [title, text] = errorDeLlamada(call.error);

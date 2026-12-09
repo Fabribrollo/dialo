@@ -274,7 +274,7 @@ export default function CommunityMeetings({ comunidad, canales, enPagina = false
         onEdit={(x) => { setAviso(''); setForm({ reunion: x }); }} onCancel={(x) => { setError(''); setCancelando(x); }} />)}
     </ul>}
     {!enPagina && meetings.items.length > VISIBLES && <button type="button" className="lnk cd-more" onClick={() => setTodas((v) => !v)}>{todas ? 'Ver menos' : `Ver las ${meetings.items.length}`}</button>}
-    {!meetings.loading && !meetings.error && usuario && <MeetingEmailToggle />}
+    {(enPagina || enDialogo) && !meetings.loading && !meetings.error && usuario && <MeetingEmailToggle />}
     {form && <MeetingForm comunidad={comunidad} canales={voz} reunion={form.reunion} onClose={() => setForm(null)}
       onSaved={(_, editada) => { setForm(null); setAviso(editada ? 'Cambios guardados.' : 'Reunión agendada. Avisamos a los invitados.'); meetings.reload(); }} />}
     <ConfirmDialog open={Boolean(cancelando)} title={`¿Cancelar «${cancelando?.titulo ?? ''}»?`} confirmLabel="Cancelar reunión" cancelLabel="Volver"

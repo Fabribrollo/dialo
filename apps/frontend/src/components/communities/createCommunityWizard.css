@@ -4,11 +4,9 @@
 .ccm-paso-barra { height: 6px; border-radius: 3px; overflow: hidden; background: light-dark(rgba(19, 19, 22, .08), rgba(242,241,245,0.09)); }
 .ccm-paso-barra span { display: block; height: 100%; border-radius: inherit; background: var(--acc); transform-origin: left; transition: transform .5s cubic-bezier(.2, .9, .3, 1); }
 .ccm-paso-t { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; color: light-dark(rgba(19, 19, 22, .45), rgba(239,237,246,0.45)); transition: color .3s; }
-.ccm-paso-ic { grid-row: span 2; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: light-dark(rgba(19, 19, 22, .06), rgba(242,241,245,0.07)); transition: background .3s, color .3s; }
-.ccm-paso-n { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.ccm-paso-ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: light-dark(rgba(19, 19, 22, .06), rgba(242,241,245,0.07)); transition: background .3s, color .3s; }
 .ccm-paso-t b { font-size: 14px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ccm-pasos li.actual .ccm-paso-t { color: light-dark(#131316, #efedf6); }
-.ccm-pasos li.actual .ccm-paso-n { color: var(--acc-text); }
 .ccm-pasos li.actual .ccm-paso-ic { background: var(--acc); color: #fff; box-shadow: 0 6px 16px -8px var(--acc); }
 .ccm-pasos li.hecho .ccm-paso-t { color: light-dark(rgba(19, 19, 22, .7), rgba(239,237,246,0.7)); }
 .ccm-pasos li.hecho .ccm-paso-ic { background: color-mix(in srgb, var(--acc) 14%, transparent); color: var(--acc-text); }
@@ -18,7 +16,6 @@
 .ccm-screen { display: flex; flex-direction: column; gap: 22px; max-width: 640px; min-width: 0; }
 .ccm-wide { max-width: 980px; }
 .ccm-h { margin: 0; font-size: 38px; line-height: 1.05; }
-.ccm-count { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--acc-text); }
 .ccm-actions { display: flex; gap: 10px; align-items: center; }
 .ccm-actions .btn { display: inline-flex; align-items: center; gap: 10px; }
 .ccm-orb-xs { width: 16px; height: 16px; flex: none; box-shadow: none; }
@@ -152,4 +149,4 @@
 @media (prefers-reduced-motion: reduce) { .ccm-entra, .ccm-paso-barra span { animation: none; transition: none; } }
 @media (prefers-reduced-motion: reduce) { .ccm-pulse, .ccm-new, .ccm-prop, .ccm-prop-in, .ccm-prop-on::before, .ccm-orb-hero, .ccm-brew-s, .ccm-prop-check { animation: none; } .ccm-choice, .ccm-opt, .ccm-prop { transition: none; } }
 @media (max-width: 1100px) { .ccm-build { grid-template-columns: minmax(0, 1fr); } .ccm-aside { position: static; height: 460px; } .ccm-props { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 767px) { .ccm-paso-n { display: none; } .ccm-pasos li:not(.actual) .ccm-paso-t b { display: none; } .ccm-paso-t { grid-template-columns: auto auto; } .ccm-h { font-size: 30px; } .ccm-choices, .ccm-opts { grid-template-columns: minmax(0, 1fr); } .ccm-choice { min-height: 0; } .ccm-identity { flex-direction: column; } }
+@media (max-width: 767px) { .ccm-pasos li:not(.actual) .ccm-paso-t b { display: none; } .ccm-paso-t { grid-template-columns: auto auto; } .ccm-h { font-size: 30px; } .ccm-choices, .ccm-opts { grid-template-columns: minmax(0, 1fr); } .ccm-choice { min-height: 0; } .ccm-identity { flex-direction: column; } }

@@ -7,6 +7,7 @@ import { notificationsStore } from './notificationsStore.js';
 import { useLocation, useNavigate } from 'react-router';
 import { api } from '../../services/api.js';
 import { useSocket } from '../../hooks/useSocket.js';
+import { useMobileLayout } from '../../hooks/useMobileLayout.js';
 import { formatListTime } from '../../utils/chat.js';
 import Avatar from '../ui/Avatar.jsx';
 import Icon, { Spinner } from '../ui/Icon.jsx';
@@ -117,6 +118,8 @@ export default function ActivityCenter({ panelTarget, onOpenChange }) {
   }, [open]);
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const mobile = useMobileLayout();
+  useEffect(() => { if (mobile) setOpen(false); }, [pathname, mobile]);
 
   const load = useCallback(async () => {
     const seq = ++generation.current;
@@ -299,7 +302,7 @@ export default function ActivityCenter({ panelTarget, onOpenChange }) {
 
   return (
     <>
-      <button type="button" ref={trigger} className="lg pr act-bell" onClick={(event) => abrirPanel(event.currentTarget)} aria-label={etiqueta} aria-haspopup="dialog" aria-expanded={open}>
+      <button type="button" ref={trigger} className="lg pr act-bell" onClick={(event) => (open ? setOpen(false) : abrirPanel(event.currentTarget))} aria-label={etiqueta} aria-haspopup="dialog" aria-expanded={open}>
         <Icon name="campana" size={19} stroke={2} />
         {data.noLeidas > 0 && <span className="act-count" aria-hidden="true">{contador}</span>}
       </button>

@@ -25,10 +25,10 @@ function AccionRelacion({ usuario, friends }) {
   );
 }
 
-export function BuscadorUsuarios({ friends }) {
+export function BuscadorUsuarios({ friends, inicial }) {
   const socket=useSocket();
   useEffect(()=>{const update=({bloqueado})=>{if(bloqueado!==undefined)setIntento(n=>n+1);};socket?.on('friend:removed',update);return()=>socket?.off('friend:removed',update);},[socket]);
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(inicial ?? '');
   const [resultados, setResultados] = useState([]);
   const [estado, setEstado] = useState('inicial');
   const [error, setError] = useState(null);

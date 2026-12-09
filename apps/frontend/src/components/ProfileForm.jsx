@@ -135,6 +135,11 @@ export default function ProfileForm({ aside = null, compact = false }) {
         </div>}
       </section>
 
+      {compact && <details className="mobile-disclosure profile-status-disclosure">
+        <summary><span>Estado</span><span className="profile-current-status"><span className={`pf-dot pres-${estado}`} aria-hidden="true" />{estados.find(([value]) => value === estado)?.[1]}</span><Icon name="chevron" size={16} /></summary>
+        {statusOptions}
+      </details>}
+
       <BentoGrid columns="minmax(0, 1.55fr) minmax(280px, 1fr)">
         <BentoCard className="pf-info" aria-labelledby="pf-info-titulo">
           <header className="set-head"><h2 id="pf-info-titulo">Información</h2></header>
@@ -159,13 +164,10 @@ export default function ProfileForm({ aside = null, compact = false }) {
           </div>
         </BentoCard>
 
-        <BentoStack>
-          {compact ? <details className="mobile-disclosure profile-status-disclosure">
-            <summary><span>Estado</span><span className="profile-current-status">{estados.find(([value]) => value === estado)?.[1]}</span><Icon name="chevron" size={16} /></summary>
-            {statusOptions}
-          </details> : statusOptions}
+        {!compact && <BentoStack>
+          {statusOptions}
           {aside}
-        </BentoStack>
+        </BentoStack>}
       </BentoGrid>
       <SaveBar soloConCambios dirty={dirty} busy={datos.enviando} form="perfil-form" onDiscard={descartar} />
     </form>

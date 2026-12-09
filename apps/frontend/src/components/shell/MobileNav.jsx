@@ -23,7 +23,7 @@ export function activeTab(pathname) {
 export default function MobileNav() {
   const { pathname } = useLocation();
   const actual = activeTab(pathname);
-  const { noLeidas } = useNotificationsSummary();
+  const { noLeidas, expanded, cerrar } = useNotificationsSummary();
   const previa = useRef(actual);
   const haciaDerecha = actual > previa.current;
   useEffect(() => { previa.current = actual; }, [actual]);
@@ -36,7 +36,7 @@ export default function MobileNav() {
     <nav className="lg m-nav" aria-label="Secciones">
       <span className="m-lens" aria-hidden="true" style={lens} />
       {TABS.map(([to, label, icon], i) => (
-        <Link key={to} to={to} className={`m-tab pr ${i === actual ? 'm-tab-on' : ''}`} aria-current={i === actual ? 'page' : undefined}>
+        <Link key={to} to={to} className={`m-tab pr ${i === actual ? 'm-tab-on' : ''}`} aria-current={i === actual ? 'page' : undefined} onClick={() => { if (expanded) cerrar?.(); }}>
           <span className="m-tab-ic"><Icon name={icon} size={22} stroke={1.9} />{i === 0 && noLeidas > 0 && <span className="m-dot" aria-hidden="true" />}</span>{label}
           {i === 0 && noLeidas > 0 && <span className="sr-only">, {noLeidas} sin leer</span>}
         </Link>
@@ -46,12 +46,12 @@ export default function MobileNav() {
 }
 
 export function MobileNotificationsButton() {
-  const { noLeidas, abrir, expanded } = useNotificationsSummary();
+  const { noLeidas, abrir, cerrar, expanded } = useNotificationsSummary();
   if (!abrir) return null;
 
   return (
     <button type="button" className="lg pr act-bell mobile-header-bell"
-      onClick={(event) => abrir(event.currentTarget)} aria-haspopup="dialog" aria-expanded={expanded}
+      onClick={(event) => (expanded ? cerrar?.() : abrir(event.currentTarget))} aria-haspopup="dialog" aria-expanded={expanded}
       aria-label={`Notificaciones: ${noLeidas} sin leer`}>
       <Icon name="campana" size={19} stroke={2} />
       {noLeidas > 0 && <span className="m-bell-count" aria-hidden="true">{noLeidas > 99 ? '99+' : noLeidas}</span>}

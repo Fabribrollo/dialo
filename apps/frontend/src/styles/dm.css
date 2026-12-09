@@ -10,7 +10,6 @@
 .dm-list { margin: 0; padding: 100px 30px 100px; display: flex; flex-direction: column; gap: 14px; }
 .dm-older { list-style: none; align-self: center; }
 .dm-empty { list-style: none; align-self: center; width: min(360px, 100%); }
-.dm-fade-top { position: absolute; left: 0; right: 0; top: 0; height: 110px; pointer-events: none; background: linear-gradient(180deg, light-dark(rgba(250, 250, 251, 1), #292730) 35%, light-dark(rgba(250, 250, 251, 0), rgba(41,39,48,0))); }
 .dm-fade-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; pointer-events: none; background: linear-gradient(0deg, light-dark(rgba(246, 246, 248, .9), rgba(39,37,46,0.9)), light-dark(rgba(246, 246, 248, 0), rgba(39,37,46,0))); }
 .dm-notices { position: absolute; left: 50%; transform: translateX(-50%); bottom: 90px; width: min(720px, calc(100% - 40px)); display: flex; flex-direction: column; gap: 8px; z-index: 4; }
 
