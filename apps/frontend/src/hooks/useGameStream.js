@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import URL_WORKLET from '../utils/gameAudioWorklet.js?url&no-inline';
 
 export const FORMATO_AUDIO = { frecuencia: 44100, canales: 2 };
-export const OPCIONES_VIDEO = { width: 1280, height: 720 };
+export const OPCIONES_VIDEO = { width: 1280, height: 720, frameRate: 60 };
 export const CALIDADES = {
   fluido: { frameRate: 30, maxBitrate: 2_500_000 },
   calidad: { frameRate: 60, maxBitrate: 3_000_000 },
@@ -22,13 +22,12 @@ export function pcmAFloat(resto, datos) {
   return { muestras: Float32Array.from(enteros, (muestra) => muestra / 32768), resto: bytes.slice(utiles) };
 }
 
-async function capturar(escritorio, idVentana, calidad) {
-  const { frameRate } = CALIDADES[calidad];
+async function capturar(escritorio, idVentana) {
   const { audio } = await escritorio.elegirVentana(idVentana);
-  const flujo = await navigator.mediaDevices.getDisplayMedia({ video: { ...OPCIONES_VIDEO, frameRate }, audio: false });
+  const flujo = await navigator.mediaDevices.getDisplayMedia({ video: OPCIONES_VIDEO, audio: false });
   const video = flujo.getVideoTracks()[0];
   video.contentHint = 'motion';
-  await video.applyConstraints({ frameRate }).catch(() => {});
+  await video.applyConstraints({ frameRate: OPCIONES_VIDEO.frameRate }).catch(() => {});
   return { audio, video };
 }
 
@@ -113,7 +112,7 @@ export function useGameStream({ room }) {
     try {
       const { Track } = await import('livekit-client');
       if (room.localParticipant.isScreenShareEnabled) await room.localParticipant.setScreenShareEnabled(false);
-      const { audio, video } = await capturar(window.dialoDesktop, idVentana, calidadActual.current);
+      const { audio, video } = await capturar(window.dialoDesktop, idVentana);
       actual.video = video;
       if (!vigente()) return liberar(actual);
       vigilarFin(actual);
@@ -144,7 +143,7 @@ export function useGameStream({ room }) {
     setError('');
     const vigente = () => recursos.current === actual;
     try {
-      const { audio, video } = await capturar(window.dialoDesktop, idVentana, calidadActual.current);
+      const { audio, video } = await capturar(window.dialoDesktop, idVentana);
       if (!vigente()) {
         video.stop();
         return false;
@@ -179,9 +178,8 @@ export function useGameStream({ room }) {
     calidadActual.current = nueva;
     setCalidad(nueva);
     const actual = recursos.current;
-    if (!actual?.video) return;
+    if (!actual?.publicacion) return;
     const { frameRate, maxBitrate } = CALIDADES[nueva];
-    await actual.video.applyConstraints({ frameRate }).catch(() => {});
     const sender = actual.publicacion?.track?.sender;
     if (!sender) return;
     const parametros = sender.getParameters();
