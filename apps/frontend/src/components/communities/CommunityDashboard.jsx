@@ -105,7 +105,7 @@ export default function CommunityDashboard({ comunidad, onLeave }) {
       <BentoCard className="cd-card cd-me">
         <CardHead title="Tu lugar" />
         <span className="cd-badges"><span className="bdg bdg-base">{admin && <Icon name="corona" size={12} stroke={2} />}{COMMUNITY_ROLES[comunidad.miRol] ?? 'Integrante'}</span></span>
-        {comunidad.miRol !== 'PROPIETARIO' && onLeave && <div className="cd-actions"><Button size="sm" variant="secundario" onClick={onLeave}>Abandonar comunidad</Button></div>}
+        {comunidad.miRol !== 'PROPIETARIO' && onLeave && <div className="cd-actions"><Button size="sm" variant="peligro" onClick={onLeave}>Abandonar comunidad</Button></div>}
       </BentoCard>
 
       {admin && <BentoCard span={canModerate || canInvite ? 1 : 2} className="cd-card cd-act">

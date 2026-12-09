@@ -1,7 +1,6 @@
 import { useLocation } from 'react-router';
 import { useMobileLayout } from '../hooks/useMobileLayout.js';
 import { MobileNotificationsButton } from '../components/shell/MobileNav.jsx';
-import Icon from '../components/ui/Icon.jsx';
 import { SkeletonRows } from '../components/ui/Skeleton.jsx';
 import { useState } from 'react';
 import { AmigosLista } from '../components/friends/AmigosLista.jsx';
@@ -43,16 +42,11 @@ export default function AmigosPage() {
           <>
             <h2 className="page-h2">Recibidas</h2>
             <SolicitudesRecibidas friends={friends} />
-            {mobile ? <details className="mobile-disclosure friends-sent">
-              <summary><span>Enviadas ({friends.enviadas.length})</span><Icon name="chevron" size={16} /></summary>
-              <SolicitudesEnviadas friends={friends} />
-            </details> : <>
-              <h2 className="page-h2 page-h2-gap">Enviadas</h2>
-              <SolicitudesEnviadas friends={friends} />
-            </>}
+            <h2 className="page-h2 page-h2-gap">Enviadas</h2>
+            <SolicitudesEnviadas friends={friends} />
           </>
         )}
-        {tab === 'buscar' && <BuscadorUsuarios friends={friends} />}
+        {tab === 'buscar' && <BuscadorUsuarios friends={friends} inicial={state?.busqueda} />}
       </div>
     </div>
   );

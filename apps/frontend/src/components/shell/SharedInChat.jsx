@@ -50,10 +50,9 @@ function Miniatura({ m, destino }) {
 }
 
 function Archivo({ m, destino, autor }) {
-  const ext = (m.adjunto.nombre.split('.').pop() ?? '').toUpperCase().slice(0, 4);
   return (
     <button type="button" className="sic-file" onClick={() => ir(destino, m)}>
-      <span className="sic-file-ic">{m.adjunto.tipo.startsWith('audio/') ? <Icon name="microfono" size={18} /> : ext || 'DOC'}</span>
+      <span className="sic-file-ic">{m.adjunto.tipo.startsWith('audio/') ? <Icon name="microfono" size={18} /> : <Icon name="documento" size={20} />}</span>
       <span className="sic-file-text"><b>{m.adjunto.nombre}</b><span>{[autor(m), cuando(m.fechaCreacion)].filter(Boolean).join(' · ')}</span></span>
     </button>
   );

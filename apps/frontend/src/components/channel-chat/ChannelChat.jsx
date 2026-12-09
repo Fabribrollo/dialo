@@ -29,6 +29,7 @@ import '../../styles/dm.css';
 import './channelChat.css';
 import CommunityActionDialog from '../communities/CommunityActionDialog.jsx';
 import { DefaultChannel } from '../shell/ProfileExplorer.jsx';
+import CallBarSlot from '../calls/CallBarSlot.jsx';
 
 
 export default function ChannelChat({ canal, draft, setDraft, buscar = '',setBuscar, voces, base }) {
@@ -128,6 +129,7 @@ export default function ChannelChat({ canal, draft, setDraft, buscar = '',setBus
   if (history.lost) return <div className="cs-error" role="alert"><h3 className="cs-title">Canal no disponible</h3><p className="cs-text">{history.error}</p></div>;
   return <MessageInteractionContext.Provider value={interactions}><section className="dm cc" aria-label={`Chat de ${canal.nombre}`}>
     <PinnedMessages/><div className="dm-body">
+      <CallBarSlot />
       <div className="dm-scroll" ref={viewport} onScroll={reading.onScroll}>
         <SearchResults value={buscar} onChange={setBuscar} search={search} />
         <DefaultChannel canal={canal} voces={voces} base={base} />
@@ -139,7 +141,6 @@ export default function ChannelChat({ canal, draft, setDraft, buscar = '',setBus
           {local.map((m) => <LocalMessage key={m.tempId} mensaje={m} onResend={(item, text) => deliver(text, item.tempId,item.idRespuesta)} onDiscard={(item) => setLocal((l) => l.filter((x) => x.tempId !== item.tempId))} />)}
         </ol></MediaGalleryProvider>
       </div>
-      <span className="dm-fade-top" />
       <span className="dm-fade-bottom" />
       <div className="dm-notices">
         {!history.connected && !history.loading && <Notice tone="conflicto" title="Sin conexión">Volvemos a conectar solos.</Notice>}

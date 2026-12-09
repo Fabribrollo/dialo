@@ -35,3 +35,10 @@ it('un integrante no ve las secciones de gestión', () => {
   expect(screen.queryByRole('menuitem', { name: 'Editar comunidad' })).not.toBeInTheDocument();
   expect(screen.getByRole('menuitem', { name: 'Integrantes' })).toBeInTheDocument();
 });
+
+it('un integrante sin permiso de roles no ve Roles en el menú', () => {
+  render(<MemoryRouter initialEntries={['/comunidades/4']}><CommunityMenu comunidad={{ ...comunidad, miRol: 'INTEGRANTE' }} /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: /Taller de Redes/ }));
+  expect(screen.queryByRole('menuitem', { name: 'Roles' })).not.toBeInTheDocument();
+  expect(screen.getByRole('menuitem', { name: 'Integrantes' })).toBeInTheDocument();
+});

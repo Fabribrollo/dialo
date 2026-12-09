@@ -305,8 +305,7 @@ it('en móvil buscar y compartido van en el menú del canal y buscar desaparece 
     expect(await screen.findByRole('button', { name: 'Archivos compartidos' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Buscar mensajes' }));
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Buscar mensajes' })).not.toBeInTheDocument());
-    fireEvent.click(within(header).getByRole('button', { name: 'Canales' }));
-    fireEvent.click(await screen.findByRole('link', { name: 'charla' }));
+    fireEvent.click(within(header).getByRole('link', { name: 'Voz charla' }));
     await screen.findByText('Panel de llamada de charla');
     fireEvent.click(menu());
     expect(await screen.findByRole('button', { name: 'Archivos compartidos' })).toBeInTheDocument();

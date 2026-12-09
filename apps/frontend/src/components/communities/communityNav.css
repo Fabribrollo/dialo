@@ -90,14 +90,8 @@
   }
   .community-mobile-labels .cn-switch-name { font-size: 11px; }
   .community-mobile-labels strong { color: var(--ink); font-size: 14px; }
-  .community-mobile-bar .chr-mobile { padding: 0; border: 0; }
-  .community-mobile-bar .chr-mobile-trigger {
-    gap: 5px;
-    padding-inline: 8px;
-    font-size: 12px;
-    background: var(--community-soft);
-    box-shadow: none;
-  }
+  .community-mobile-channels { margin-top: 10px; }
+  .shell .community-mobile-channels > .chr { display: flex; padding-bottom: 0; border-bottom: 0; }
   .community-mobile-search:empty { display: none; }
   .community-mobile-search { flex: none; }
   .community-mobile-search > button {
@@ -119,9 +113,11 @@
 
   .community-sheet-group summary { list-style: none; }
   .community-sheet-group summary::-webkit-details-marker { display: none; }
-  .community-sheet-group summary::after { content: '▾'; color: var(--acc-text); }
-  .community-sheet-group[open] summary::after { content: '▴'; }
-  .community-sheet-subrow { padding-inline-start: 36px; }
+  .community-sheet-group summary > svg:last-child { transition: transform .2s; }
+  .community-sheet-group[open] summary { background: var(--sheet-accent); }
+  .community-sheet-group[open] summary > svg:last-child { transform: rotate(180deg); }
+  .community-sheet-children { display: grid; gap: 2px; margin: 4px 0 6px 18px; padding-inline-start: 10px; border-inline-start: 2px solid color-mix(in srgb, var(--acc) 35%, transparent); }
+  .community-sheet-subrow { color: var(--ink-2); font-size: 14px; }
 
   .community-chat-preview {
     display: flex;
@@ -158,18 +154,6 @@
   .community-mobile-bar { background: var(--community-surface); backdrop-filter: none; }
 }
 
-.shell.shell-chat .community-mobile-bar > .chr.chr-mobile { display: flex; }
-
-@media (max-width: 375px) {
-  .community-mobile-bar:has(.community-mobile-search:not(:empty), .mobile-header-bell) .chr-mobile-trigger {
-    width: var(--size-touch);
-    padding-inline: 0;
-    justify-content: center;
-  }
-  .community-mobile-bar:has(.community-mobile-search:not(:empty), .mobile-header-bell) .chr-mobile-trigger > span {
-    display: none;
-  }
-}
 /* Busqueda y compartido juntos en la barra del celular. */
 .community-mobile-search { display: flex; align-items: center; gap: 2px; }
 .community-sheet-shared { box-shadow: none; background: none; padding: 0; }

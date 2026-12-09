@@ -3,8 +3,6 @@ import { Link } from 'react-router';
 import { useCallParticipants } from '../../hooks/useCallParticipants.js';
 import Icon from '../ui/Icon.jsx';
 import Menu from '../ui/Menu.jsx';
-import CommunitySheet from '../ui/CommunitySheet.jsx';
-import { useMobileLayout } from '../../hooks/useMobileLayout.js';
 import './channelRail.css';
 
 function VoiceCount({ idCanal, onCount }) {
@@ -13,50 +11,7 @@ function VoiceCount({ idCanal, onCount }) {
   return null;
 }
 
-export default function ChannelRail(props) {
-  const mobile = useMobileLayout();
-  return mobile ? <MobileChannelRail {...props} /> : <DesktopChannelRail {...props} />;
-}
-
-function VoicePresence({ channelId }) {
-  const { items, error } = useCallParticipants(channelId);
-  if (error || !items.length) return null;
-  const names = items.slice(0, 3).map(({ usuario }) => usuario.nombreVisible || usuario.nombreUsuario);
-  return <p className="community-sheet-presence">{names.join(', ')}{items.length > 3 && ' +' + (items.length - 3)}</p>;
-}
-
-function MobileChannelRail({ items, base, selectedId, children }) {
-  const [open, setOpen] = useState(false);
-  const trigger = useRef(null);
-  const close = () => setOpen(false);
-  const texts = items.filter((channel) => channel.tipo === 'TEXTO');
-  const voice = items.filter((channel) => channel.tipo !== 'TEXTO');
-  useEffect(() => setOpen(false), [base, selectedId]);
-  const rows = (channels, isVoice) => channels.map((channel) => (
-    <div key={channel.id}>
-      <Link to={base + '/' + channel.id} className="community-sheet-row" aria-current={channel.id === selectedId ? 'page' : undefined} onClick={close}>
-        <Icon name={channel.bloqueado ? 'privado' : isVoice ? 'canalVoz' : 'canalTexto'} size={18} />
-        <span>{channel.nombre}</span>
-      </Link>
-      {isVoice && !channel.bloqueado && channel.misPermisos?.includes('VER') && <VoicePresence channelId={channel.id} />}
-    </div>
-  ));
-  return (
-    <nav className="chr chr-mobile" aria-label="Canales de la comunidad">
-      <button ref={trigger} type="button" className="lg pr chr-mobile-trigger" aria-label="Canales" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
-        <Icon name="menu" size={17} /><span>Canales</span>
-      </button>
-      {children && <span className="chr-tools">{children}</span>}
-      <CommunitySheet label="Canales" open={open} onClose={close} returnFocusRef={trigger}>
-        {!items.length && <p>No hay canales para mostrar.</p>}
-        {texts.length > 0 && <><h3>Texto</h3>{rows(texts, false)}</>}
-        {voice.length > 0 && <><h3>Voz</h3>{rows(voice, true)}</>}
-      </CommunitySheet>
-    </nav>
-  );
-}
-
-function DesktopChannelRail({ items, base, selectedId, children }) {
+export default function ChannelRail({ items, base, selectedId, children, siempreLista = false }) {
   const textos = items.filter((c) => c.tipo === 'TEXTO');
   const voces = items.filter((c) => c.tipo !== 'TEXTO');
   const index = textos.findIndex((c) => c.id === selectedId);
@@ -88,7 +43,7 @@ function DesktopChannelRail({ items, base, selectedId, children }) {
   }, [selectedId, items.length]);
 
   useEffect(() => setMenu(false), [selectedId]);
-  useEffect(() => { if (!bordes.sobra) setMenu(false); }, [bordes.sobra]);
+  useEffect(() => { if (!bordes.sobra && !siempreLista) setMenu(false); }, [bordes.sobra, siempreLista]);
 
   return (
     <nav className="chr" aria-label="Canales de la comunidad">
@@ -113,7 +68,7 @@ function DesktopChannelRail({ items, base, selectedId, children }) {
         ))}
       </div>
       {children && <span className="chr-tools">{children}</span>}
-      {bordes.sobra && <span className="chr-menu-wrap">
+      {(bordes.sobra || siempreLista) && <span className="chr-menu-wrap">
         <button type="button" className={`lg pr ib chr-menu-btn ${menu ? 'is-open' : ''}`} aria-label="Todos los canales" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}><Icon name="menu" size={18} stroke={2} /></button>
         <Menu open={menu} onClose={() => setMenu(false)} label="Todos los canales" className="chr-menu">
           {textos.length > 0 && <span className="lbl menu-lbl">Canales de texto</span>}

@@ -122,15 +122,23 @@
   .shell .dm-head .dm-who { flex: 1; }
   .shell .dm-head .dm-who h1 { line-height: 1.15; }
 
-  .friends-sent { margin-top: 16px; }
-  .friends-sent[open] > summary { margin-bottom: 7px; }
   .friends-page .friend-actions { flex: 0 0 auto; }
   .friends-page .friend-actions > summary { width: 44px; padding: 0; justify-content: center; }
   .friends-page .friend-actions > summary svg { margin: 0; }
   .friends-page .friend-actions:not([open]) > button { display: none; }
 
-  .personal-page .profile-status-disclosure .set-card { margin-top: 8px; box-shadow: none; }
-  .profile-current-status { margin-inline-start: auto; color: var(--mobile-secondary); font-weight: 500; }
+  .personal-page .profile-status-disclosure > summary {
+    min-height: 56px;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--surface-raised);
+    box-shadow: var(--edge-raised), var(--shadow-card);
+    font-size: 15px;
+  }
+  .personal-page .profile-status-disclosure .set-card { margin-top: 8px; }
+  .personal-page .profile-status-disclosure .set-card > .set-head { display: none; }
+  .profile-current-status { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: auto; color: var(--ink); font-weight: 500; }
   .profile-status-disclosure > summary > svg:last-child { margin-inline-start: 0; }
   .personal-settings-section .set-card { padding: 5px 3px; background: none; box-shadow: none; border: 0; min-width: 0; }
   .personal-settings-section .set-card > .set-head > h2 { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
@@ -138,8 +146,6 @@
   .profile-dialog .mobile-disclosure > summary { background: var(--surface-selected); border-color: transparent; }
   .profile-dialog .profile-close { min-width: 44px; min-height: var(--size-touch); }
   .profile-dialog .public-profile-actions .btn { min-height: var(--size-touch); }
-  .public-profile-details { margin-block: 4px; }
-  .public-profile-details .public-profile-section { margin-top: 6px; }
 
   .fs { align-items: stretch; text-align: start; }
   .fs-title { font-size: 28px; }
@@ -235,8 +241,6 @@
   }
   .profile-dialog .public-profile-section { padding: 10px 14px; }
   .profile-dialog .public-profile-section li a { min-height: var(--size-touch); }
-  .profile-dialog .public-profile-details { margin: 3px 14px 6px; }
-  .profile-dialog .public-profile-details .public-profile-section { border: 0; padding: 8px 3px; }
   .profile-dialog .public-profile-actions { padding: 7px 14px 0; }
   .profile-dialog .sic-compact .sic-head { margin: 0 0 4px; }
   .profile-dialog .sic-compact .sic-all-labeled {

@@ -7,10 +7,16 @@ import { useNotificationsSummary } from '../shell/notificationsStore.js';
 import {useCall} from '../../hooks/useCall.js';
 import {usePrivateCall} from '../../context/PrivateCallContext.jsx';
 import CallBar from './CallBar.jsx';
+import {createPortal} from 'react-dom';
+import {useCallBarSlot} from './CallBarSlot.jsx';
 import {TransmisionChip} from './RemotePlayPanel.jsx';
 import {useCommunities} from '../../context/CommunitiesContext.jsx';
 import {CameraButton,MicrophoneButton,ScreenButton} from './CallPanel.jsx';
 export default function ActiveCallBar(){
+ const slot=useCallBarSlot(),mobile=useMobileLayout();
+ return slot&&!mobile?createPortal(<Bar/>,slot):<Bar/>;
+}
+function Bar(){
  const call=useCall(),privateCall=usePrivateCall(),communities=useCommunities();const {pathname}=useLocation();const scene=useCallOrigin();const mobile = useMobileLayout();
  const { expanded, cerrar } = useNotificationsSummary();
  const activityCoversCall = mobile && expanded;
@@ -24,5 +30,5 @@ export default function ActiveCallBar(){
  if(call?.canal&&call.estado==='ERROR'&&pathname!==`/comunidades/${call.canal.idComunidad}/canales/${call.canal.id}`)return <Notice title={call.error?.message??'Llamada interrumpida'}/>;
  if(!call?.canal||!['CONECTANDO','CONECTADO','RECONECTANDO','SALIENDO'].includes(call.estado))return null;
  const to=`/comunidades/${call.canal.idComunidad}/canales/${call.canal.id}`;if(atOrigin(to))return null;
- return <CallBar title={call.canal.nombre} subtitle={communities?.items?.find(c=>c.id===call.canal.idComunidad)?.nombre} status={call.estado==='CONECTADO'?'En la llamada':'Conectando…'} desde={call.desde} to={to} onReturn={activityCoversCall ? cerrar : undefined} backLabel="Volver al canal" onEnd={call.salir} busy={call.estado==='SALIENDO'} controls={<>{call.misPermisos.includes('HABLAR')&&<MicrophoneButton call={call} dark/>}{(call.misPermisos.includes('CAMARA')||call.misPermisos.includes('TRANSMITIR'))&&<CameraButton call={call} dark/>}{call.pantalla&&<ScreenButton call={call} dark/>}</>}/>;
+ return <CallBar title={call.canal.nombre} subtitle={communities?.items?.find(c=>c.id===call.canal.idComunidad)?.nombre} status={call.estado==='CONECTADO'?(communities?.items?.find(c=>c.id===call.canal.idComunidad)?.nombre??'En la llamada'):'Conectando…'} desde={call.desde} to={to} onReturn={activityCoversCall ? cerrar : undefined} backLabel="Volver al canal" onEnd={call.salir} busy={call.estado==='SALIENDO'} controls={<>{call.misPermisos.includes('HABLAR')&&<MicrophoneButton call={call} dark/>}{(call.misPermisos.includes('CAMARA')||call.misPermisos.includes('TRANSMITIR'))&&<CameraButton call={call} dark/>}{call.pantalla&&<ScreenButton call={call} dark/>}</>}/>;
 }

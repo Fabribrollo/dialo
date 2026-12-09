@@ -1,4 +1,3 @@
-import MobileStepCaption from '../ui/MobileStepCaption.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useUnsavedChanges } from '../../context/UnsavedChangesContext.jsx';
@@ -272,15 +271,11 @@ export default function CreateCommunityWizard() {
             <span className="ccm-paso-barra" aria-hidden="true"><span style={{ transform: `scaleX(${lleno})` }} /></span>
             <span className="ccm-paso-t">
               <span className="ccm-paso-ic" aria-hidden="true"><Icon name={i < etapa ? 'check' : NOMBRES_ETAPA[e][1]} size={13} stroke={2.4} /></span>
-              <span className="ccm-paso-n">Paso {i + 1}</span>
               <b>{NOMBRES_ETAPA[e][0]}</b>
             </span>
           </li>;
         })}
       </ol>}
-      {paso !== 'inicio' && paso !== 'listo' && (
-        <MobileStepCaption current={etapa + 1} total={etapas.length} label={NOMBRES_ETAPA[paso][0]} />
-      )}
 
       {paso === 'inicio' && <section className="ccm-screen ccm-start ccw-rise">
         <div className="ccm-choices">
@@ -300,7 +295,6 @@ export default function CreateCommunityWizard() {
       </section>}
 
       {paso === 'preguntas' && <section className={`ccm-screen ccm-entra${vuelve ? ' atras' : ''}`} key={pregunta}>
-        <span className="ccm-count">{Math.min(pregunta + 1, PREGUNTAS.length + 1)} de {PREGUNTAS.length + 1}</span>
         {actual ? <>
           <h2 className="dsp ccm-h">{actual[1]}</h2>
           <div className="ccm-opts" role="radiogroup" aria-label={actual[1]}>

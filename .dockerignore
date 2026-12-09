@@ -14,3 +14,4 @@ docker.env
 **/coverage
 apps/backend/uploads
 docs
+apps/android

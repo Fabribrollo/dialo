@@ -55,7 +55,6 @@
 }
 .community-sheet-row:focus-visible { outline: var(--focus-line); outline-offset: -2px; }
 .community-sheet-admin { margin-top: 8px; font-weight: 650; }
-.community-sheet-presence { margin: 0 8px 5px 34px; color: var(--ink); font-size: 12px; overflow-wrap: anywhere; }
 .community-sheet .mt-panel .cd-head > h2 { display: none; }
 .community-sheet .mt-panel .btn { min-height: var(--size-touch); }
 
@@ -86,7 +85,7 @@
   white-space: normal;
   padding: 6px 10px;
 }
-.community-sheet-leave { margin-top: 8px; color: light-dark(#a01e3a, #ff9db0); }
+.community-sheet-leave { margin-top: 8px; color: var(--danger-text); }
 .community-sheet-detail :is(.cm, .member-list, .mod-stack, .cf-owner-actions) { min-width: 0; }
 .community-sheet-detail :is(.member-list, .cm .card) {
   border: 0;
