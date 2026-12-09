@@ -37,6 +37,7 @@ import './styles/motion.css';
 
 // La landing (WebGL y animaciones) solo se descarga si alguien entra a /inicio.
 const LandingPage = lazy(() => import("./pages/LandingPage.jsx"));
+const PresentationPage = lazy(() => import("./pages/PresentationPage.jsx"));
 const DevComponentsPage = import.meta.env.DEV ? lazy(() => import("./pages/DevComponentsPage.jsx")) : null;
 
 export default function App() {
@@ -51,6 +52,7 @@ export default function App() {
       <SystemToasts />
       <Suspense fallback={<ScreenSkeleton kind="form" />}>
       <Routes>
+        <Route path="/presentacion" element={<PresentationPage />} />
         <Route element={<GuestRoute />}>
           <Route path="/inicio" element={<LandingPage />} />
         </Route>

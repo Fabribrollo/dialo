@@ -19,6 +19,7 @@ import channelsRoutes from './routes/channelsRoutes.js';
 import mediaRoutes from './routes/mediaRoutes.js';
 import agentTokensRoutes from './routes/agentTokensRoutes.js';
 import mcpRoutes from './routes/mcpRoutes.js';
+import presentationRoutes from './routes/presentationRoutes.js';
 
 export const app = express();
 
@@ -48,6 +49,7 @@ app.use('/api/invitations', invitationsRoutes);
 app.use('/api/channels', channelsRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api/mcp', mcpRoutes);
+app.use('/api/presentacion', presentationRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
