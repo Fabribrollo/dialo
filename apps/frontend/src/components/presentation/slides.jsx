@@ -410,7 +410,7 @@ function Futuro() {
         Futuro de <span className="pres-violeta">dialo</span>
       </h1>
       <div className="pres-vidrio pres-qr">
-        <img src="/presentacion/qr-dialo.svg" alt="Código QR a dialo.com.ar" />
+        <img src="/presentacion-recursos/qr-dialo.svg" alt="Código QR a dialo.com.ar" />
         <span>dialo.com.ar</span>
       </div>
     </>
@@ -465,8 +465,8 @@ export const DIAPOSITIVAS = [
   { id: 'tecnologias', Diapositiva: Tecnologias },
   { id: 'serverless', Diapositiva: Serverless },
   { id: 'infraestructura', Diapositiva: Infraestructura },
-  { id: 'moderacion', Diapositiva: Moderacion },
   { id: 'demo', Diapositiva: Demo },
+  { id: 'moderacion', Diapositiva: Moderacion },
   { id: 'futuro', Diapositiva: Futuro },
   { id: 'cierre', Diapositiva: Cierre },
   { id: 'preguntas', Diapositiva: Preguntas },
