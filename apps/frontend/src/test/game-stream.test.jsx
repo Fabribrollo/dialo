@@ -77,8 +77,8 @@ describe('useGameStream', () => {
 
     expect(room.localParticipant.setScreenShareEnabled).toHaveBeenCalledWith(false);
     expect(window.dialoDesktop.elegirVentana).toHaveBeenCalledWith('window:10:0');
-    expect(navigator.mediaDevices.getDisplayMedia).toHaveBeenCalledWith({ video: { width: 1280, height: 720, frameRate: 30 }, audio: false });
-    expect(pistaVideo.applyConstraints).toHaveBeenCalledWith({ frameRate: 30 });
+    expect(navigator.mediaDevices.getDisplayMedia).toHaveBeenCalledWith({ video: { width: 1280, height: 720, frameRate: 60 }, audio: false });
+    expect(pistaVideo.applyConstraints).toHaveBeenCalledWith({ frameRate: 60 });
     expect(pistaVideo.contentHint).toBe('motion');
     expect(room.localParticipant.publishTrack).toHaveBeenNthCalledWith(1, pistaVideo, {
       source: Track.Source.ScreenShare,
@@ -104,7 +104,7 @@ describe('useGameStream', () => {
     expect(Array.from(puerto.postMessage.mock.calls[0][0])).toEqual([0.5, -0.5]);
   });
 
-  test('cambiar la calidad ajusta la captura y el codificador sin cortar', async () => {
+  test('cambiar la calidad ajusta solo el codificador y la captura sigue a 60 fps', async () => {
     const parametros = { encodings: [{ maxBitrate: 2_500_000, maxFramerate: 30 }] };
     const sender = { getParameters: vi.fn(() => parametros), setParameters: vi.fn(async () => {}) };
     room.localParticipant.publishTrack.mockResolvedValueOnce({ track: { sender } });
@@ -113,7 +113,7 @@ describe('useGameStream', () => {
     await act(() => result.current.empezar('window:10:0'));
     await act(() => result.current.elegirCalidad('calidad'));
     expect(result.current.calidad).toBe('calidad');
-    expect(pistaVideo.applyConstraints).toHaveBeenLastCalledWith({ frameRate: 60 });
+    expect(pistaVideo.applyConstraints).toHaveBeenCalledTimes(1);
     expect(sender.setParameters).toHaveBeenCalledWith({ encodings: [{ maxBitrate: 3_000_000, maxFramerate: 60 }] });
     expect(room.localParticipant.unpublishTrack).not.toHaveBeenCalled();
   });
