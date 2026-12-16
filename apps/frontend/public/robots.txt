@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /presentacion
+
+Sitemap: https://dialo.com.ar/sitemap.xml
